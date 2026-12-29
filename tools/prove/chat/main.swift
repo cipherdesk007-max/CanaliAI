@@ -669,6 +669,7 @@ await componenti()
 await tutorial()
 await aiuto()
 await misurate()
+await soccorso()
 schedeSwift()
 quadretti()
 if let f = ProcessInfo.processInfo.environment["COPIA_CHAT"] { try? FileManager.default.copyItem(atPath: fileChat.path, toPath: f) }

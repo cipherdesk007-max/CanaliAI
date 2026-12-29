@@ -1,4 +1,4 @@
-=== Chat | 27c695dee0a738bb | Conversazione finora: Assistente: Ciao! Sono l'AI di YT Manager AI, gira tutta sul tuo tel
+=== Chat | 429b939c92293600 | Conversazione finora: Assistente: Ciao! Sono l'AI di YT Manager AI, gira tutta sul tuo tel
 ```json
 {"capito": "Vuole un video corto su come scende e risale un sottomarino", "action": {"name": "crea_short", "topic": "Come fa un sottomarino a scendere e a risalire", "channel": null}, "reply": "Va bene, lo faccio e spiego tutto fino alla fine."}
 ```

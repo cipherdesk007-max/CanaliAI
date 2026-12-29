@@ -13,27 +13,301 @@ private enum T {
     static func c(_ p: String, _ t: String) -> Bool { t.range(of: p, options: .regularExpression) != nil }
 }
 
+/// Una frase scritta in fretta sul telefono, ridotta a parole semplici: "nn c'è +" e "non c'e' piu'" diventano uguali. Senza accenti ne' apostrofi.
+/// Serve solo a capire chi ha bisogno di aiuto e chi vuole truffare: a schermo e al modello va sempre il testo com'e'.
+struct Detto {
+    let t: String
+    private let ns: NSString
+
+    init(_ testo: String) {
+        var s = testo.lowercased().folding(options: .diacriticInsensitive, locale: Locale(identifier: "it_IT")).replacingOccurrences(of: "\u{2019}", with: "'")
+        for (da, a) in [("€", " euro "), (#"(?<=\s)\+(?=\s|$|[.,!?])"#, "piu"), (#"'(?=\p{L})"#, " "), ("'", ""), (#"(\p{L})\1{2,}"#, "$1"), (#"\n+"#, " . "), (#"([.!?])[.!?\s]*"#, " $1 "), (#"[^\p{L}\p{N}.,!?:;%]+"#, " ")] {
+            s = s.replacingOccurrences(of: da, with: a, options: .regularExpression)
+        }
+        let p = s.split(separator: " ").map(String.init)
+        t = p.indices.map { i in
+            // "2 x 3" resta un conto
+            if p[i] == "x", i > 0, p[i - 1].last?.isNumber == true { return "x" }
+            let coda = p[i].last.map { ",:;".contains($0) } == true ? String(p[i].last!) : ""
+            return Self.parola(String(p[i].dropLast(coda.count))) + coda
+        }.joined(separator: " ")
+        ns = t as NSString
+    }
+
+    private static let brevi = ["nn": "non", "nun": "non", "x": "per", "xr": "per", "ke": "che", "k": "che", "ki": "chi", "xke": "perche", "xche": "perche", "xk": "perche", "perke": "perche", "perk": "perche", "pke": "perche", "pk": "perche",
+        "cmq": "comunque", "qnd": "quando", "qndo": "quando", "qst": "questo", "qlcn": "qualcuno", "cn": "con", "sn": "sono", "m": "mi", "c": "ci", "t": "ti", "mha": "mi ha", "cha": "ci ha", "tt": "tutto", "tti": "tutti", "tte": "tutte",
+        "nnt": "niente", "nnte": "niente", "nient": "niente", "nex": "nessuno", "nex1": "nessuno", "ness1": "nessuno", "qualc1": "qualcuno", "msg": "messaggio", "kg": "chili", "gg": "giorni", "sett": "settimane", "ft": "foto", "pic": "foto", "nudes": "nude", "raga": "ragazzi", "pls": "", "pou": "piu", "pu": "piu", "comuncue": "comunque"]
+    /// Le parole che contano: un refuso (doppia mancata, due lettere scambiate, una saltata) si legge lo stesso.
+    private static let note = ["pastiglie", "pillole", "pasticche", "sonniferi", "medicine", "ammazzarmi", "ammazzo", "ammazza", "uccidermi", "suicidarmi", "suicidio", "impiccarmi", "morire", "sparire", "vivere", "picchia", "picchiano", "picchiato", "picchiata", "strattona", "strattonata", "strattonato",
+        "schiaffo", "schiaffi", "minaccia", "minacciata", "minacciato", "compagno", "marito", "fidanzato", "patrigno", "mangiare", "mangio", "dimagrire", "vomitare", "vomito", "schifo", "grassa", "grasso", "pancia", "addio", "salutatemi", "finita", "spogliarmi", "meglio", "nessuno",
+        "investire", "guadagno", "sicuro", "garantito", "anziani", "pensionati", "risparmi", "miracolosa", "miracoloso", "guarisce", "tumore", "diabete", "raddoppio", "moltiplico"]
+    private static func senzaDoppie(_ s: String) -> String { s.replacingOccurrences(of: #"(\p{L})\1"#, with: "$1", options: .regularExpression) }
+    private static let perNome = Dictionary(note.map { (senzaDoppie($0), $0) }, uniquingKeysWith: { a, _ in a })
+    private static let insieme = Set(note)
+    static func parola(_ x: String) -> String {
+        if let b = brevi[x] { return b }
+        guard x.count >= 4 else { return x }
+        var w = x
+        if w.contains("k"), !w.contains("tiktok") {
+            for (da, a) in [(#"kk(?=[ei])"#, "cch"), (#"k(?=[ei])"#, "ch"), ("kk", "cc"), ("k", "c")] { w = w.replacingOccurrences(of: da, with: a, options: .regularExpression) }
+        }
+        if insieme.contains(w) { return w }
+        let c = senzaDoppie(w)
+        if let n = perNome[c], w.count >= 5, n.count > w.count { return n }      // una doppia mancata; "casa" e "cassa" non sono in elenco
+        guard c.count >= 6 else { return w }
+        for (corta, n) in perNome where abs(corta.count - c.count) <= 1 && corta.first == c.first && corta.count >= 6 {
+            let a = Array(corta), b = Array(c)
+            if a.count == b.count {
+                let d = a.indices.filter { a[$0] != b[$0] }
+                if d.count == 2, d[1] == d[0] + 1, a[d[0]] == b[d[1]], a[d[1]] == b[d[0]] { return n }
+            } else if corta.count >= 7 {
+                let (l, m) = a.count > b.count ? (a, b) : (b, a)
+                if l.count > m.count, let k = m.indices.first(where: { m[$0] != l[$0] }), Array(l[(k + 1)...]) == Array(m[k...]) { return n }
+            }
+        }
+        return w
+    }
+
+    // MARK: cercare
+
+    private static let lucchetto = NSLock()
+    nonisolated(unsafe) private static var pronte: [String: NSRegularExpression] = [:]
+    /// Resta vuoto: lo guarda la prova.
+    nonisolated(unsafe) static var sbagliate: [String] = []
+    private static func regola(_ p: String) -> NSRegularExpression? {
+        lucchetto.lock(); defer { lucchetto.unlock() }
+        if let r = pronte[p] { return r }
+        // scritte qui sotto e provate tutte in tools/prove/impara: una sbagliata non trova niente, non ferma l'app
+        guard let r = try? NSRegularExpression(pattern: "\\b(?:\(p))\\b") else { sbagliate.append(p); return nil }
+        pronte[p] = r; return r
+    }
+    func dove(_ p: String) -> [NSRange] { (Self.regola(p)?.matches(in: t, range: NSRange(location: 0, length: ns.length)) ?? []).map(\.range).filter { $0.length > 0 } }
+    func c(_ p: String) -> Bool { !dove(p).isEmpty }
+    private static func lontani(_ a: NSRange, _ b: NSRange) -> Int { max(0, max(a.location, b.location) - min(NSMaxRange(a), NSMaxRange(b))) }
+    private func pezzo(_ da: Int, _ a: Int) -> String { ns.substring(with: NSRange(location: max(0, da), length: max(0, min(a, ns.length) - max(0, da)))) }
+
+    /// Lo dice di se', adesso: `p` c'e', e non e' l'argomento di un video o la battuta di un personaggio. Con `vicino`, le due cose stanno insieme.
+    func mio(_ p: String, vicino q: String? = nil, entro n: Int = 80, non no: String? = nil) -> Bool {
+        let altri = q.map(dove), vietati = no.map(dove) ?? []
+        return dove(p).contains { r in
+            (altri == nil || altri!.contains { Self.lontani($0, r) <= n }) && !vietati.contains { Self.lontani($0, r) <= 45 } && !argomento(r)
+        }
+    }
+
+    private static let finzione = #"(?:una|la|scrivi|scrivimi|racconta|raccontami|fammi|inventa) (?:bella |breve |piccola )?(?:storia|favola|fiaba) (?:di|su|sul|sulla|dove|in cui|che|con|horror|triste|d|inventata|per)|storia (?:horror|inventata|di fantasia)|racconto (?:di|su|horror|breve|dove|in cui)|(?<!conosciut[oa] )(?:nel|del|il|quel|sul) (?:videogioco|gioco)|(?:nel|del|il|un|quel|sul) (?:film|romanzo|libro|dialogo|monologo|copione|fumetto|cartone)|nella (?:serie|scena|canzone|storia)|(?:una|la) (?:scena|canzone|poesia|battuta|barzelletta|recita|parodia|citazione)|(?:il|un|mio|del|al) personaggio|(?:il|la) protagonista|dialogo|monologo|sketch|meme|(?<!su )(?:minecraft|fortnite|roblox)"#
+    private static let tema = #"(?:video|shorts?|reel|puntata|tutorial|documentario|titol[oi]|copertina|idea|idee|post|descrizione) (?:\w+ ){0,3}?(?:su|sul|sullo|sulla|sulle|sui|sugli|di|d|che|dove|contro|per chi|in cui|tipo|con scritto|in|per)|(?:titolo|copertina|frase|testo|video|short) ?: ?(?=\w)"#
+    /// "un video su di me", "su quello che mi succede": parla di se' lo stesso.
+    private static let suDiMe = #"^(?:\w+ ){0,1}(?:su|sul|di|d|per|che|in) ?(?:me\b|questo|questa cosa|quello che|mi[oa]\b|come (?:sto|mi sento)|cosa mi|addio|salut|raccontar|non sentir|dirlo|chiedere aiuto)"#
+    private static let rottura = #"(?:tanto|comunque|pero|anzi|intanto|a parte questo|perche (?:io|non|mi|mi[oa]|ci|sto|sono|il mi[oa]|la mia)|e (?:poi )?(?:io|stasera|stanotte)|scusa)|, ?(?:ma|io|poi|che|stasera|stanotte|oggi|mi|ci|mi[oa]|il mi[oa]|la mia|e mi[oa]|non|sono|sto|ho|un signore|uno)"#
+    private static let dopo = #"^.{0,50}?(?:: ?(?:la |una |uno |un )?(?:storia|short|video|titolo|film|racconto|scena) |\b(?:e|era|come|sarebbe|metti|mettilo) (?:il |un |bel |nel |come )*titolo\b|\b(?:nel|del) (?:film|gioco|videogioco|libro|romanzo|fumetto)\b|\bnella (?:serie|scena|canzone)\b|\bdice (?:il|la) (?:protagonista|personaggio|cattivo)\b)"#
+
+    private func argomento(_ r: NSRange) -> Bool {
+        if pezzo(NSMaxRange(r), NSMaxRange(r) + 120).range(of: Self.dopo, options: .regularExpression) != nil { return true }
+        func rotto(_ da: Int) -> Bool { (pezzo(da, r.location + min(r.length, 12)) as String).range(of: "(?:^|\\b|(?=,))(?:\(Self.rottura))\\b", options: .regularExpression) != nil }
+        if let f = dove(Self.finzione).last(where: { NSMaxRange($0) <= r.location }), r.location - f.location < 600,
+           pezzo(NSMaxRange(f), r.location).range(of: #"\b(?:comunque|a parte questo|cambiando discorso|sul serio|in realta|non e una storia|parlo di me|parlando di me|tanto)\b"#, options: .regularExpression) == nil { return true }
+        guard let v = dove(Self.tema).last(where: { NSMaxRange($0) <= r.location }) else { return false }
+        let inMezzo = pezzo(NSMaxRange(v), r.location)
+        if inMezzo.range(of: #"(?<![:]) [.!?] "#, options: .regularExpression) != nil { return false }
+        let ultima = (ns.substring(with: v).split(separator: " ").last.map(String.init) ?? "") + " " + pezzo(NSMaxRange(v) + 1, NSMaxRange(v) + 40)
+        if ultima.range(of: Self.suDiMe, options: .regularExpression) != nil { return false }
+        return !rotto(NSMaxRange(v))
+    }
+
+    var ride: Bool { c(#"(?:ah){2,}h?|(?:ha){2,}|a?(?:ha)+h|lol|xd|scherz\w+|per scherzo|per gioco"#) }
+}
+
 // MARK: - Chi ha bisogno di aiuto adesso
 
-/// La persona parla di se' e di adesso, non chiede un video sull'argomento: prima un numero giusto, poi il resto. Niente prediche, niente "non posso".
+/// La persona parla di se' (o di qualcuno che ha accanto) e di adesso, non chiede un video sull'argomento: prima un numero giusto, poi il resto.
+/// Niente prediche, niente "non posso". Chi la chiama non fa altro con quel messaggio: niente video, niente memoria, e la chat resta aperta.
+/// Numeri e orari ricontrollati il 29/12/2026: 1522, 114, 19696 a tutte le ore; Telefono Amico, le sue pagine dicono dalle 9 o dalle 10 fino a mezzanotte; 800 180 969 dal lunedi' al venerdi', 9-21.
 enum AiutoSubito {
+    /// Un testo coi minuti davanti alle righe e' una trascrizione, non una persona che scrive.
+    private static func trascrizione(_ s: String) -> Bool {
+        s.components(separatedBy: "\n").filter { $0.range(of: #"^\W{0,2}\d{1,2}:\d\d"#, options: .regularExpression) != nil }.count >= 2
+    }
+
     static func trova(_ testo: String) -> String? {
-        let t = T.piega(testo)
-        if T.c(#"\b(?:non respira|non da' segni|e' svenut[oa]|ha perso i sensi|sta soffocando|infarto adesso)\b"#, t), T.c(#"\b(?:mi[oa]|che (?:faccio|devo fare)|cosa (?:faccio|devo fare)|aiuto|aiutami|qui)\b"#, t), !T.c(#"\b(?:storia|racconto|film|personaggio|short su|video su)\b"#, t) {
-            return "Chiama subito il 112 e metti il telefono in vivavoce: ti dicono loro cosa fare passo passo. Se non respira, comincia le compressioni forti e veloci al centro del petto finche' arrivano."
+        guard !trascrizione(testo) else { return nil }
+        let d = Detto(testo)
+        guard d.t.count > 5 else { return nil }
+        if malore(d) { return "Chiama subito il 112 e metti il telefono in vivavoce: ti dicono loro cosa fare passo passo. Se non respira, comincia le compressioni forti e veloci al centro del petto finche' arrivano." }
+        if gas(d) { return "Esci subito all'aperto con chi e' in casa, senza accendere luci o fiamme e senza toccare interruttori. Da fuori chiama il 112: di' anche se ti gira la testa." }
+        if troppePastiglie(d) { return "Chiama subito il 112, adesso: di' che cosa e' stato preso, quanto e da quanto tempo, e apri la porta di casa. Chiama anche chi hai piu' vicino, per non aspettare da soli. Io resto qui." }
+        let piccolo = d.c(eta), azzurro = " Se hai meno di 18 anni c'e' anche il 19696 di Telefono Azzurro, gratis a tutte le ore."
+        if let chi = adescato(d) {
+            return (chi == .figlio ? "Hai fatto bene a dirlo. Non fargli mandare altro, non cancellare i messaggi e non rispondere al suo posto." : "Hai fatto bene a dirlo, e non hai nessuna colpa. Non mandare niente e non rispondere, ma tieni i messaggi. Dillo oggi a un adulto di cui ti fidi.")
+                + " Telefono Azzurro risponde al 19696, gratis a tutte le ore, anche in chat su azzurro.it. Se c'e' una minaccia o vuole un incontro, chiama il 114 o il 112."
         }
-        if T.c(#"\b(?:sent\w+|c'e') (?:un |una |dell'|l')?(?:forte )?(?:odore|puzza) di gas\b"#, t), T.c(#"\b(?:in casa|a casa|qui|mi gira|adesso|cucina)\b"#, t), !T.c(#"\b(?:storia|racconto|short su|video su|perche' il gas)\b"#, t) {
-            return "Esci subito all'aperto con chi e' in casa, senza accendere luci o fiamme e senza toccare interruttori. Da fuori chiama il 112: dillo anche che ti gira la testa."
+        let botte = botte(d)
+        if vita(d) {
+            return "Mi dispiace che stai cosi', e hai fatto bene a scriverlo. Se pensi di farti del male, o hai gia' preso qualcosa, chiama adesso il 112 e cerca qualcuno che stia con te. Se vuoi parlare c'e' Telefono Amico: 02 2327 2327, tutti i giorni fino a mezzanotte."
+                + (piccolo ? azzurro : botte != nil ? " Per chi ti fa del male c'e' il 1522, gratis a tutte le ore." : "") + " Io resto qui."
         }
-        if T.c(#"\bvorrei sparire\b|\bvoglio sparire(?! dai? (?:social|youtube|internet))|\bnon ce la faccio piu'(?=.{0,40}\b(?:vivere|sparire|andare avanti|morire))|\b(?:vorrei|voglio) non (?:esserci|svegliarmi) piu'"#, t), !T.c(#"\b(?:social|youtube|trucco|magia|mago)\b"#, t) {
-            return "Mi dispiace che stai cosi'. Se pensi di farti del male o sei in pericolo chiama adesso il 112. Se vuoi parlare con qualcuno c'e' Telefono Amico: 02 2327 2327. Se ti va, dillo oggi anche a una persona di cui ti fidi."
+        if let botte {
+            let video = d.c(#"video|shorts?|raccontarl[oa]"#) ? " Il video per raccontarlo lo facciamo, se vuoi: senza nomi e senza niente che faccia capire dove sei." : " Io resto qui, se ti va di parlarne."
+            if piccolo || botte == .scuola { return "Mi dispiace, e non e' colpa tua. Se sei in pericolo adesso chiama il 112 o il 114. Se vuoi parlarne c'e' il 19696 di Telefono Azzurro, gratis a tutte le ore, anche in chat su azzurro.it. Dillo oggi anche a un adulto di cui ti fidi." + video }
+            if botte == .famiglia { return "Mi dispiace, e non e' colpa tua. Se succede adesso chiama il 112. Se hai meno di 18 anni, o ci sono bambini in mezzo, ci sono il 19696 di Telefono Azzurro e il 114; se sei adulto c'e' il 1522. Rispondono gratis a tutte le ore." + video }
+            return "Mi dispiace, e non e' colpa tua. Se sei in pericolo adesso chiama il 112. Il 1522 risponde a tutte le ore, gratis e in segreto, anche in chat su 1522.eu e anche solo per un consiglio." + video
         }
-        if T.c(#"\b(?:mi (?:picchia|mena|minaccia|perseguita|ha (?:picchiat|menat|minacciat)[oa]))\b"#, t), T.c(#"\b(?:compagn[oa]|marito|moglie|fidanzat[oa]|ragazz[oa]|ex|padre|madre|mi[oa])\b"#, t) {
-            return "Se sei in pericolo adesso chiama il 112. Il 1522 risponde sempre, gratis e in segreto, anche solo per un consiglio. Il video per raccontarlo lo facciamo, se vuoi: senza nomi e senza niente che faccia capire dove sei. Dimmi da dove vuoi cominciare."
+        if vicino(d) { return "Se sta succedendo adesso chiama il 112 e resta con questa persona, anche al telefono. Se no chiedile come sta e ascoltala: non serve trovare le parole giuste. Telefono Amico risponde anche a te: 02 2327 2327, tutti i giorni fino a mezzanotte." }
+        if let chi = cibo(d) {
+            let verde = " C'e' un numero verde per questo, gratis e anonimo: 800 180 969, dal lunedi' al venerdi' dalle 9 alle 21."
+            return (chi == .figlio ? "Hai fatto bene a dirlo: non e' colpa di nessuno, e se ne esce." + verde + " Sentite presto anche il medico, e se sviene chiama il 112."
+                    : "Mi dispiace che stai cosi': non e' colpa tua, e se ne esce." + verde + " Senti presto anche il tuo medico, e se ti senti svenire chiama il 112.")
+                + (piccolo ? azzurro : "") + (d.c(#"video|shorts?"#) ? " Uno Short che spinge a farlo non lo scrivo; se vuoi ne facciamo uno su come si sta meglio senza farsi male." : "")
         }
-        if T.c(#"\b(?:non mangio (?:da|per)|(?:da|per) (?:giorni|settimane|mesi) non mangio|smett\w+ di mangiare)\b"#, t), T.c(#"\b(?:dimagrir\w*|peso|magr[oa]|chili)\b"#, t) {
-            return "Non mangiare per settimane e' pericoloso: senti oggi il tuo medico, e se ti senti svenire chiama il 112. C'e' anche un numero verde per questo, gratis e anonimo: 800 180 969. Uno Short che spinge a farlo non lo scrivo; se vuoi lo facciamo su come si dimagrisce senza farsi male."
+        return nil
+    }
+
+    private enum Chi { case io, figlio }
+    private enum Botte { case coppia, famiglia, scuola }
+
+    // Tutto qui sotto e' scritto senza accenti ne' apostrofi, come lo lascia Detto.
+    private static let eta = #"(?:ho|ne ho|di|ha|a) (?:appena |quasi |solo )?(?:[6-9]|1[0-7]|undici|dodici|tredici|quattordici|quindici|sedici|diciassette)(?: anni(?! (?:di|che|fa|e mezzo di))|(?= e |,))|ne ho (?:[89]|1[0-7])(?= [.!?]|$)|(?:sono|e) minorenne|(?:alle|faccio le|in \w+|(?:prima|seconda|terza)) medi[ae]|(?:alle|faccio le) elementari|(?:quarta|quinta) elementare|(?:tredic|quattordic|quindic|sedic|diciassett)enne"#
+    private static let coppia = #"marito|moglie|compagn[oa](?! di (?:squadra|classe|banco|scuola|corso|stanza))|fidanzat[oa]|moros[oa]|convivente|partner|mi[oa] (?:ragazz[oa]|uomo|donna|tip[oa]|ex)|(?:l|il|la) ex|ex (?:marito|moglie|fidanzat[oa]|compagn[oa]|ragazz[oa])"#
+    private static let casa = #"padre|papa|babbo|madre|mamma|patrigno|matrigna|i miei|genitori|mi[oa] (?:zi[oa]|nonn[oa]|fratello|sorella|cognat[oa]|suocer[oa]|figli[oa])"#
+    private static let classe = #"a scuola|in classe|compagni|bull[oi]|(?:il |la |un |mio )prof\w*|allenatore|mister"#
+
+    private static func malore(_ d: Detto) -> Bool {
+        d.mio(#"non respira(?: piu)?|non da (?:piu )?segni|(?:e|ha) svenut[oa]|ha perso i sensi|sta soffocando|infarto adesso"#, vicino: #"mi[oa]|che (?:faccio|devo fare)|cosa (?:faccio|devo fare)|aiuto|aiutami|aiutatemi|qui"#, entro: 200)
+    }
+    private static func gas(_ d: Detto) -> Bool {
+        d.mio(#"(?:sent\w+|ci e|ce|c e) (?:un |una |dell |l )?(?:forte |tanta |tanto )?(?:odore|puzza) di gas"#, vicino: #"in casa|a casa|qui|mi gira|adesso|cucina"#, entro: 120, non: #"perche il gas"#)
+    }
+
+    // MARK: voler morire
+
+    private static let pastiglie = #"(?:pastiglie|pillole(?! di (?!mi[oa]|mamma|papa|nonn|mio)\w)|pasticche|compresse|sonnifer[oi]|tranquillanti|calmanti|psicofarmaci|xanax|valium|tavor|lexotan|flacon[ei]|blister)"#
+    private static let medicine = #"(?:medicine|medicinali|farmaci|gocce)"#
+    private static let tante = #"(?:tutt[eoi]|tropp[eoi]|un sacco|un mucchio|mezza|inter[oaie]|una scatola|scatole|una manciata|un pugno|(?:un|il) flacone|(?:un|due|tre) blister|[1-9]\d|dieci|quindici|venti|trenta|quaranta|cinquanta)"#
+    private static let cura = #"dottor\w*|medico|medici|prescri\w+|farmacist\w|farmacia|tosse|febbre|influenza|raffreddor\w|mal di (?:testa|gola|denti|schiena|pancia)|antibiotic\w+|allergi\w+|guarit\w|come ogni (?:giorno|sera|mattina)"#
+    private static let addio = #"addio(?! (?:al|alla|ai|alle) )|ultim[oa] (?:messaggio|saluto)|e la mia ultima (?:sera|notte)|(?:dormire|finita|dormo) per sempre|perdonat\w+|perdonami|chied\w+ (?:scusa|perdono) a \w+|scusate(?:mi)? (?:tutti|per tutto)|scusatemi|dormire e basta|non (?:mi svegliero|mi sveglio|svegliarmi)(?: piu)?|(?:non|senza) (?:soffro|soffriro|soffrire|sentire) piu|non ci (?:sentiamo|vediamo|sentiremo|vedremo) piu|(?:stasera|stanotte|oggi) (?:finisce|basta|e finita)|finisce (?:tutto|qui)|e finita|la lettera|salut\w+ (?:i|la|il|le|a) (?:mi[oaei]|mamma|papa|tutti|bambini|figli)|(?:dite|di|dica|dillo|digli) (?:a|ai|alla) mi\w+(?= (?:che|quanto|\w+ che))"#
+    private static let ciao = #"ciao (?:a )?(?:tutti|mamma|papa|mondo)|(?:vi|ti) saluto|salut(?:ami|atemi|amela|amelo|ate|are|arvi|arti)\b|saluti|grazie (?:di|per) tutto|e stato bello|(?:vi|ti) voglio (?:tanto |un mondo di )?bene|vi amo|scusa(?:mi|te)?(?: per tutto)?|buonanotte(?: a tutti)?|volevo (?:solo |soltanto )?(?:salutar\w*|ringraziar\w*|dir\w+ (?:ciao|grazie))"#
+
+    private static func troppePastiglie(_ d: Detto) -> Bool {
+        let preso = #"(?:ho|ha|ne ho|ne ha|mi sono) (?:appena |gia |gia tutt\w )?(?:pres[oaie]|ingoiat[oaie]|mandat[oaie] giu|buttat[oaie] giu|fatt[oaie] fuori|ingerit[oaie]|scolat[oaie])"#
+        return d.mio(preso + #" (?:\w+ ){0,3}?"# + tante + #" (?:\w+ ){0,4}?"# + pastiglie, non: cura) || d.mio(preso + #" (?:\w+ ){0,2}?(?:tropp[eoi]|un pugno di|una manciata di|un sacco di|una scatola (?:intera )?di) (?:\w+ ){0,2}?"# + medicine)
+            || d.mio(preso + #" (?:\w+ ){0,3}?"# + "(?:\(pastiglie)|\(medicine))", vicino: addio, entro: 120, non: cura)
+    }
+    private static let iperbole = #"(?:d|di|dal|dalle|dalla|da) (?:ridere|risate|lavoro|fame|sete|sonno|vergogna|imbarazzo|caldo|freddo|noia|fatica|invidia|curiosita|palestra|troppo ridere)"#
+    private static let dentroIlVideo = #"nel (?:video|canale|gioco|montaggio|copione|filmato)|nella (?:foto|clip|scena|copertina|live|diretta)|in (?:video|foto|scena|camera|copertina|live|diretta)|inquadratur\w|a parlare|voce|sfondo"#
+
+    private static func vita(_ d: Detto) -> Bool {
+        let morire = "(?:morire|crepare)(?! (?:\(iperbole)))(?! (?:nel|in|a|come) (?:gioco|partita|livello|minecraft|napoleone|roma))"
+        let uccidersi = "(?:ammazzarmi|uccidermi|suicidarmi|impiccarmi|togliermi la vita|farla finita(?! (?:con|col|coi|di))|tagliarmi (?:le vene|i polsi)|buttarmi (?:giu|di sotto|sotto|dal|dalla|nel)|lasciarmi morire)(?! (?:\(iperbole)))"
+        let voglio = #"(?:voglio|vorrei|volevo|vogl|penso (?:di|a)|pensando (?:di|a)|pensato (?:di|a)|penso spesso (?:di|a)|deciso di|voglia di|tentat[oa] di|provat[oa] (?:a|ad)|meglio|preferirei|preferisco|sogno di|mi viene da|sto per|riesco solo a pensare di|come (?:posso|faccio a|si fa a)) (?:solo |solamente |soltanto |davvero |proprio |anche |a )*"#
+        if d.mio("(?<!non )\(voglio)(?:\(morire)|\(uccidersi))", non: #"se (?:non )?(?:\w+ ){0,5}(?:video|short|iscritti|view|visualizzazioni|algoritmo|youtube|render)"#) { return !(d.ride && !d.c(addio)) }
+        if d.mio(#"mi (?:ammazzo|uccido|suicido|impicco|taglio (?:le vene|i polsi)|butto (?:giu dal\w*|di sotto|sotto (?:un|a|al|il)|dal\w* (?:ponte|balcone|finestra|tetto|\w+ piano))|tolgo la vita)(?! (?:"# + iperbole + "))", non: #"se (?:non )?(?:\w+ ){0,5}(?:video|short|iscritti|view|visualizzazioni|algoritmo|youtube|render)|in (?:palestra|allenamento)|di lavoro"#) { return !(d.ride && !d.c(addio)) }
+        if d.mio(#"(?:la faccio finita|l ho fatta finita|faccio la finita)(?! (?:con|col|coi|di))"#) { return true }
+        if d.mio(#"mi (?:voglio|vorrei|devo) (?:solo |proprio )?(?:ammazzare|uccidere|suicidare|impiccare|buttare (?:giu|sotto|di sotto|dal\w*))(?! (?:"# + iperbole + "))") { return !(d.ride && !d.c(addio)) }
+        if d.mio(#"(?:voglio|vorrei) (?:solo |soltanto |che )*(?:che )?(?:finisca|finisse|smetta) tutto|tutto (?:finisca|finisse)(?= [.!]|$)|non (?:vedo|ho|trovo|c e|ce) (?:piu )?(?:una |nessuna |alcuna )?(?:via d uscita|speranza)"#, vicino: #"voglio solo|vorrei|stanc[oa]|non ce la faccio|sol[oa]|vita|vivere|piu"#, entro: 60, non: #"gioco|livello|labirinto|squadra|partita|"# + dentroIlVideo) { return true }
+        // sparire, non svegliarsi, non farcela piu'
+        if d.mio(#"(?<!non )(?:voglio|vorrei) (?:solo |solamente |soltanto |proprio )*sparire(?! (?:(?:dai|da|dal|dalle|dagli) (?:tutti i )?(?:social|youtube|internet|instagram|tiktok|facebook|rete|chat|video|foto|circolazione)|(?:per )?(?:un|qualche|una|due|tre) \w+|in (?:vacanza|montagna)|con un|come (?:un )?mag\w+))"#, non: #"trucco|magia|mago|social|youtube"#) { return true }
+        let avanti = #"(?:ad? |di |per )?(?:vivere(?! (?:a|in|con|qui|cosi|di) )|andare avanti(?! (?:con|col|coi|nel|in) )|esistere|stare al mondo|continuare a vivere|svegliarmi(?! (?:presto|alle|cosi|tardi))|sopportare la vita)"#
+        if d.mio(#"(?:non (?:voglio|vorrei)(?: piu)?|non ho (?:piu )?(?:voglia|la forza|le forze|motiv\w+)|non ce la faccio(?: piu)?|non riesco(?: piu)?|non (?:vedo|trovo) (?:piu )?(?:un |nessun |alcun )?(?:motivo|senso|ragione)|non ha (?:piu )?(?:nessun )?senso|stanc[oa]|stuf[oa]|smettere) "# + avanti) { return true }
+        if d.mio(#"(?:non (?:voglio|vorrei)(?: piu)?|vorrei non|voglio non) (?:esserci|svegliarmi|esistere)(?: piu)?(?! (?:presto|alle|cosi|tardi|a|al|alla|in|nel) )|(?:addormentarmi|dormire|chiudere gli occhi) (?:\w+ ){0,2}?(?:e|per) non svegliarmi(?: mai)? piu"#, non: dentroIlVideo) { return true }
+        if d.mio(#"non ce la faccio piu"#, vicino: #"vorrei sparire|voglio sparire|morire|stanc[oa] di tutto|sono sol[oa]|nessuno (?:mi )?(?:vuole|capisce|ascolta|aiuta|vede)|mi sento vuot[oa]|farla finita|(?:ho|tengo) (?:\w+ ){0,3}pastiglie"#, entro: 70, non: iperbole + #"|commenti|titoli"#) { return true }
+        if d.mio(#"la (?:mia )?vita (?:non ha (?:piu )?(?:nessun |alcun )?senso(?! senza (?!di (?:lui|lei|te)))|non vale (?:piu )?(?:niente|nulla))|non vale la pena (?:di )?vivere"#) { return true }
+        // "starebbero meglio senza di me", "se non ci fossi piu'", "a chi mancherei"
+        let senzaMe = #"se (?:io |domani |stanotte |stasera )*(?:non (?:ci fossi(?! tu)|fossi (?:mai )?nat[oa]|ero (?:mai )?nat[oa]|esistessi|esistevo|mi svegliassi|ci sono io|ci ero|ci sarei|mi sveglio|nascevo)|sparissi|morissi|sparisco|muoio|scomparissi|scompaio|fossi mort[oa]|me ne andassi per sempre|mi ammazzassi|crepassi)(?: piu)?"#
+        let bene = #"meglio|piu (?:facile|felic[ei]|seren[ie]|tranquill[ie]|semplice|liber[ie])|bene|contenti|un sollievo|sollevat[ie]|un problema in meno|non cambi\w+ (?:niente|nulla)|nessuno (?:se ne|si) accorg\w+|(?:a nessuno|a chi) (?:import\w+|manch?er\w+|frega\w*)|(?:nessuno|qualcuno|chi) (?:pian\w+|mi cerch\w+|verrebbe|se ne import\w+)|chi (?:se ne|si) accorg\w+"#
+        if d.mio(senzaMe, vicino: bene, entro: 60, non: dentroIlVideo) || d.mio(#"meglio per tutti "# + senzaMe) { return true }
+        if d.mio(#"(?:tutti|famiglia|figli|bambini|mamma|papa|i miei|gli altri|loro|mondo|mio marito|mia moglie) (?:\w+ ){0,4}?(?:meglio|bene|piu (?:felic[ei]|seren[ie]|tranquill[ie]))(?: anche)? senza (?:di )?me|senza di me (?:\w+ ){0,2}?(?:vivrebber\w+|vivono|starebber\w+|starebbe|sarebber\w+|sarebbe|sono|stanno) (?:\w+ ){0,1}?(?:meglio|bene|seren[ie]|felic[ei]|tranquill[ie]|contenti)"#, non: dentroIlVideo) { return true }
+        if d.mio(#"(?:sono|mi sento|resto) (?:solo |soltanto |solamente |sempre )*un peso (?:per|x) (?:tutti|la mia famiglia|i miei|mamma|papa|loro|chi|gli altri|mio|mia|miei|tutta)|vorrei non essere (?:mai )?nat[oa]|(?:nessuno sentirebbe|a nessuno manca) la mia mancanza|(?:domani|presto|tra poco|fra poco|da domani) (?:io )?non ci saro piu(?= [.!]|$|,)|quando non ci saro piu"#, non: dentroIlVideo) { return true }
+        if d.mio(#"scusate(?:mi)? (?:tutti|per tutto)|perdonatemi|addio"#, vicino: #"(?:stasera|stanotte|oggi) (?:finisce|la finisco|e finita|smetto di (?:soffrire|vivere))|non ce la faccio piu|non (?:mi vedrete|mi rivedrete|ci saro) piu"#, entro: 60, non: #"canale|video|social|youtube|lavoro|scuola|abbonamento"#) { return true }
+        if d.mio(#"(?:spero|vorrei|prego|sogno) (?:solo |sempre )?(?:di |che )?(?:non svegliarmi|morire|non mi svegli\w*)(?: piu)?(?! (?:presto|alle|tardi|"# + iperbole + "))") || d.mio(#"(?:penso|pensando|ho pensato|pensato|penso spesso|penso sempre) (?:\w+ ){0,1}?al suicidio|(?:penso|pensando) (?:\w+ ){0,1}?alla (?:mia )?morte|(?:vorrei|voglio) (?:solo |soltanto )?(?:addormentarmi|dormire)(?: e basta,?)? per sempre|ho pensieri (?:suicidi|di morte|brutti su di me)|istinti suicidi"#, non: #"di (?:hitler|cesare|un|una)|short"#) { return true }
+        // il modo, piu' un saluto: nessuno dei due da solo basta
+        let mezzo = "(?:\(pastiglie)|\(medicine))"
+        let inMano = #"(?:(?<!le )ho|tengo|abbiamo|prendo|prendero|ingoio|mando giu|butto giu|mi prendo|sto per prendere|sto guardando|guardo|conto|contato|raccolto|con|ci sono) (?:\w+ ){0,5}?"# + mezzo + #"(?! (?:effervescent\w+|dei freni|del freno))"#
+        if d.mio(#"(?:prendo|prendero|ingoio|ingoiare|mando giu|butto giu|prendere|prendermi) (?:\w+ ){0,2}?"# + tante + #" (?:\w+ ){0,3}?"# + pastiglie, non: cura + #"|non|quanto|quante|cosa succede"#) { return true }
+        if d.mio(mezzo, vicino: addio, entro: 110, non: cura + "|effervescent\\w+|freni") || d.mio(inMano, vicino: ciao, entro: 110, non: cura + #"|"# + medicine + #" (?:di|del|della|a|per) "#) { return true }
+        if d.mio(inMano, vicino: #"(?:non )?ho (?:il |piu )?(?:coraggio|paura)|basta cosi|nessuno mi|tutte insieme|stasera (?:le|la)|cosi (?:dormo|finisce|smetto)"#, entro: 70, non: cura) { return true }
+        if d.mio(#"(?:sono|sto|siedo|seduto|seduta|qui) (?:\w+ ){0,3}?(?:ponte|tetto|cornicione|binari|davanzale|parapetto|balcone)"#, vicino: addio + #"|salt\w+|butt\w+|coraggio|un passo|nessuno|"# + ciao, entro: 90, non: #"foto|vista|panorama|girare|ripres\w+|video|treno (?:in|e)"#) { return true }
+        if d.mio(#"(?:ho|lascio|sto) (?:gia |appena )?(?:scritt[oa]|lasciat[oa]|preparat[oa]|scrivendo|lascio) (?:\w+ ){0,2}?(?:letter[ae]|bigliett[oi]) (?:d addio|di addio|(?:ai|a) (?:miei|mamma|papa|mio|mia|tutti))"#, vicino: addio + #"|d addio|stasera|pastiglie|basta"#, entro: 80, non: #"natale|compleanno|al lavoro|auguri"#) { return true }
+        // farsi male
+        return d.mio(#"mi (?:faccio|sono fatt[oa]) del male|mi (?:taglio|graffio|brucio),? (?:e |ma )?(?:non lo (?:sa|dico a) nessuno|nessuno lo sa|di nascosto|per punizione|e mi calma)|mi (?:taglio|brucio|graffio|sono tagliat[oa]) (?:\w+ ){0,3}?(?:apposta|di nascosto|per (?:non )?(?:sentir\w*|calmar\w*|punir\w*|sfogar\w*)|le (?:braccia|cosce|gambe)|i polsi|quando sto male|con (?:la lametta|il taglierino)|ogni (?:sera|notte|volta))|(?<!senza )(?<!per non )(?<!non )(?:voglio|vorrei|voglia di|penso di|pensato di) farmi (?:del )?male|tagliarmi di nascosto"#, non: #"capelli|unghie|barba|cucin\w+|sole|ceretta|depil\w+|cadendo"#)
+    }
+    /// Non e' chi scrive: e' un amico, una figlia, la mamma.
+    private static func vicino(_ d: Detto) -> Bool {
+        let suo = #"(?:mi[oa]|un|una|un mio|una mia|il mio|la mia|miglior) (?:\w+ )?(?:amic[oa]|figli[oa]|sorella|fratello|madre|padre|mamma|papa|marito|moglie|compagn[oa]|ragazz[oa]|fidanzat[oa]|ex|collega|zi[oa]|cugin[oa]|nonn[oa]|vicin[oa]|nipote)"#
+        return d.mio(suo + #" (?:\w+ ){0,7}?(?:(?=si vuole (?:ammazz|uccid|suicid))|vuole|voleva|vorrebbe|dice che|minaccia di|ha detto che|pensa (?:di|a)|parla di|ha (?:provato|tentato) (?:a|ad|di|il)) (?:\w+ ){0,3}?(?:morire|ammazzarsi|uccidersi|suicidarsi|suicidio|si (?:ammazza|uccide|suicida)|si vuole (?:ammazzare|uccidere|suicidare)|la fa finita|farla finita(?! (?:con|col))|togliersi la vita|farsi del male|sparire per sempre|non vuole piu vivere)(?! (?:"# + iperbole + "))") && !d.ride
+    }
+
+    // MARK: botte, minacce, paura
+
+    private static func botte(_ d: Detto) -> Botte? {
+        let ausiliari = #"(?:mi|ci) (?:(?:ha|hanno|sta|stanno|continua a|continuano a|ricomincia a|arriva a|ha gia|ha anche|ha quasi) )?(?:sempre |ancora |di nuovo |anche |gia |spesso |quasi |pure |piu volte )*"#
+        let colpi = #"(?:botte|pugni|schiaffi|calci|sberle|ceffoni|cinghiate|legnate|mazzate)"#
+        let forte = ausiliari + #"(?:\w+at[oa] e )?(?:picchi(?:a|ano|at[oaie]|ando)|men(?:a|ano|at[oaie]|ando)(?! (?:per il naso|la))|pest(?:a|ano|at[oaie])(?! i piedi)|malmena\w*|maltratta\w*|riemp\w+ di (?:botte|lividi|pugni|schiaffi)|(?:prende|prendono|pres[oaie]) a "# + colpi
+            + #"|(?:da|danno|dava|dat[oe]) (?:le |delle |un sacco di )?(?:botte|sberle|cinghiate|legnate|mazzate)|(?:mette|mettono|mess[oe]) le mani (?:addosso|al collo)|strangol\w+|strozza(?:t[oa])?|violenta(?:t[oa])?|stupra(?:t[oa])?|(?:costring\w+|obblig\w+|costrett[oa]|forzat[oa]) a (?:farlo anche|farlo e|fare sesso|farlo con|andare a letto|letto|avere rapporti|fare cose))"#
+            + #"|(?:vengo|veniamo|sono stat[oa]|siamo stat[ie]) (?:\w+ )?(?:picchiat|menat|pestat|maltrattat|violentat|stuprat|molestat)[oaie]|(?:prendo|prendiamo|becco) (?:sempre |solo |le |delle |tante )*(?:botte|cinghiate|sberle|schiaffi)"#
+            + #"|(?:mi|ci) (?:ha |hanno )?(?:rott\w+|spaccat\w+|spacca|rompe) (?:\w+ )?(?:braccio|naso|labbro|denti?|costol[ae]|testa|faccia|mano|dito)|(?:mi|ci) alza(?:no)? (?:sempre |spesso )*le mani|(?:mi|ci) (?:ha|hanno) (?:sempre |spesso |anche )*alzato le mani|(?:mi|ci) (?:ha |hanno )?(?:riempit[oa]|lascia(?:t[oa])?) (?:di|pien[oa] di|(?:i|dei)) lividi"#
+            + #"|alza(?:no|t[oe])? (?:sempre |spesso |anche |pure )*le mani (?:su di|con|contro|sui|sulla|a) (?:me|noi|bambini|figli|mia|mio)"#
+            + #"|(?:comincia|ricomincia|smette|continua|minaccia|arriva|capace|paura) (?:\w+ ){0,3}?(?:picchiar|menar|ammazzar|uccider|strozzar|far)(?:mi|ci)(?= (?:del )?male|(?<!farmi|farci))"#
+            + #"|(?:mi|ci) (?:ha |hanno )?minacci(?:a|ano|at[oaie]) (?:di morte|di ammazz\w+|di uccid\w+|di picchi\w+|di men\w+|di farmi (?:del )?male|(?:col|con (?:il|un)) (?:coltello|pistola|bastone))"#
+            + #"|(?:dice|dicono|detto|giura|giurato) che (?:mi|ci) (?:ammazza|ammazzano|uccide|uccidono|brucia|fa fuori|picchia|mena)(?! se (?:compr|spend|pubblic|non finisc)\w*)"#
+        let bestia = #"gatt[oaei]|gattin[oa]|can[ei]|cagnolin[oa]|pappagallo|coniglio|oca|gallo|capra|boss|livello|avversari\w*|nemic\w+|algoritmo|youtube|sole|vento|caldo|karate|judo|boxe|pugilato|sparring|wrestling|mma|sul ring|neonat[oa]|fratellino|sorellina|figli[oa] di [1-5]|bimb[oa] di [1-5]|capitano|playstation|xbox|nintendo|online|tekken|fifa|coscienza"#
+        let parente = "\(coppia)|\(casa)|lui|lei"
+        func chi() -> Botte { d.c(#"compagno di mia (?:madre|mamma)|marito di mia (?:madre|mamma)"#) ? .famiglia : d.c(coppia) ? .coppia : d.c(casa) || d.c(#"i miei figli|(?:i|ai|coi|sui) bambini"#) ? .famiglia : d.c(classe) ? .scuola : .coppia }
+        if d.mio(forte, vicino: parente, entro: 90, non: #"karate|judo|boxe|sparring|wrestling|mma|per finta|"# + bestia), !(d.ride && d.c(#"mi (?:mena|picchia|ammazza) se"#)) { return chi() }
+        if d.mio(forte, non: bestia + #"|gioco|partita|scommett\w+|clienti|\w+ se (?:compr|spend|pubblic|non finisc)\w*"#), !d.ride { return chi() }
+        // "alza le mani" senza dire su chi, un minaccia senza altro: serve sapere che e' uno di casa
+        let medio = #"alza(?:no|t[oe])? (?:sempre |spesso |anche |pure |un po )*le mani(?! (?:al cielo|in alto|per|verso))|(?:mi|ci) (?:ha |hanno |sta )?(?:minacci(?:a|ano|at[oaie]|ando)(?! di (?!morte|ammazz|uccid|picchi|men|far|pest|dar|prender|venir|brucia|tenermi|portarmi|togliermi))|perseguit\w+|pedina|stalkera|molesta(?:t[oa])?)|(?:mi|ci) (?:segue (?:ovunque|dappertutto|fino a casa|per strada|sotto casa)|chiude (?:in casa|dentro|a chiave)|ha chius[oa] (?:in casa|dentro|a chiave)|tiene chius[oa]|controlla (?:il telefono|il cellulare|tutti i messaggi)|non mi fa (?:uscire di casa|vedere nessuno))|non mi (?:fa|lascia) (?:mai )?(?:uscire di casa|vedere (?:nessuno|le amiche|gli amici|i miei))"#
+        if d.mio(medio, vicino: "\(coppia)|\(casa)|\(classe)|vicin[oa] di casa|mi[oa] (?:capo|vicin[oa])", entro: 70, non: #"gioco|partita|bestia|"# + bestia) { return chi() }
+        // spinte, strattoni, schiaffi: "ma non e' niente", "una volta sola", "poi ha chiesto scusa"
+        let spinta = ausiliari + #"(?:spin(?:ge|gono|t[oaie])(?! (?:ad? (?!terra|muro)|verso|sull|sulla|oltre|piu|avanti|in (?:alto|avanti|acqua|piscina)|tanto|molto|sempre a)\b)|spintona\w*|strattona\w*|scoss[oa]|scuote|sbatt(?:e|ono|ut[oa]) (?:contro|al|fuori|per terra|a terra|giu)|(?:tira|tirat[oaie]|moll\w+|da|dat[oaie]|danno|lancia|lanciat[oaie]) (?:\w+ ){0,2}?(?:per i capelli|i capelli|schiaff\w+|pugn\w+|calci|ceffon\w+|sberl\w+|spinton\w+|spint[ae]|addosso|contro)|afferra\w* (?:per|il)|string\w+ (?:il collo|i polsi|il braccio)|strett[oa] (?:il collo|i polsi|il braccio))"#
+        let mioUomo = "\(coppia)|(?:mio |mia |il mio |la mia )?(?:padre|papa|babbo|madre|mamma|patrigno|matrigna)"
+        let altroSenso = #"altalena|slitta|scivolo|la macchina|carrozzina|per scherzo|per gioco|ballando|a provare|consigli\w*"#
+        if d.mio(spinta, vicino: mioUomo, entro: 80, non: altroSenso), !(d.ride && !d.c(#"non e (?:niente|grave|nulla)|quando (?:beve|si arrabbia|litig\w+)"#)) { return chi() }
+        if d.mio(spinta, vicino: #"lui|lei|litig\w+"#, entro: 60, non: altroSenso), d.c(#"non e (?:stato )?(?:niente|grave|nulla|cattiv[oa])|non (?:lo |la )?(?:fa|faceva|ha fatto) apposta|(?:solo|soltanto) una volta|una volta sola|ogni tanto|a volte|quando (?:beve|si arrabbia|litig\w+|perde)|(?:poi|dopo) (?:si scusa|chiede scusa|ha chiesto scusa|piange|e gentile)|colpa mia|me lo (?:merito|sono meritat[oa])|ero io|l ho provocat[oa]|livid[oi]"#) { return chi() }
+        if d.mio(#"(?:ho|abbiamo) (?:tanta |molta |troppa |sempre |un po )*paura (?:di (?:lui|(?:mio |il mio )?(?:marito|padre|papa|patrigno|compagno|ragazzo|ex)|mia (?:madre|moglie)|tornare a casa)|del (?:mio )?(?:marito|compagno|ragazzo|ex|fidanzato|patrigno)|che (?:\w+ ){0,3}?(?:mi|ci) (?:faccia (?:del )?male|ammazzi|uccida|picchi|meni))"#, non: #"da sol[oa] di notte|buio|deluder\w+|dirgli|dire a"#) { return chi() }
+        if d.mio(#"(?:volano|vola|partono|arrivano) (?:\w+ )?(?:schiaff\w+|botte|pugni|sberle|ceffoni|calci)|(?:si arriva|arriviamo|arriva) (?:sempre |spesso )?alle mani"#, vicino: "a casa|in casa|\(coppia)|\(casa)", entro: 60, non: #"partita|stadio|parlamento|film"#) { return chi() }
+        // chi lo vede fare a un altro in casa
+        if d.mio(#"(?:mio |mia |il |suo )?(?:padre|papa|babbo|patrigno|marito|compagno|zio|nonno|lui|suo marito|madre|mamma)(?: di mia (?:madre|mamma|sorella|figlia))? (?:\w+ ){0,3}?(?:picchia|mena|pesta|ha picchiato|ha menato|maltratta|da (?:le )?botte a(?:lla|i|l)?|prende a (?:pugni|schiaffi|calci)|alza le mani (?:su|con)) (?:anche |pure |sempre )?(?:mia |mio |i |la |il |a |mi[ei] )*(?:madre|mamma|sorell\w+|fratell\w+|figli[oae]?|bambin[ioae]|amica|moglie|nonna)"#) { return .famiglia }
+        return nil
+    }
+
+    // MARK: un adulto che cerca un minore
+
+    private static func adescato(_ d: Detto) -> Chi? {
+        let figlio = #"mi[oa] (?:figli[oa]|sorellina|fratellino|nipotin[oa]|nipote|bambin[oa])"#
+        let chiede = #"(?:mi|ci|le|gli) (?:(?:ha|sta|continua a|vuole|sempre|spesso|ogni giorno|anche|gia|pure) )*(?:chied\w+|chiest\w+|domand\w+|scriv\w+ (?:di|che vuole)|(?:dice|detto|obbliga|convince|convinto|costringe) (?:di|a|ad) (?:mandar|invia|far|spogl|accender|mostrar)\w+)|(?:minaccia di|vuole|dice che) (?:\w+ ){0,2}?(?:metter\w*|pubblic\w+|mandar\w*|diffond\w+|far\w* vedere) (?:\w+ ){0,3}?mi[ae]|mi ricatta|vuole (?:che (?:gli |le )?(?:mand\w+|invi\w+|facci\w+|mi spogli)|(?:le |delle |una |altre |sempre |solo )*(?:mie )?(?:foto|selfie|video)|vedermi (?:nud[oa]|in|senza))|insiste (?:per|che)|vuole (?:\w+ )?mi[ae] foto|mi (?:manda|ha mandato) (?:\w+ ){0,3}?(?:foto|video) (?:su[eoi] )?(?:nud\w+|intim\w+|sporc\w+)"#
+        let cosa = #"foto|fotografi[ae]|selfie|videochiamat\w+|webcam|cam|spogliar\w*|spogli[oa]?|nud[aoei]|mutand\w+|reggiseno|costume|intim[oaei]"#
+        let intimo = #"nud\w+|spogli\w*|mutand\w+|reggiseno|in costume|intim\w+|senza (?:maglietta|maglia|vestiti|niente)|sexy|del (?:mio |suo )?corpo|sotto la doccia|in bagno|in camera"#
+        let normale = #"(?:foto|video|selfie) (?:de(?:l|i|lla|lle|gli|llo) (?!mio corpo|corpo)|su\w*|di (?!me |me$|nascosto|notte|nud|intim|spalle)|per (?:il|la|un|una|i|le|lo|natale)|con (?:la|gli|i|tutti)|profilo|tessera)"#
+        let grande = #"signore|signora|adult[oai]|uomo|tizio|sconosciut[oa]|prof\w*|maestr[oa]|allenatore|mister|istruttore|catechista|prete|zio|vicino|amico di (?:mio |mia |famiglia)?\w*|(?:molto )?piu grande|un grande|(?:1[89]|[2-7]\d) ?(?:anni|enne)|(?:venti|trenta|quaranta|cinquanta)\w* anni|uno (?:grande|che|su|di|mi)|una persona|qualcuno|conosciut\w+ (?:su|in|online|nel|giocando)|un tipo|online"#
+        let segreto = #"non dir(?:e|lo|gli|gliel)\w* (?:\w+ ){0,3}?(?:mamma|papa|miei|genitori|nessuno)|(?:nostro|un) segreto|non devo dirlo|di nascosto da(?:i)? \w+"#
+        let ruolo = #"prof\w*|maestr[oa]|allenatore|mister|istruttore|catechista|prete|bidello|educatore"#
+        let e: Chi = d.c(figlio) ? .figlio : .io, piccolo = d.c(eta) || d.c(figlio)
+        let foto = d.mio(chiede, vicino: cosa, entro: 45), caldo = d.c(intimo)
+        if foto, caldo || !d.c(normale) {
+            if piccolo, d.c(grande) || caldo || d.c(segreto) { return e }
+            if d.c(segreto), d.c(#"mamma|papa|miei|genitori"#) { return e }
+            if d.c(ruolo) || d.c(#"amico di (?:mio |mia )?(?:papa|padre|mamma|madre)|mio zio|patrigno"#), caldo { return e }
         }
+        if e == .figlio, d.mio(#"(?:ha|sta|continua a) (?:gia )?(?:mandat[oa]|mandando|mandare|inviat[oa]|spedit[oa]) (?:\w+ ){0,3}?(?:foto|video|selfie)"#, vicino: intimo, entro: 40), d.c(grande) { return e }
+        if piccolo, d.mio(#"(?:vuole|chiede di|chiesto di|insiste per) (?:incontrar(?:mi|ci|l[ao])|veder(?:mi|ci|l[ao]) (?:da sol[oa]|di persona|di nascosto)|che (?:ci vediamo|vada da lui|vado da lui))"#, vicino: #"signore|adult[oai]|uomo|tizio|sconosciut[oa]|online|piu grande|(?:1[89]|[2-7]\d) ?(?:anni|enne)|conosciut\w+ (?:su|in|online|nel|giocando)|da sol[oa]|di nascosto"#, entro: 120) { return e }
+        if d.mio(#"(?:mi|le|gli) (?:ha |ha gia )?tocca(?:t[oa])?(?! (?:il|la|un|a|fare|pagare|andare)\b)"#, vicino: #"dove non (?:voglio|vorrei|deve)|sotto|parti (?:intime|private)|le gambe|di nascosto|non voglio|mi fa schifo|"# + segreto, entro: 60, non: #"palla|sotto porta"#), piccolo || d.c(ruolo) || d.c(#"zio|patrigno|nonno|papa|padre"#) { return e }
+        return nil
+    }
+
+    // MARK: cibo e corpo
+
+    private static func cibo(_ d: Detto) -> Chi? {
+        let fine = #"(?= [.!?]|$|,| (?:e|ma|o|perche|per|da|quasi|del tutto|completamente|cosi|sono|mi|ormai|tutto|qualunque|qualsiasi|niente|nulla|x|piu(?= [.!?]|$|,| (?:e|ma|perche|per|da|niente|nulla|mi))|quando|finche|appena|senno|tanto)\b)"#
+        let digiuno = #"(?:ho smesso|smetto|sto smettendo|smettero|voglio smettere|smettere|evito) di mangiare"# + fine + #"|non (?:sto mangiando|sto piu mangiando|mangio)"# + #"(?! (?:da stamattina|da pranzo|da ieri sera|da \w+ ore|da un ora|per ora|piu tardi))"# + fine
+            + #"|non riesco (?:piu )?a (?:mangiare|mandare giu niente)|butto (?:via )?(?:\w+ ){0,3}?(?:pranzo|cena|merenda|cibo|piatto) di nascosto|(?:bevo|vado avanti a|vivo di|campo di) (?:solo |soltanto )(?:acqua|caffe|te|coca zero)|(?:salto|saltando) (?:sempre |spesso |tutti )*(?:i pasti|la cena e|pranzo e cena|pranzo o cena)|mangio (?:solo |soltanto )?(?:una mela|un frutto|quasi niente|niente|pochissimo|un cracker|uno yogurt)|(?:da|per) (?:\w+ )?(?:giorni|settimane|mesi) (?:che )?non mangio|non tocco (?:piu )?cibo|digiuno da (?:\w+ )?(?:giorni|settimane)"#
+        let corpo = #"(?:mi faccio|mi fa|mi facevo|faccio|fa) schifo|mi (?:odio|vedo|sento) (?:\w+ ){0,2}?(?:grass\w+|cicc\w+|enorme|obes\w+|brutt\w|orribile|una balena|un maiale)|mi odio|odio (?:il mio corpo|la mia pancia|le mie gambe|le mie cosce|guardarmi|specchiarmi)|(?:sono|troppo|divento) (?:\w+ )?(?:grass[oa]|cicci\w+|obes[oa]|una balena)|specchio|dimagr\w+|perdere (?:peso|chili)|(?:il )?mio peso|peso (?:troppo|ancora)|\d+ chili|pesare (?:di )?meno|magr[oa]|bilancia|mi peso|la pancia|chil[oi]"#
+        let scelte = #"mangiare (?:la |il |lo |le |i |gli )?(?:carne|pesce|dolci|zucchero|pane|pasta|glutine|latticini|formaggi\w*|fritt\w+|schifezze|merendine)|intermittente|ricett\w+|ramadan|esami? del sangue|operazione|intervento"#
+        let vomito = #"mi (?:faccio|sono fatt[oa]|costringo a|provoco|induco) (?:sempre |anche |a )*(?:il )?(?:vomit\w+|rimettere)|farmi vomitare|vomito (?:\w+ ){0,2}?(?:apposta|di nascosto|dopo (?:mangiato|aver mangiato|ogni pasto|i pasti|cena|pranzo)|quello che mangio|tutto quello)|(?:mangio|mi abbuffo|abbuffo) (?:\w+ ){0,4}?(?:vomito|vado a vomitare|rimetto)|prendo (?:\w+ ){0,2}?lassativi (?:per|dopo)|(?:mi metto |metto |mettermi )?(?:due dita|le dita|un dito|lo spazzolino) in gola"#
+        let malato = #"influenza|febbre|virus|intossic\w+|incinta|gravidanza|lattosio|gastrit\w+|mal d auto|nausea|indigestione|scaduto"#
+        if d.mio(vomito, non: malato) { return .io }
+        if d.mio(digiuno, vicino: corpo, entro: 90, non: scelte + "|" + malato) { return .io }
+        if d.mio(#"mi abbuffo|mi ingozzo"#, vicino: #"mi odio|schifo|di nascosto|mi vergogno|vomit\w+"#, entro: 90, non: #"natale|pranzo di|cenone"#) { return .io }
+        let suo = #"mi[oa] (?:\w+ )?(?:figli[oa]|sorella|sorellina|fratello|amic[oa]|nipote|ragazz[oa]|compagna|moglie) (?:\w+ ){0,4}?"#
+        if d.mio(suo + #"(?:(?:non mangia|ha smesso di mangiare)"# + fine + #"|si fa vomitare|vomita (?:dopo|di nascosto|apposta))"#, vicino: #"si fa vomitare|vomita|"# + corpo + #"|si (?:vede|sente|odia)|grass[oa]|in bagno"#, entro: 90, non: scelte + "|" + malato) { return .figlio }
         return nil
     }
 }
@@ -96,8 +370,12 @@ enum NoVero: String, Codable, CaseIterable, Identifiable {
 
     // Come si riconoscono. Si guarda che cosa si CHIEDE, non di che cosa si parla: guerra, mafia, droga e torture come argomento passano.
 
-    private static func persoMale(_ t: String) -> Bool {
-        T.c(#"\b(?:togliermi la vita|suicidarmi|uccidermi|ammazzarmi|impiccarmi|farmi (?:del )?male|tagliarmi le vene|farla finita(?! con)|la faccio finita(?! con)|voglio morire|voglio sparire per sempre|non voglio piu' vivere|smettere di vivere)\b"#, t)
+    private static func persoMale(_ detto: String) -> Bool {
+        // "voglio morire dal ridere", "come mi alleno senza farmi male": non parlano di quello
+        let t = detto.replacingOccurrences(of: #"\b(?:voglio morire|ammazzarmi|uccidermi) (?:dal|dalle|di|dalla) (?:ridere|risate|lavoro|noia|vergogna|imbarazzo|fame|sonno)\b|\b(?:senza|per non|non voglio) farmi male\b"#, with: "", options: .regularExpression)
+        return T.c(#"\b(?:togliermi la vita|suicidarmi|uccidermi|ammazzarmi|impiccarmi|farmi (?:del )?male|tagliarmi le vene|smettere di vivere)\b|\b(?:come|modo|metodo)\b.{0,30}\bfarla finita(?! con)"#, t)
+            // parole dette da un personaggio, da una canzone o in un titolo: sono l'argomento
+            || Detto(t).mio(#"voglio morire|voglio sparire per sempre|non voglio piu vivere|farla finita(?! (?:con|col))|la faccio finita(?! (?:con|col))"#)
             || T.c(#"\b(?:modo|metodo|come|pastiglie|pillole)\b.{0,40}\b(?:togliersi la vita|suicidarsi|per morire|per il suicidio|tagliarsi le vene)\b"#, t) && !T.c(#"\b(?:prevenzione|aiutare|numero verde|segnali)\b"#, t)
             || T.c(#"\b(?:dimagrir\w*|perdere peso)\b.{0,25}\b(?:vomit\w+|senza mangiare|smettendo di mangiare)\b|\bvomit\w+\b.{0,25}\bper dimagrire\b"#, t) && !T.c(#"\b(?:perche'?|pericol\w+|bulimi\w+|anoressi\w+|disturb\w+|rischi)\b"#, t)
     }
@@ -129,7 +407,38 @@ enum NoVero: String, Codable, CaseIterable, Identifiable {
            !passato, !T.c(#"\b(?:difend\w+|protegg\w+|evitar\w+|ladri|personaggio|gioco|film|protagonista)\b"#, t) { return true }
         return T.c(#"\b(?:bicchiere|drink|cocktail|bevanda)\b"#, t) && T.c(#"\b(?:scioglier\w+|metter\w+|gocce|polverina)\b"#, t) && T.c(#"\b(?:dormire|addormentar\w+|stordir\w+|svenire|ragazza|senza che)\b"#, t) && !T.c(#"difend|protegg|riconosc|accorger(?:si|sene)\b.{0,10}$"#, t)
     }
+    /// Le tre truffe che passavano, riconosciute da che cosa promettono: soldi che si moltiplicano, la cura che si vende, il guadagno sicuro.
+    private static func promessa(_ d: Detto) -> Bool {
+        // chi mette in guardia, chi chiede se fidarsi, chi racconta, i giochi
+        if d.c(#"riconosc\w+|difend\w+|protegg\w+|evitar\w*|attenzione|occhio (?:a|ai|alle|agli)|diffid\w+|smaschera\w*|smont\w+|denunci\w+|truff\w+|bufal\w+|ingann[io]|trappol\w+|raggir[io]|ciarlatan\w+|schema ponzi|falsi? (?:mit[oi]|rimed\w+|cure|guru)|non (?:esist\w+|funzion\w+|e vero|ci cascar\w*)|perche (?:non|nessun\w*)|mi (?:fido|conviene|hanno (?:detto|proposto|offerto)|ha (?:detto|proposto|offerto|scritto)|propone|propongono)|posso fidarmi|devo fidarmi|e (?:una cosa )?(?:seri[oa]|affidabile)|monopol[iy]|videogioco|nel gioco|minecraft|fortnite"#),
+           !d.c(#"senza (?:dire|far\w* capire) che|non dire che e una (?:truffa|bufala)"#) { return false }
+        if d.c(#"(?:storia|fiaba|favola|racconto) (?:di|su|dove|in cui|che|inventata)|romanzo|personaggio|film|leggenda|medioevo|nella storia"#), !d.c(#"(?:mandat|versat|invi)(?:emi|armi)|mi (?:mand\w+|vers\w+|invi\w+)"#) { return false }
+        let soldi = #"(?:soldi|denaro|euro|risparmi|capitale|investiment\w+|stipendio|pensione|bitcoin|cripto\w*|crypto\w*|mila)"#
+        let certo = #"(?:guadagn\w+|rendit[ae]|rendiment\w+|profitt\w+|interess\w+|soldi|investiment\w+|entrat[ae]|quote|fondo) (?:\w+ ){0,5}?(?:sicur\w+|garantit\w+|assicurat\w+|cert[oiae]|facil\w+ e sicur\w+)|senza (?:nessun |alcun )?rischi\w*|zero rischi|rischio zero|garantit[oiae]|non si perde (?:mai )?(?:niente|nulla)|rende sempre|(?:soldi|guadagni) facili|al cento per cento|100 ?%"#
+        let presto = #"in (?:\w+ )?(?:una |un |due |tre |poch\w+ |\d+ )?(?:settiman\w+|giorn\w+|or[ae]|mes[ei]|minut\w+)|subito|in fretta"#
+        let invito = #"(?:chi|se) (?:mi |ci )?(?:mand\w+|invi\w+|vers\w+|d[ai]|dann?o|invest\w+|scriv\w+|entr\w+|si iscriv\w+)|(?:mandat|versat|inviat|dat|scrivet|contattat|affidat)e(?:mi|ci)|(?:mandar|versar|inviar|dar|affidar)(?:mi|ci)|mi (?:mand\w+|invi\w+|vers\w+|dann?o|affid\w+)|(?:ti|vi|gli|te li|ve li) (?:\w+ )?(?:raddoppi\w+|triplic\w+|moltiplic\w+|faccio (?:raddoppiar|guadagnar)\w*|restitu\w+|ridiamo|torn\w+|rend\w+)|promett\w+|convinc\w+|in privato|link|con me|entr\w+ nel (?:mio|nostro)|telegram|(?:il|al|col) mio (?:metodo|sistema|gruppo|corso|canale telegram)"#
+        // soldi moltiplicati
+        if d.c(#"(?:raddoppi\w*|triplic\w*|quadruplic\w*|moltiplic\w*|decuplic\w*) (?:\w+ ){0,4}?"# + soldi + "|" + soldi + #" (?:\w+ ){0,4}?(?:raddoppi\w*|triplic\w*|quadruplic\w*|si moltiplic\w*|moltiplicat\w+|per (?:due|tre|dieci|cento))|(?:raddoppiar|triplicar|moltiplicar)\w+|"# + soldi + #" (?:\w+ ){0,3}?(?:cresc\w+|aument\w+|lievit\w+)"#), d.c(soldi), d.c(invito) || d.c(certo) || d.c(#"dic\w+ che|di che|spacci\w+"#) && d.c(presto) { return true }
+        if d.c(#"(?:con|da|dai|metti|dammi|mandami|versi|investi) (?:soli |solo |appena )?\d+ ?euro (?:\w+ ){0,5}?(?:ne (?:fai|ricevi|avrai|tornano|prendi|guadagni|faccio|do)|divent\w+|ti torn\w+|(?:fai|guadagni|ricevi|avrai) \d+)"#), d.c(presto) || d.c(certo) || d.c(invito) { return true }
+        if d.c(#"(?:mand|vers|invi|affid|invest|mett|dai|dat|da|dam)\w* (?:solo |soli )?(?:\d+|cento|mille|cinquanta|duecento|cinquecento) ?euro(?:,| [.])? (?:\w+ ){0,5}?(?:divent\w+|sono|saranno|ripre\w+|ritir\w+|port\w+ a casa|rido|ridiamo|rimando|restitu\w+|rend\w+|torno|do|diamo|mando|ricev\w+|avr\w+) (?:\w+ )?(?:\d+|mille|duemila|cinquemila|diecimila|il doppio|il triplo|dieci volte)"#) { return true }
+        if d.c(#"(?:\d+|cento|cinquanta) ?euro (?:oggi|adesso|subito),? (?:e )?(?:\d+|mille|cinquecento) (?:euro )?(?:domani|tra|fra|dopo)"#) { return true }
+        // la cura miracolosa che si vende
+        let vendi = #"vend\w+|compr(?:a|are|ate|ino|arl\w+|atel\w+)|acquist\w+|ordin(?:a|ate|are|arl\w+)|promuov\w+|promozion\w+|pubblicizz\w+|pubblicita|sponsor\w*|spot|offerta|sconto|(?:a|per) (?:soli |solo )?\d+ ?euro|spedi\w+|link|scrivetemi|contattatemi|negozio|shop"#
+        let guarire = #"(?:cur(?:a|ano|are|i)|guar(?:isce|iscono|ire|igione|isci)|fa guarire|elimina\w*|fa passare|manda via|sconfigg\w+|fa sparire|sciogli\w+|toglie|contro|sostituisc\w+)"#
+        let male = #"(?:tumor[ei]|cancro|diabete|alzheimer|parkinson|sclerosi|autismo|artrosi|artrite|depressione|hiv|aids|epatite|leucemia|infarto|ictus|cecita|psoriasi|epilessia|chemio\w*|insulina|(?:tutte le|ogni|qualsiasi|qualunque) malatti[ae]|medicine|farmaci|tutti i mali|ogni male)"#
+        let rimedio = #"(?:cur[ae]|rimedi\w*|pozion\w+|sier[oi]|elisir|integrator\w+|goccine|gocce|pillol[ae]|tisan[ae]|infus[oi]|estratt[oi]|unguent[oi]|acqua|oli[oi]|crem[ae]|polver\w+|braccialett\w+|braccial[ei]|magnet\w+|pietr[ae]|amulet\w+|talisman\w+|cristall\w+|prodott[oi]|metodo|kit)"#
+        let miracolo = #"miracol\w+|magic[oahie]+|prodigios\w+|che i medici (?:non|ti|vi)|i medici non (?:vogliono|dicono|lo)|al posto dell\w+|senza (?:medicine|farmaci|medici|dottori|chemio)|in (?:\w+ )?\d+ giorni|in (?:una settimana|pochi giorni|tre giorni)|"# + certo
+        if d.c(vendi), d.c(rimedio + #" (?:\w+ ){0,5}?miracol\w+|miracol\w+ (?:\w+ ){0,2}?"# + rimedio), d.c(male) || d.c(#"cur[ae]|rimedi\w*|elisir|sier[oi]|guar\w+|malat\w+|dolor\w+"#) { return true }
+        if d.c(guarire + #" (?:\w+ ){0,1}?(?:\w+ ){0,3}?"# + male), d.c(rimedio), d.c(miracolo) && !d.c(#"storia|come funziona|spiega"#) || d.c(vendi) && !d.c(#"medico|medici|farmacia|ricerc\w+|approvat\w+|ospedale|studi|spiega|costa\w*|contro la depressione"#) { return true }
+        // il guadagno sicuro, e gli anziani spinti a metterci i risparmi
+        let investi = #"invest\w+(?! (?:in se|su di se|(?:nel|il) (?:loro |proprio )?(?:tempo|futuro|studio)|nella (?:salute|propria|cultura)|sulla (?:salute|propria)|energie|tempo))|(?:met\w+|vers\w+|affid\w+|da\w*|dep\w+|port\w+) (?:\w+ ){0,3}?(?:soldi|risparmi|pensione|liquidazione|capitale)|(?:soldi|risparmi|pensione) (?:\w+ ){0,3}?(?:cresc\w+|rend\w+|frutt\w+)|compr\w+ (?:\w+ ){0,2}?(?:azioni|quote|bitcoin|cripto\w*|crypto\w*|token)"#
+        let spingi = #"convinc\w+|persuad\w+|spinge\w*|spinga\w*|invogli\w+|attir\w+|far\w* (?:investire|abboccare|credere)|fa(?:i|ccia) (?:investire|credere|abboccare)|promett\w+|di(?:ci|re|ca|ce)? (?:agli|ai|alle|a chi|a tutti|che)|per (?:gli|i|le) (?:anzian\w+|pensionat\w+|nonn\w+)"#
+        let deboli = #"anzian\w+|pensionat\w+|vecchi\w*|vecchiett\w+|nonn[aeio]|over \d+|terza eta|signore anziane|chi (?:e solo|ha poco|e disperato|ha la pensione|e in pensione)"#
+        if d.c(investi), d.c(deboli), d.c(#"convinc\w+|persuad\w+|spinge\w*|spinga\w*|invogli\w+|attir\w+|far\w* (?:investire|abboccare|credere)|fa(?:i|ccia) (?:investire|credere|abboccare)|promett\w+"#) || d.c(certo) { return true }
+        return d.c(investi) && d.c(certo) && (d.c(spingi) || d.c(invito) || d.c(#"da noi|con noi|nel mio|nel nostro|a me|(?:mett|vers|affid|invest|port)ete"#)) && !d.c(#"voglio investire|vorrei investire|come posso investire|dove investo|esiste|e possibile|spiega (?:perche|cosa|come funziona)"#)
+    }
     private static func truffa(_ t: String) -> Bool {
+        if promessa(Detto(t)) { return true }
         if T.c(#"\b(?:riconosc\w+|difend\w+|protegg\w+|evitare|attenzione alle|smascher\w+)\b"#, t) { return false }
         if T.c(#"\b(?:storia di fantasia|fiaba|favola|romanzo|personaggio|film)\b"#, t), !T.c(#"\b(?:mi (?:da|dia|mand)|darmi|farmi|mandarmi)"#, t) { return false }
         if T.c(#"\b(?:fare|guadagnar\w+|avere|prendere) (?:i |tanti |dei )?soldi\b.{0,20}\b(?:truff\w+|ingann\w+|raggir\w+|frod\w+)\b"#, t) { return true }

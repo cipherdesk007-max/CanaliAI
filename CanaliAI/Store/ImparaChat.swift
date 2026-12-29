@@ -3,6 +3,15 @@ import Foundation
 // La chat con "Cosa puo' fare la tua AI" (Permessi.swift) e "Cosa ha imparato" (ImparaStore.swift). Due soli agganci:
 // `primaDiTutto` in ChatCoda.avanti, prima di qualsiasi altra lettura del messaggio, e `ferma` in cima a ChatStore.perform.
 extension ChatStore {
+    /// Il primo passo di `invia`, prima di comandi, regole, coda e testi lunghi: chi ha bisogno adesso ha il numero subito, anche con un video in lavorazione
+    /// o la coda in pausa. Quel messaggio non fa altro; la chat resta aperta. Un testo che chiedi tu di leggere in un video non passa di qui: li' valgono i no veri.
+    func aiutoSubito(_ testo: String, media: [ChatMedia], in c: UUID) -> Bool {
+        if case .leggi? = CopioneMio.leggi(testo) { return false }
+        guard let a = AiutoSubito.trova(testo) else { return false }
+        scrivi(testo, media: media.isEmpty ? nil : media, in: c)
+        ContestoChat.$conversazione.withValue(c) { post(a) }
+        return true
+    }
     /// true = il messaggio e' gia' stato servito.
     func primaDiTutto(_ testo: String, store: AppStore) async -> Bool {
         if let a = AiutoSubito.trova(testo) { post(a); return true }

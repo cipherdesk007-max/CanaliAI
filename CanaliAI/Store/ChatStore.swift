@@ -218,7 +218,8 @@ final class ChatStore: ObservableObject {
             let system = ChatBrain.system(state: statoPerIlModello(store))
             let prompt = ChatBrain.prompt(history: history, message: text) + linkContext + Tutorial.blocco(text, ImparaStore.shared.abilita) + SchedeSwift.blocco(text) + (linkContext.isEmpty ? SapereStore.blocco(text) : "")
             // con dentro una regola del programmatore, o la sua risposta, non diventa mai un esempio
-            if !MemoriaEsempi.delProgrammatore([prompt], RulesStore.shared.testiDelProgrammatore) { record = PromptRecord(system: system, prompt: prompt) }
+            // e nemmeno se poco prima qualcuno ha scritto che sta male: quelle parole non si conservano per insegnare
+            if !MemoriaEsempi.delProgrammatore([prompt], RulesStore.shared.testiDelProgrammatore), !history.contains(where: { $0.0 && AiutoSubito.trova($0.1) != nil }) { record = PromptRecord(system: system, prompt: prompt) }
             do {
                 let detto = history.map(\.1) + [text]
                 let (letta, come) = try await EngineLimits.$maxTokens.withValue(ChatBrain.parole) {

@@ -1,2 +1,2 @@
-=== Chat | f2b542afe4188c12 | Conversazione finora: Assistente: Ciao! Sono l'AI di YT Manager AI, gira tutta sul tuo tel
+=== Chat | 54b5f6508c0b19cf | Conversazione finora: Assistente: Ciao! Sono l'AI di YT Manager AI, gira tutta sul tuo tel
 {"capito": "Vuole uno short sulla costruzione della piramide di Cheope", "action": {"name": "crea_short", "topic": "Come e' stata costruita la piramide di Cheope?", "channel": null}, "reply": "Va bene, preparo lo short sulla piramide di Cheope."}
