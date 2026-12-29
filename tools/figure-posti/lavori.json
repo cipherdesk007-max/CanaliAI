@@ -1,637 +1,393 @@
 {
  "a": [
   {
-   "nome": "oggi",
-   "largo": 448,
-   "alto": 672,
-   "seme": 7,
-   "sagoma": false,
-   "voci": [
-    {
-     "id": "motore-1",
-     "testo": "A black car engine shows a red piston inside a silver cylinder. The white air fuel mixture sits at the bottom. The scene captures the moment the mixture begins to move upward, pushing the piston up to start the engine's motion. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "motore-2",
-     "testo": "Cutaway view of the black car engine showing a silver cylinder. Inside the cylinder, a red piston moves up and down. The piston travels upward then downward within the cylinder walls. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "motore-3",
-     "testo": "Cutaway view of the black car engine showing the silver cylinder with the red piston moving downward. Inside the cylinder, white air fuel mixture is being sucked in as the piston descends to fill the empty space below it. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "motore-4",
-     "testo": "Cutaway view of the silver cylinder showing the red piston moving upward inside. The white air fuel mixture is being squeezed tightly by the rising piston, compressing the gas into a smaller space within the cylinder walls. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "motore-5",
-     "testo": "Cutaway view of the silver cylinder showing the red piston inside. The white air fuel mixture fills the space while the blue spark plug fires a bright yellow spark. This sudden explosion sends orange energy outward, pushing the red piston down forcefully. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "motore-6",
-     "testo": "Cutaway view of the black car engine showing the silver cylinder containing the red piston. The white air fuel mixture inside ignites into a bright yellow spark, creating an orange explosion that violently pushes the red piston downward with great force. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "motore-7",
-     "testo": "Cutaway view of the black car engine showing the orange connecting rod attached to the red piston and the green crankshaft. The orange connecting rod pushes down on the red piston while simultaneously pulling the green crankshaft in a circular rotation. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "motore-8",
-     "testo": "Cutaway view of the black car engine showing the silver cylinder, red piston, and brown exhaust gas. The red piston moves upward inside the silver cylinder while brown exhaust gas shoots out from the top opening. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "motore-9",
-     "testo": "Cutaway view of the black car engine showing the silver cylinder, red piston, white air fuel mixture, blue spark plug, yellow spark, orange connecting rod, green crankshaft, and brown exhaust gas. The red piston moves up and down rapidly inside the silver cylinder while the orange connecting rod spins the green crankshaft, repeating this cycle thousands of times per minute. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    }
-   ]
-  },
-  {
-   "nome": "oggi",
-   "largo": 448,
-   "alto": 672,
-   "seme": 7,
-   "sagoma": false,
-   "voci": [
-    {
-     "id": "serratura-1",
-     "testo": "A brown house door stands closed with a silver lock cylinder embedded in it. A yellow key hovers near the cylinder, while a blue door latch remains firmly locked inside the cylinder. The scene suggests the mystery of why only this specific key can unlock the door. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "serratura-2",
-     "testo": "Cutaway view of the brown house door showing the silver lock cylinder. Inside the cylinder, red spring pins are visible. The silver lock cylinder rotates slightly to the right, demonstrating its turning ability clearly. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "serratura-3",
-     "testo": "Cutaway view of the silver lock cylinder showing red spring pins inside. Each pin is pushed upward by a small red spring, creating a tight row that blocks the cylinder from turning until the yellow key lifts them. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "serratura-4",
-     "testo": "Cutaway view of the silver lock cylinder showing red spring pins inside. Each pin is split into two distinct pieces of different lengths, clearly visible within the cylinder's interior. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "serratura-5",
-     "testo": "Cutaway view of the silver lock cylinder inside the brown house door. The yellow key is inserted, its teeth pushing upward against the red spring pins. The pins rise slightly as the key's teeth lift them, creating a clear gap between the pin halves. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "serratura-6",
-     "testo": "Cutaway view of the silver lock cylinder inside the brown house door. The yellow key pushes up the red spring pins so their two halves align perfectly at the same height. All pins now sit flat against the cylinder wall, allowing the blue door latch to be pulled back. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "serratura-7",
-     "testo": "Cutaway view of the silver lock cylinder showing the yellow key turning the cylinder clockwise. The blue door latch is pulled backward away from the brown house door as the cylinder rotates to unlock it. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "serratura-8",
-     "testo": "Cutaway view of the silver lock cylinder inside the brown house door. The yellow key is inserted but misaligned, pushing one red spring pin upward while others stay low. This mismatch blocks the blue door latch from moving, keeping the cylinder locked. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    }
-   ]
-  },
-  {
-   "nome": "oggi",
-   "largo": 448,
-   "alto": 672,
-   "seme": 7926,
-   "sagoma": false,
-   "voci": [
-    {
-     "id": "motore-1",
-     "testo": "A black car engine shows a red piston inside a silver cylinder. The white air fuel mixture sits at the bottom. The scene captures the moment the mixture begins to move upward, pushing the piston up to start the engine's motion. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "motore-2",
-     "testo": "Cutaway view of the black car engine showing a silver cylinder. Inside the cylinder, a red piston moves up and down. The piston travels upward then downward within the cylinder walls. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "motore-3",
-     "testo": "Cutaway view of the black car engine showing the silver cylinder with the red piston moving downward. Inside the cylinder, white air fuel mixture is being sucked in as the piston descends to fill the empty space below it. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "motore-4",
-     "testo": "Cutaway view of the silver cylinder showing the red piston moving upward inside. The white air fuel mixture is being squeezed tightly by the rising piston, compressing the gas into a smaller space within the cylinder walls. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "motore-5",
-     "testo": "Cutaway view of the silver cylinder showing the red piston inside. The white air fuel mixture fills the space while the blue spark plug fires a bright yellow spark. This sudden explosion sends orange energy outward, pushing the red piston down forcefully. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "motore-6",
-     "testo": "Cutaway view of the black car engine showing the silver cylinder containing the red piston. The white air fuel mixture inside ignites into a bright yellow spark, creating an orange explosion that violently pushes the red piston downward with great force. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "motore-7",
-     "testo": "Cutaway view of the black car engine showing the orange connecting rod attached to the red piston and the green crankshaft. The orange connecting rod pushes down on the red piston while simultaneously pulling the green crankshaft in a circular rotation. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "motore-8",
-     "testo": "Cutaway view of the black car engine showing the silver cylinder, red piston, and brown exhaust gas. The red piston moves upward inside the silver cylinder while brown exhaust gas shoots out from the top opening. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "motore-9",
-     "testo": "Cutaway view of the black car engine showing the silver cylinder, red piston, white air fuel mixture, blue spark plug, yellow spark, orange connecting rod, green crankshaft, and brown exhaust gas. The red piston moves up and down rapidly inside the silver cylinder while the orange connecting rod spins the green crankshaft, repeating this cycle thousands of times per minute. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    }
-   ]
-  },
-  {
-   "nome": "oggi",
-   "largo": 448,
-   "alto": 672,
-   "seme": 7926,
-   "sagoma": false,
-   "voci": [
-    {
-     "id": "serratura-1",
-     "testo": "A brown house door stands closed with a silver lock cylinder embedded in it. A yellow key hovers near the cylinder, while a blue door latch remains firmly locked inside the cylinder. The scene suggests the mystery of why only this specific key can unlock the door. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "serratura-2",
-     "testo": "Cutaway view of the brown house door showing the silver lock cylinder. Inside the cylinder, red spring pins are visible. The silver lock cylinder rotates slightly to the right, demonstrating its turning ability clearly. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "serratura-3",
-     "testo": "Cutaway view of the silver lock cylinder showing red spring pins inside. Each pin is pushed upward by a small red spring, creating a tight row that blocks the cylinder from turning until the yellow key lifts them. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "serratura-4",
-     "testo": "Cutaway view of the silver lock cylinder showing red spring pins inside. Each pin is split into two distinct pieces of different lengths, clearly visible within the cylinder's interior. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "serratura-5",
-     "testo": "Cutaway view of the silver lock cylinder inside the brown house door. The yellow key is inserted, its teeth pushing upward against the red spring pins. The pins rise slightly as the key's teeth lift them, creating a clear gap between the pin halves. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "serratura-6",
-     "testo": "Cutaway view of the silver lock cylinder inside the brown house door. The yellow key pushes up the red spring pins so their two halves align perfectly at the same height. All pins now sit flat against the cylinder wall, allowing the blue door latch to be pulled back. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "serratura-7",
-     "testo": "Cutaway view of the silver lock cylinder showing the yellow key turning the cylinder clockwise. The blue door latch is pulled backward away from the brown house door as the cylinder rotates to unlock it. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "serratura-8",
-     "testo": "Cutaway view of the silver lock cylinder inside the brown house door. The yellow key is inserted but misaligned, pushing one red spring pin upward while others stay low. This mismatch blocks the blue door latch from moving, keeping the cylinder locked. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    }
-   ]
-  }
- ],
- "b": [
-  {
-   "nome": "oggi",
-   "largo": 448,
-   "alto": 672,
-   "seme": 7,
-   "sagoma": false,
-   "voci": [
-    {
-     "id": "ragno-1",
-     "testo": "A black spider sits on a white spider web. Silver dry threads radiate from the center while red sticky threads spiral outward. The spider looks up at the web, asking how it avoids getting stuck on the sticky threads. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ragno-2",
-     "testo": "Cutaway view of the white spider web showing silver dry threads radiating from the center and red sticky threads spiraling outward to trap prey. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ragno-3",
-     "testo": "A white spider web fills the frame with silver dry threads radiating outward from the center like wheel spokes. Red sticky threads spiral around the outside, but the silver lines stretch straight from the middle to the edges, showing their dry, rigid structure clearly. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ragno-4",
-     "testo": "Cutaway view of the white spider web showing red sticky threads spiraling inward. Tiny orange flying insects fly directly into the threads where clear glue droplets trap them instantly. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ragno-5",
-     "testo": "A white spider web fills the frame with silver dry threads radiating from the center. A black spider walks primarily on these dry threads, moving away from the camera. Its brown spider legs and yellow spider claws glide lightly above the red sticky threads without touching them. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ragno-6",
-     "testo": "Close-up of the brown spider legs. Tiny yellow spider claws grip the silver dry threads while blue spider hairs skim the red sticky threads above. The action shows the hairs barely touching the glue, keeping the insect safe. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ragno-7",
-     "testo": "Close-up of the brown spider legs. Yellow spider claws and blue spider hairs are visible on the surface. Orange flying insect is not present. A clear layer of oil substance coats the legs, preventing any sticky red sticky threads from adhering to the brown spider legs. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ragno-8",
-     "testo": "Cutaway view of the white spider web showing red sticky threads and silver dry threads. A brown spider leg with yellow spider claws and blue spider hairs touches the sticky thread. An orange flying insect hits the web with its whole body and sticks to the red sticky threads. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ragno-9",
-     "testo": "Cutaway view of the white spider web. The black spider runs fast along the silver dry threads while the orange flying insect crashes into the red sticky threads and gets stuck. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    }
-   ]
-  },
-  {
-   "nome": "oggi",
-   "largo": 448,
-   "alto": 672,
-   "seme": 7,
-   "sagoma": false,
-   "voci": [
-    {
-     "id": "stampa-1",
-     "testo": "A black question floats in empty space. No other objects are visible. The question remains static and isolated. The scene is dark and silent. Nothing moves or changes. The viewer sees only the floating text. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "stampa-2",
-     "testo": "A wooden table holds a brown wood block where Giovanni d'Esta presses his hand to create a new writing method. The block sits ready for the next step in this invention. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "stampa-3",
-     "testo": "A wooden table holds a brown wood block with letters carved into its surface. The block sits flat while a hand presses down on the carved letters to show their shape clearly. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "stampa-4",
-     "testo": "A close-up of a brown wood block shows a hand holding white sandpaper against its short edges. The sandpaper moves back and forth across the wood surface, smoothing the rough texture into a flat finish. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "stampa-5",
-     "testo": "Cutaway view of the brown wood block showing its long edge. A silver stone is held by a hand and rubs back and forth against that specific long section. The stone moves horizontally across the wood surface to smooth it down. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "stampa-6",
-     "testo": "Cutaway view of the brown wood block, showing its surface being sprayed with water droplets until the black ink is applied and spreads smoothly over the wet wood, moving downward to coat the entire block evenly. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "stampa-7",
-     "testo": "A brown wood block sits on a table with black ink pooling on its smooth, polished surface. The liquid flows freely over the flat areas but stops abruptly at the rough, unpolished edges where the wood remains untouched by the dark liquid. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "stampa-8",
-     "testo": "A close-up view of a brown wood block lying flat on a surface. A sheet of white paper is pressed firmly against the wet black ink on the block. The paper moves downward to touch the wood, transferring the black printed text onto the white paper surface. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "stampa-9",
-     "testo": "A brown wood block sits on a white paper sheet. Black ink covers the block's surface. The black ink moves from the wood onto the white paper, leaving black printed text on the paper. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "stampa-10",
-     "testo": "Cutaway view of Giovanni d'Esta holding a brown wood block. He presses white paper against the black printed text on the block. Black ink transfers from the block to the paper. He smiles as white sandpaper and silver stone sit nearby. The black question mark floats above the scene. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    }
-   ]
-  },
-  {
-   "nome": "oggi",
-   "largo": 448,
-   "alto": 672,
-   "seme": 7926,
-   "sagoma": false,
-   "voci": [
-    {
-     "id": "ragno-1",
-     "testo": "A black spider sits on a white spider web. Silver dry threads radiate from the center while red sticky threads spiral outward. The spider looks up at the web, asking how it avoids getting stuck on the sticky threads. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ragno-2",
-     "testo": "Cutaway view of the white spider web showing silver dry threads radiating from the center and red sticky threads spiraling outward to trap prey. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ragno-3",
-     "testo": "A white spider web fills the frame with silver dry threads radiating outward from the center like wheel spokes. Red sticky threads spiral around the outside, but the silver lines stretch straight from the middle to the edges, showing their dry, rigid structure clearly. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ragno-4",
-     "testo": "Cutaway view of the white spider web showing red sticky threads spiraling inward. Tiny orange flying insects fly directly into the threads where clear glue droplets trap them instantly. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ragno-5",
-     "testo": "A white spider web fills the frame with silver dry threads radiating from the center. A black spider walks primarily on these dry threads, moving away from the camera. Its brown spider legs and yellow spider claws glide lightly above the red sticky threads without touching them. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ragno-6",
-     "testo": "Close-up of the brown spider legs. Tiny yellow spider claws grip the silver dry threads while blue spider hairs skim the red sticky threads above. The action shows the hairs barely touching the glue, keeping the insect safe. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ragno-7",
-     "testo": "Close-up of the brown spider legs. Yellow spider claws and blue spider hairs are visible on the surface. Orange flying insect is not present. A clear layer of oil substance coats the legs, preventing any sticky red sticky threads from adhering to the brown spider legs. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ragno-8",
-     "testo": "Cutaway view of the white spider web showing red sticky threads and silver dry threads. A brown spider leg with yellow spider claws and blue spider hairs touches the sticky thread. An orange flying insect hits the web with its whole body and sticks to the red sticky threads. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ragno-9",
-     "testo": "Cutaway view of the white spider web. The black spider runs fast along the silver dry threads while the orange flying insect crashes into the red sticky threads and gets stuck. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    }
-   ]
-  },
-  {
-   "nome": "oggi",
-   "largo": 448,
-   "alto": 672,
-   "seme": 7926,
-   "sagoma": false,
-   "voci": [
-    {
-     "id": "stampa-1",
-     "testo": "A black question floats in empty space. No other objects are visible. The question remains static and isolated. The scene is dark and silent. Nothing moves or changes. The viewer sees only the floating text. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "stampa-2",
-     "testo": "A wooden table holds a brown wood block where Giovanni d'Esta presses his hand to create a new writing method. The block sits ready for the next step in this invention. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "stampa-3",
-     "testo": "A wooden table holds a brown wood block with letters carved into its surface. The block sits flat while a hand presses down on the carved letters to show their shape clearly. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "stampa-4",
-     "testo": "A close-up of a brown wood block shows a hand holding white sandpaper against its short edges. The sandpaper moves back and forth across the wood surface, smoothing the rough texture into a flat finish. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "stampa-5",
-     "testo": "Cutaway view of the brown wood block showing its long edge. A silver stone is held by a hand and rubs back and forth against that specific long section. The stone moves horizontally across the wood surface to smooth it down. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "stampa-6",
-     "testo": "Cutaway view of the brown wood block, showing its surface being sprayed with water droplets until the black ink is applied and spreads smoothly over the wet wood, moving downward to coat the entire block evenly. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "stampa-7",
-     "testo": "A brown wood block sits on a table with black ink pooling on its smooth, polished surface. The liquid flows freely over the flat areas but stops abruptly at the rough, unpolished edges where the wood remains untouched by the dark liquid. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "stampa-8",
-     "testo": "A close-up view of a brown wood block lying flat on a surface. A sheet of white paper is pressed firmly against the wet black ink on the block. The paper moves downward to touch the wood, transferring the black printed text onto the white paper surface. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "stampa-9",
-     "testo": "A brown wood block sits on a white paper sheet. Black ink covers the block's surface. The black ink moves from the wood onto the white paper, leaving black printed text on the paper. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "stampa-10",
-     "testo": "Cutaway view of Giovanni d'Esta holding a brown wood block. He presses white paper against the black printed text on the block. Black ink transfers from the block to the paper. He smiles as white sandpaper and silver stone sit nearby. The black question mark floats above the scene. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    }
-   ]
-  }
- ],
- "c": [
-  {
-   "nome": "oggi",
-   "largo": 448,
-   "alto": 672,
-   "seme": 7,
-   "sagoma": false,
-   "voci": [
-    {
-     "id": "ascensore-1",
-     "testo": "A silver elevator rises quickly inside a building, pulled upward by yellow steel cables that move fast over a blue pulley at the top, carrying the cabin toward the tenth floor. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-2",
-     "testo": "Silver elevator hangs suspended in the air, firmly attached to two thick yellow steel cables that stretch upward and out of frame, showing the strong connection holding the cabin up. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-3",
-     "testo": "Cutaway view of the top of the building showing the blue pulley. The yellow steel cables pass over the top of the blue pulley, curving downward on both sides as they leave the pulley structure. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-4",
-     "testo": "Cutaway view of the silver elevator cabin showing yellow steel cables extending upward. On the opposite side of these cables hangs the orange counterweight, positioned directly above the black electric motor. The orange counterweight pulls downward to balance the silver elevator cabin's upward movement. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-5",
-     "testo": "Cutaway view of the black electric motor inside the silver elevator. The motor spins rapidly, turning the blue pulley above it. This rotation pulls the yellow steel cables downward, causing the orange counterweight to rise on the other side. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-6",
-     "testo": "Cutaway view of the silver elevator cabin rising upward. Inside the yellow steel cables, the orange counterweight is visibly descending downward on the other side of the blue pulley. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-7",
-     "testo": "Cutaway view of the black electric motor inside the silver elevator. The orange counterweight hangs on the other side of the blue pulley, pulling down while the motor turns slowly to lift the cabin, showing how the weight saves energy. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-8",
-     "testo": "Cutaway view of the silver elevator showing the orange counterweight and green elevator guide rails. The red safety brakes are clamped tightly onto the rails as the silver elevator stops abruptly, preventing it from moving further upward. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    }
-   ]
-  },
-  {
-   "nome": "oggi",
-   "largo": 448,
-   "alto": 672,
-   "seme": 7926,
-   "sagoma": false,
-   "voci": [
-    {
-     "id": "ascensore-1",
-     "testo": "A silver elevator rises quickly inside a building, pulled upward by yellow steel cables that move fast over a blue pulley at the top, carrying the cabin toward the tenth floor. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-2",
-     "testo": "Silver elevator hangs suspended in the air, firmly attached to two thick yellow steel cables that stretch upward and out of frame, showing the strong connection holding the cabin up. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-3",
-     "testo": "Cutaway view of the top of the building showing the blue pulley. The yellow steel cables pass over the top of the blue pulley, curving downward on both sides as they leave the pulley structure. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-4",
-     "testo": "Cutaway view of the silver elevator cabin showing yellow steel cables extending upward. On the opposite side of these cables hangs the orange counterweight, positioned directly above the black electric motor. The orange counterweight pulls downward to balance the silver elevator cabin's upward movement. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-5",
-     "testo": "Cutaway view of the black electric motor inside the silver elevator. The motor spins rapidly, turning the blue pulley above it. This rotation pulls the yellow steel cables downward, causing the orange counterweight to rise on the other side. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-6",
-     "testo": "Cutaway view of the silver elevator cabin rising upward. Inside the yellow steel cables, the orange counterweight is visibly descending downward on the other side of the blue pulley. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-7",
-     "testo": "Cutaway view of the black electric motor inside the silver elevator. The orange counterweight hangs on the other side of the blue pulley, pulling down while the motor turns slowly to lift the cabin, showing how the weight saves energy. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-8",
-     "testo": "Cutaway view of the silver elevator showing the orange counterweight and green elevator guide rails. The red safety brakes are clamped tightly onto the rails as the silver elevator stops abruptly, preventing it from moving further upward. Polished 3D render, smooth detailed materials, rich natural colors, vivid saturated colors, vertical composition."
-    }
-   ]
-  },
-  {
-   "nome": "film",
-   "largo": 448,
-   "alto": 672,
-   "seme": 7,
-   "sagoma": false,
-   "voci": [
-    {
-     "id": "ascensore-1",
-     "testo": "A silver elevator rises quickly inside a building, pulled upward by yellow steel cables that move fast over a blue pulley at the top, carrying the cabin toward the tenth floor. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-2",
-     "testo": "Silver elevator hangs suspended in the air, firmly attached to two thick yellow steel cables that stretch upward and out of frame, showing the strong connection holding the cabin up. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-3",
-     "testo": "Cutaway view of the top of the building showing the blue pulley. The yellow steel cables pass over the top of the blue pulley, curving downward on both sides as they leave the pulley structure. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-4",
-     "testo": "Cutaway view of the silver elevator cabin showing yellow steel cables extending upward. On the opposite side of these cables hangs the orange counterweight, positioned directly above the black electric motor. The orange counterweight pulls downward to balance the silver elevator cabin's upward movement. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-5",
-     "testo": "Cutaway view of the black electric motor inside the silver elevator. The motor spins rapidly, turning the blue pulley above it. This rotation pulls the yellow steel cables downward, causing the orange counterweight to rise on the other side. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-6",
-     "testo": "Cutaway view of the silver elevator cabin rising upward. Inside the yellow steel cables, the orange counterweight is visibly descending downward on the other side of the blue pulley. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-7",
-     "testo": "Cutaway view of the black electric motor inside the silver elevator. The orange counterweight hangs on the other side of the blue pulley, pulling down while the motor turns slowly to lift the cabin, showing how the weight saves energy. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-8",
-     "testo": "Cutaway view of the silver elevator showing the orange counterweight and green elevator guide rails. The red safety brakes are clamped tightly onto the rails as the silver elevator stops abruptly, preventing it from moving further upward. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    }
-   ]
-  },
-  {
-   "nome": "film",
-   "largo": 448,
-   "alto": 672,
-   "seme": 7926,
-   "sagoma": false,
-   "voci": [
-    {
-     "id": "ascensore-1",
-     "testo": "A silver elevator rises quickly inside a building, pulled upward by yellow steel cables that move fast over a blue pulley at the top, carrying the cabin toward the tenth floor. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-2",
-     "testo": "Silver elevator hangs suspended in the air, firmly attached to two thick yellow steel cables that stretch upward and out of frame, showing the strong connection holding the cabin up. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-3",
-     "testo": "Cutaway view of the top of the building showing the blue pulley. The yellow steel cables pass over the top of the blue pulley, curving downward on both sides as they leave the pulley structure. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-4",
-     "testo": "Cutaway view of the silver elevator cabin showing yellow steel cables extending upward. On the opposite side of these cables hangs the orange counterweight, positioned directly above the black electric motor. The orange counterweight pulls downward to balance the silver elevator cabin's upward movement. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-5",
-     "testo": "Cutaway view of the black electric motor inside the silver elevator. The motor spins rapidly, turning the blue pulley above it. This rotation pulls the yellow steel cables downward, causing the orange counterweight to rise on the other side. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-6",
-     "testo": "Cutaway view of the silver elevator cabin rising upward. Inside the yellow steel cables, the orange counterweight is visibly descending downward on the other side of the blue pulley. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-7",
-     "testo": "Cutaway view of the black electric motor inside the silver elevator. The orange counterweight hangs on the other side of the blue pulley, pulling down while the motor turns slowly to lift the cabin, showing how the weight saves energy. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    },
-    {
-     "id": "ascensore-8",
-     "testo": "Cutaway view of the silver elevator showing the orange counterweight and green elevator guide rails. The red safety brakes are clamped tightly onto the rails as the silver elevator stops abruptly, preventing it from moving further upward. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
-    }
-   ]
-  }
- ],
- "d": [
-  {
-   "nome": "figure",
+   "nome": "sub",
    "largo": 512,
    "alto": 512,
    "seme": 7,
    "sagoma": true,
    "voci": [
     {
-     "id": "motore-engine_piston",
-     "testo": "A single engine piston, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "sub1",
+     "testo": "A single modern gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top in the middle, one big bronze propeller at the far end of the tail, cross-shaped tail fins just in front of the propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "motore-connecting_rod",
-     "testo": "A single connecting rod, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "sub2",
+     "testo": "A single gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top with two flat horizontal fins, tapered tail with four large tail fins and a big golden seven-blade propeller, clean smooth steel plates. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "serratura-door_lock",
-     "testo": "A single door lock, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "sub3",
+     "testo": "A single toy-like gray steel submarine, the entire object centered and fully visible with empty margin on every side, seen exactly from the side, long and horizontal, suspended in empty space, its full underside visible. Short chunky hull, round nose on the right, conning tower on top, large golden propeller and tail rudders on the left end. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "serratura-lock_pin",
-     "testo": "A single lock pin, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "sub4",
+     "testo": "A single gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top in the middle, one big bronze propeller at the far end of the tail, cross-shaped tail fins just in front of the propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
     },
     {
-     "id": "serratura-lock_cylinder",
-     "testo": "A single lock cylinder, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "elica",
+     "testo": "A single submarine stern, the entire object centered and fully visible with empty margin on every side, side view, close. The tapered tail end of a gray steel submarine with one big golden seven-blade propeller and four large tail fins. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "serratura-door_key",
-     "testo": "A single door key, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "subdentro1",
+     "testo": "Detailed textbook cutaway illustration of a single gray steel submarine, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. A thick double hull, a big empty tank in the nose and a big empty tank in the tail, small rooms with machines in the middle, conning tower on top, golden propeller at the tail. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    }
+   ]
+  },
+  {
+   "nome": "sub",
+   "largo": 512,
+   "alto": 512,
+   "seme": 7926,
+   "sagoma": true,
+   "voci": [
+    {
+     "id": "sub1",
+     "testo": "A single modern gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top in the middle, one big bronze propeller at the far end of the tail, cross-shaped tail fins just in front of the propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "serratura-metal_spring",
-     "testo": "A single metal spring, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "sub2",
+     "testo": "A single gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top with two flat horizontal fins, tapered tail with four large tail fins and a big golden seven-blade propeller, clean smooth steel plates. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "ragno-spider",
-     "testo": "A single spider, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: legs. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "sub3",
+     "testo": "A single toy-like gray steel submarine, the entire object centered and fully visible with empty margin on every side, seen exactly from the side, long and horizontal, suspended in empty space, its full underside visible. Short chunky hull, round nose on the right, conning tower on top, large golden propeller and tail rudders on the left end. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "ragno-spider_web",
-     "testo": "A single spider web, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: threads. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+     "id": "sub4",
+     "testo": "A single gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top in the middle, one big bronze propeller at the far end of the tail, cross-shaped tail fins just in front of the propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
     },
     {
-     "id": "ragno-silk_thread",
-     "testo": "A single silk thread, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: main body. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "elica",
+     "testo": "A single submarine stern, the entire object centered and fully visible with empty margin on every side, side view, close. The tapered tail end of a gray steel submarine with one big golden seven-blade propeller and four large tail fins. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "ragno-fly",
-     "testo": "A single fly, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: main body. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "subdentro1",
+     "testo": "Detailed textbook cutaway illustration of a single gray steel submarine, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. A thick double hull, a big empty tank in the nose and a big empty tank in the tail, small rooms with machines in the middle, conning tower on top, golden propeller at the tail. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    }
+   ]
+  },
+  {
+   "nome": "sub",
+   "largo": 512,
+   "alto": 512,
+   "seme": 31,
+   "sagoma": true,
+   "voci": [
+    {
+     "id": "sub1",
+     "testo": "A single modern gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top in the middle, one big bronze propeller at the far end of the tail, cross-shaped tail fins just in front of the propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "ragno-spider_leg",
-     "testo": "A single spider leg, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: main body. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "sub2",
+     "testo": "A single gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top with two flat horizontal fins, tapered tail with four large tail fins and a big golden seven-blade propeller, clean smooth steel plates. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "ragno-silk_spiral",
-     "testo": "A single silk spiral, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: main body. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "sub3",
+     "testo": "A single toy-like gray steel submarine, the entire object centered and fully visible with empty margin on every side, seen exactly from the side, long and horizontal, suspended in empty space, its full underside visible. Short chunky hull, round nose on the right, conning tower on top, large golden propeller and tail rudders on the left end. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "stampa-printing_press",
-     "testo": "A single printing press, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "sub4",
+     "testo": "A single gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top in the middle, one big bronze propeller at the far end of the tail, cross-shaped tail fins just in front of the propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
     },
     {
-     "id": "stampa-paper",
-     "testo": "A single paper, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+     "id": "elica",
+     "testo": "A single submarine stern, the entire object centered and fully visible with empty margin on every side, side view, close. The tapered tail end of a gray steel submarine with one big golden seven-blade propeller and four large tail fins. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "stampa-stone",
-     "testo": "A single stone, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "subdentro1",
+     "testo": "Detailed textbook cutaway illustration of a single gray steel submarine, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. A thick double hull, a big empty tank in the nose and a big empty tank in the tail, small rooms with machines in the middle, conning tower on top, golden propeller at the tail. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    }
+   ]
+  }
+ ],
+ "b": [
+  {
+   "nome": "mong",
+   "largo": 512,
+   "alto": 512,
+   "seme": 7,
+   "sagoma": true,
+   "voci": [
+    {
+     "id": "mong1",
+     "testo": "A single hot air balloon, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Huge round balloon with wide vertical stripes in red, orange and yellow, small wicker basket hanging below on ropes, metal burner above the basket. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "stampa-verb",
-     "testo": "A single verb, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "mong2",
+     "testo": "A single hot air balloon, the entire object centered and fully visible with empty margin on every side, seen exactly from the side. Round balloon with red and yellow vertical stripes, open mouth at the bottom, brown wicker basket close below it on short ropes, metal burner with an orange flame under the mouth. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "ascensore-elevator",
-     "testo": "A single elevator, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+     "id": "mong3",
+     "testo": "A single hot air balloon, the entire object centered and fully visible with empty margin on every side, slight three-quarter view, seen slightly from below. Round red and yellow striped balloon, dark open mouth at the bottom, wicker basket on ropes. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "ascensore-elevator-dentro",
-     "testo": "Detailed textbook cutaway illustration of a single elevator, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. Inside: car, cables, counterweight. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+     "id": "bruc1",
+     "testo": "A single hot air balloon burner, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Polished steel double burner on a metal frame, tall bright orange and blue flame rising from the nozzles. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
     },
     {
-     "id": "ascensore-elevator_car",
-     "testo": "A single elevator car, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: doors. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+     "id": "bruc2",
+     "testo": "A single wicker basket of a hot air balloon, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Brown woven wicker basket with four upright poles, steel gas burner on top with a tall orange flame, two steel gas cylinders inside. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
     },
     {
-     "id": "ascensore-counterweight",
-     "testo": "A single counterweight, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: cable, rails. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "pecora",
+     "testo": "A single white sheep, the entire object centered and fully visible with empty margin on every side, side view, standing. Fluffy white wool, dark face, whole body with four legs. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
     },
     {
-     "id": "ascensore-elevator_button",
-     "testo": "A single elevator button, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: light, panel. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+     "id": "anatra",
+     "testo": "A single mallard duck, the entire object centered and fully visible with empty margin on every side, side view, standing. Green head, yellow beak, orange feet, whole body. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
     },
     {
-     "id": "ascensore-electric_motor-dentro",
-     "testo": "Detailed textbook cutaway illustration of a single electric motor, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. Inside: shaft, motor body, pulley. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "gallo",
+     "testo": "A single rooster, the entire object centered and fully visible with empty margin on every side, side view, standing. Red comb, golden and dark green feathers, long tail, whole body. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    }
+   ]
+  },
+  {
+   "nome": "mong",
+   "largo": 512,
+   "alto": 512,
+   "seme": 7926,
+   "sagoma": true,
+   "voci": [
+    {
+     "id": "mong1",
+     "testo": "A single hot air balloon, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Huge round balloon with wide vertical stripes in red, orange and yellow, small wicker basket hanging below on ropes, metal burner above the basket. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     },
     {
-     "id": "ascensore-pulley",
-     "testo": "A single pulley, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: wheel, groove. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "mong2",
+     "testo": "A single hot air balloon, the entire object centered and fully visible with empty margin on every side, seen exactly from the side. Round balloon with red and yellow vertical stripes, open mouth at the bottom, brown wicker basket close below it on short ropes, metal burner with an orange flame under the mouth. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "mong3",
+     "testo": "A single hot air balloon, the entire object centered and fully visible with empty margin on every side, slight three-quarter view, seen slightly from below. Round red and yellow striped balloon, dark open mouth at the bottom, wicker basket on ropes. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "bruc1",
+     "testo": "A single hot air balloon burner, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Polished steel double burner on a metal frame, tall bright orange and blue flame rising from the nozzles. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "bruc2",
+     "testo": "A single wicker basket of a hot air balloon, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Brown woven wicker basket with four upright poles, steel gas burner on top with a tall orange flame, two steel gas cylinders inside. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "pecora",
+     "testo": "A single white sheep, the entire object centered and fully visible with empty margin on every side, side view, standing. Fluffy white wool, dark face, whole body with four legs. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "anatra",
+     "testo": "A single mallard duck, the entire object centered and fully visible with empty margin on every side, side view, standing. Green head, yellow beak, orange feet, whole body. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "gallo",
+     "testo": "A single rooster, the entire object centered and fully visible with empty margin on every side, side view, standing. Red comb, golden and dark green feathers, long tail, whole body. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    }
+   ]
+  }
+ ],
+ "c": [
+  {
+   "nome": "pent",
+   "largo": 512,
+   "alto": 512,
+   "seme": 7,
+   "sagoma": true,
+   "voci": [
+    {
+     "id": "pent1",
+     "testo": "A single stainless steel pressure cooker, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Shiny steel pot with a domed locked lid, long black handle, small round pressure valve on top of the lid. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "pent2",
+     "testo": "A single pressure cooker, the entire object centered and fully visible with empty margin on every side, seen exactly from the side at eye level. Shiny stainless steel pot, flat steel lid locked on with a black bar handle, a small red weight valve standing on the centre of the lid, two black side handles. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "pent3",
+     "testo": "A single red enamel pressure cooker, the entire object centered and fully visible with empty margin on every side, seen exactly from the side at eye level. Glossy red steel pot, silver domed lid locked on, black handles, small steel valve standing on the centre of the lid. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "pentdentro1",
+     "testo": "Detailed textbook cutaway illustration of a single pressure cooker, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. Thick steel wall, sealed steel lid with a small valve on top, a wide empty cavity inside, black handles. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "pentdentro2",
+     "testo": "Detailed textbook cutaway illustration of a single red enamel pressure cooker, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. Thick red steel wall, sealed silver lid with a small steel valve on top, smooth wide empty cavity inside, black handles. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "valvola",
+     "testo": "A single pressure cooker valve, the entire object centered and fully visible with empty margin on every side, close view from the side. A round red weight valve standing on a shiny steel lid, a small nozzle. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "aperta",
+     "testo": "A single open steel cooking pot without lid, the entire object centered and fully visible with empty margin on every side, slight three-quarter view, seen slightly from above. Shiny steel pot, two handles, full of boiling water with big bubbles. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "ceci",
+     "testo": "A single wooden bowl full of chickpeas, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Round wooden bowl heaped with golden chickpeas. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "patate",
+     "testo": "A single pile of three potatoes, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Golden brown potatoes. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "fornello",
+     "testo": "A single gas stove burner, the entire object centered and fully visible with empty margin on every side, slight three-quarter view, seen slightly from above. Black iron burner with a full ring of bright blue flames. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    }
+   ]
+  },
+  {
+   "nome": "pent",
+   "largo": 512,
+   "alto": 512,
+   "seme": 7926,
+   "sagoma": true,
+   "voci": [
+    {
+     "id": "pent1",
+     "testo": "A single stainless steel pressure cooker, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Shiny steel pot with a domed locked lid, long black handle, small round pressure valve on top of the lid. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "pent2",
+     "testo": "A single pressure cooker, the entire object centered and fully visible with empty margin on every side, seen exactly from the side at eye level. Shiny stainless steel pot, flat steel lid locked on with a black bar handle, a small red weight valve standing on the centre of the lid, two black side handles. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "pent3",
+     "testo": "A single red enamel pressure cooker, the entire object centered and fully visible with empty margin on every side, seen exactly from the side at eye level. Glossy red steel pot, silver domed lid locked on, black handles, small steel valve standing on the centre of the lid. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "pentdentro1",
+     "testo": "Detailed textbook cutaway illustration of a single pressure cooker, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. Thick steel wall, sealed steel lid with a small valve on top, a wide empty cavity inside, black handles. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "pentdentro2",
+     "testo": "Detailed textbook cutaway illustration of a single red enamel pressure cooker, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. Thick red steel wall, sealed silver lid with a small steel valve on top, smooth wide empty cavity inside, black handles. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "valvola",
+     "testo": "A single pressure cooker valve, the entire object centered and fully visible with empty margin on every side, close view from the side. A round red weight valve standing on a shiny steel lid, a small nozzle. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "aperta",
+     "testo": "A single open steel cooking pot without lid, the entire object centered and fully visible with empty margin on every side, slight three-quarter view, seen slightly from above. Shiny steel pot, two handles, full of boiling water with big bubbles. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "ceci",
+     "testo": "A single wooden bowl full of chickpeas, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Round wooden bowl heaped with golden chickpeas. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "patate",
+     "testo": "A single pile of three potatoes, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Golden brown potatoes. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "fornello",
+     "testo": "A single gas stove burner, the entire object centered and fully visible with empty margin on every side, slight three-quarter view, seen slightly from above. Black iron burner with a full ring of bright blue flames. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    }
+   ]
+  }
+ ],
+ "d": [
+  {
+   "nome": "posti",
+   "largo": 448,
+   "alto": 672,
+   "seme": 7,
+   "sagoma": false,
+   "voci": [
+    {
+     "id": "mare1",
+     "testo": "Wide view of a vast deserted calm open sea with small gentle waves and a few white clouds, low camera, bright daylight, horizon slightly above the middle. Foreground: open deep blue water across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "mare2",
+     "testo": "Wide view of a vast deserted deep blue ocean under a clear sky with fluffy white clouds, low camera, bright daylight, horizon slightly above the middle. Foreground: open blue water across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "sotto1",
+     "testo": "Wide underwater view of a vast deserted deep blue open water below the sea surface, low camera, sun rays falling from the bright surface above. Foreground: clear deep blue water, dark blue far below. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "sotto2",
+     "testo": "Wide underwater view of a vast deserted deep underwater canyon with dark blue rocks, low camera, soft blue light from above. Foreground: dark rocky seabed across the lower quarter of the picture, clear deep blue water above. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "valle1",
+     "testo": "Wide view of a vast deserted green valley with rolling hills and small fields, low camera, golden morning light, horizon slightly above the middle. Foreground: open flat clear grass across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "valle2",
+     "testo": "Wide view of a vast deserted green meadow with round hills far away and a big blue sky, low camera, bright morning light, horizon slightly above the middle. Foreground: open flat clear grass across the lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "cielo1",
+     "testo": "A vast deserted blue sky high above soft white clouds, bright daylight, green hills and fields tiny far below, wide open space in the middle of the picture, deep perspective with far away details. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vertical composition."
+    },
+    {
+     "id": "cielo2",
+     "testo": "A vast deserted sky with big fluffy white clouds, golden morning light, wide open space in the middle of the picture, deep perspective with far away details. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vertical composition."
+    },
+    {
+     "id": "cucina1",
+     "testo": "Wide view of an empty spacious cozy colorful home kitchen, low camera, warm daylight through a window. Foreground: wide empty wooden kitchen worktop across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "cucina2",
+     "testo": "Wide view of an empty spacious bright home kitchen with teal cabinets and a tiled wall, low camera, bright daylight through a window. Foreground: wide empty light stone countertop across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "monte1",
+     "testo": "Wide view of a vast deserted high snowy mountain summit with sharp peaks, low camera, bright daylight, horizon slightly above the middle. Foreground: open flat clear snow across the lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    }
+   ]
+  },
+  {
+   "nome": "posti",
+   "largo": 448,
+   "alto": 672,
+   "seme": 7926,
+   "sagoma": false,
+   "voci": [
+    {
+     "id": "mare1",
+     "testo": "Wide view of a vast deserted calm open sea with small gentle waves and a few white clouds, low camera, bright daylight, horizon slightly above the middle. Foreground: open deep blue water across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "mare2",
+     "testo": "Wide view of a vast deserted deep blue ocean under a clear sky with fluffy white clouds, low camera, bright daylight, horizon slightly above the middle. Foreground: open blue water across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "sotto1",
+     "testo": "Wide underwater view of a vast deserted deep blue open water below the sea surface, low camera, sun rays falling from the bright surface above. Foreground: clear deep blue water, dark blue far below. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "sotto2",
+     "testo": "Wide underwater view of a vast deserted deep underwater canyon with dark blue rocks, low camera, soft blue light from above. Foreground: dark rocky seabed across the lower quarter of the picture, clear deep blue water above. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "valle1",
+     "testo": "Wide view of a vast deserted green valley with rolling hills and small fields, low camera, golden morning light, horizon slightly above the middle. Foreground: open flat clear grass across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "valle2",
+     "testo": "Wide view of a vast deserted green meadow with round hills far away and a big blue sky, low camera, bright morning light, horizon slightly above the middle. Foreground: open flat clear grass across the lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "cielo1",
+     "testo": "A vast deserted blue sky high above soft white clouds, bright daylight, green hills and fields tiny far below, wide open space in the middle of the picture, deep perspective with far away details. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vertical composition."
+    },
+    {
+     "id": "cielo2",
+     "testo": "A vast deserted sky with big fluffy white clouds, golden morning light, wide open space in the middle of the picture, deep perspective with far away details. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vertical composition."
+    },
+    {
+     "id": "cucina1",
+     "testo": "Wide view of an empty spacious cozy colorful home kitchen, low camera, warm daylight through a window. Foreground: wide empty wooden kitchen worktop across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "cucina2",
+     "testo": "Wide view of an empty spacious bright home kitchen with teal cabinets and a tiled wall, low camera, bright daylight through a window. Foreground: wide empty light stone countertop across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "monte1",
+     "testo": "Wide view of a vast deserted high snowy mountain summit with sharp peaks, low camera, bright daylight, horizon slightly above the middle. Foreground: open flat clear snow across the lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
     }
    ]
   }

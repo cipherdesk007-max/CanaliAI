@@ -1,9 +1,9 @@
-# La scena intera di ogni frase, col disegnatore vero dell'app. Non pubblica niente: numeri e immagini (base64) nel registro.
-name: Prova scena per frase
+# Figure e posti di tre Short, col disegnatore vero dell'app. Non pubblica niente: numeri e immagini (base64) nel registro.
+name: Disegni per tre video
 on:
   push:
-    branches: ["figure/scena-frase"]
-concurrency: {group: "figure-scena-${{ github.sha }}", cancel-in-progress: true}
+    branches: ["figure/video-pronti"]
+concurrency: {group: "figure-video-${{ github.sha }}", cancel-in-progress: true}
 permissions:
   contents: read
 defaults: {run: {working-directory: tools/figure-posti}}
