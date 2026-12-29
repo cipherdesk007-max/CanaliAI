@@ -36,6 +36,7 @@ extension Giro {
             func altrui(_ w: String) -> Bool { !Catalogo.nomina(s.costruttore, pulita(w)) && sog.contains { $0.nome != n && $0.sog.costruttore != s.costruttore && Catalogo.nomina($0.sog.costruttore, pulita(w)) } }
             // la frase nomina un altro soggetto della domanda e non questo: parla di quello
             if intero.isEmpty, sog.contains(where: { x in x.nome != n && domanda.contains(x.nome) && !trova((catalogo.costruttori[x.sog.costruttore]?.parole ?? []).filter { !Catalogo.vaghe.contains($0) }).isEmpty }) { continue }
+            var soloVerbo = Set<String>(), nominate = false
             for p in catalogo.parti(s) {
                 guard let q = catalogo.parte(s, p), case let sa = comp.sicuri(q, frase: frase, di: s), !sa.isEmpty else { continue }
                 // la frase dice una cosa che questa parte sa far succedere ("lascia passare l'aria"): vale piu' di una parte solo nominata
@@ -58,8 +59,11 @@ extension Giro {
                 }
                 guard let w = suoi.first ?? altri.first ?? detti.first ?? verbo() else { continue }
                 if altrui(w) { continue }
+                if suoi.isEmpty && altri.isEmpty && detti.isEmpty { soloVerbo.insert(p) } else { nominate = true }
                 out.append(.init(nome: n, parte: p, parola: w, punti: Set(suoi).count * 3 + Set(altri).subtracting(suoi).count * 2 + Set(detti).count + succede, sicura: domanda.contains(n), dice: comp.chiama(q, p) + " (" + c.dice + ")"))
             }
+            // "il blu arriva ai nostri occhi": si parla del blu, non dell'onda del suono che sa arrivare
+            if nominate { out.removeAll { $0.nome == n && soloVerbo.contains($0.parte) } }
         }
         return Array(out.enumerated().sorted { a, b in a.element.sicura != b.element.sicura ? a.element.sicura : a.element.punti != b.element.punti ? a.element.punti > b.element.punti : a.offset < b.offset }.map(\.element).prefix(4))
     }
@@ -122,7 +126,7 @@ extension Giro {
     func immagini(_ l: inout Lavoro) async throws {
         if l.schema == true { return try await immaginiSchema(&l) }
         // lo schema di prima si rifa' dalle frasi; i soggetti che non c'entrano qui non esistono
-        let via = (l.esclusi ?? []) + [SoggettoCreato.chiaveSchema]
+        let via = (l.esclusi ?? []) + [SoggettoCreato.chiaveSchema] + rubate(l)
         l.creati?[SoggettoCreato.chiaveSchema] = nil; if l.creati?.isEmpty == true { l.creati = nil }
         if via.contains(where: { catalogo.costruttori[$0] != nil }) { return try await con(catalogo.senza(via)).immagini(&l) }
         let F = l.frasi ?? [], comp = Compilatore(catalogo, controllo: controllo, comeScritto: l.tuo == true), (sog, domanda) = soggettiVideo(l, F)
@@ -211,7 +215,8 @@ extension Giro {
         l.dubbi = Dictionary(uniqueKeysWithValues: F.enumerated().compactMap { k, f in f.dubbio.map { ("F\(k + 1)", $0) } })
         l.note += e.note
         await log("Immagini", s.immagini.map { "\($0.id) \"\($0.parola)\" \($0.parte) \($0.evento)" }.joined(separator: "; ") + ((l.senzaImmagine ?? []).isEmpty ? "" : ". Senza un soggetto adatto, resta l'immagine di prima: " + l.senzaImmagine!.joined(separator: ", ")))
-        try await conSchemi(&l, ripetute: ripetute)
+        let puntate = await puntaParti(&l)
+        try await conSchemi(&l, ripetute: ripetute, tranne: puntate)
     }
     private static func spezza(_ p: String) -> (String, String)? { p.firstIndex(of: ".").map { (String(p[..<$0]), String(p[p.index(after: $0)...])) } }
 }
@@ -225,7 +230,7 @@ extension Compilatore {
         func puo(_ e: String) -> Bool { q.map { argomenti($0, e, frase: frase, di: s) != nil } ?? false }
         // un verbo negato, o un evento che vuole altri dati, non si mostra: farebbe vedere il contrario o una cosa inventata
         // (quale verbo e' negato lo guarda `quando`). Se la frase ne dice piu' d'uno, prima quello detto prima.
-        let detti = soloCamera ? [] : (q?.eventi.keys.sorted() ?? []).compactMap { e in catalogo.eventi[e]?.tipo == "stato" ? catalogo.quando(e, in: frase, di: q).map { (e, $0) } : nil }.sorted { ($0.1, $0.0) < ($1.1, $1.0) }.map(\.0)
+        let detti = soloCamera ? [] : (q?.eventi.keys.sorted() ?? []).compactMap { e in catalogo.eventi[e]?.tipo == "stato" && !catalogo.soloPuntato(e, s) ? catalogo.quando(e, in: frase, di: q).map { (e, $0) } : nil }.sorted { ($0.1, $0.0) < ($1.1, $1.0) }.map(\.0)
         return (detti + (soloCamera || tutta ? [] : ["accende"]) + ["avvicina", "allontana", "sorvola"]).filter(puo)
     }
     /// La storia dei colori di tutto il video: di che colore e' adesso ogni soggetto, da quali e' gia' passato, da quale si parte.

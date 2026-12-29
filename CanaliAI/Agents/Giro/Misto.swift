@@ -146,19 +146,21 @@ extension Giro {
         let veri = s.soggetti.values.filter { $0.costruttore != SoggettoCreato.chiaveSchema }
         func dice(_ n: String, _ P: [String]) -> Bool { ScriptParser.content(n).contains { w in P.contains { Catalogo.nomina(ScriptParser.fold($0), ScriptParser.fold(w)) } } }
         let cosa = veri.flatMap { catalogo.costruttori[$0.costruttore]?.parole ?? [] }.filter { !Catalogo.vaghe.contains($0) }
+        // due cose diverse che si fanno qualcosa: nessuna delle due da sola lo fa vedere
+        if [.attacca, .blocca, .colpisce, .attira, .spinge, .copre, .nasce, .confronta].contains(p.azione), Set(p.nomi).count > 1, p.nomi.contains(where: { n in !dice(n, cosa) && !veri.contains { v in catalogo.parti(v).contains { x in x != "insieme" && dice(n, x.split(separator: "_").map(String.init) + (catalogo.parte(v, x)?.parole ?? [])) } } }) { return false }
         if p.nomi.contains(where: { dice($0, cosa) }) { return true }
         // parla solo di pezzi che la figura vera ha gia' ("nasce la lava"): da soli diventerebbero dei blocchetti colorati
         let pezzi = veri.flatMap { v in catalogo.parti(v).filter { $0 != "insieme" }.flatMap { [$0.replacingOccurrences(of: "_", with: " ")] + (catalogo.parte(v, $0)?.parole ?? []) } }
         return !p.nomi.isEmpty && p.nomi.allSatisfy { dice($0, pezzi) }
     }
 
-    /// Dopo le figure: dove la frase dice un'azione e si muoverebbe solo la camera, si vede l'azione. `ripetute`: frasi in cui si rivede l'evento di quella prima, perche' la loro non ne aveva uno.
-    func conSchemi(_ l: inout Lavoro, ripetute: Set<String> = []) async throws {
+    /// Dopo le figure: dove la frase dice un'azione e si muoverebbe solo la camera, si vede l'azione. `puntate`: la figura fa gia' vedere quello che la frase dice. `ripetute`: frasi in cui si rivede l'evento di quella prima, perche' la loro non ne aveva uno.
+    func conSchemi(_ l: inout Lavoro, ripetute: Set<String> = [], tranne puntate: Set<String> = []) async throws {
         guard !figure.senzaSchemi, let s = l.scena, !(daSolo && (l.immaginiSemplici ?? [:]).isEmpty && l.creatiUsati.isEmpty) else { return }
         let pronto = temaPronto(l.domanda, s)
         let senza = Set(l.senzaImmagine ?? []), F = s.frasi
-        let posti = F.filter { f in !f.testo.hasSuffix("?") && (ripetute.contains(f.id) || senza.contains(f.id) || !f.immagini.contains { catalogo.spiega(evento: $0.evento) }) }
-        let tutte = posti.map { f in Self.passi(f.testo, vuota: f.immagini.isEmpty || senza.contains(f.id)).filter { !giaInScena($0.passo, s) && !(pronto && Self.soloParole($0.passo)) } }
+        let posti = F.filter { f in !f.testo.hasSuffix("?") && !puntate.contains(f.id) && (ripetute.contains(f.id) || senza.contains(f.id) || !f.immagini.contains { catalogo.spiega(evento: $0.evento) }) }
+        let tutte = posti.map { f in passi(f.testo, vuota: f.immagini.isEmpty || senza.contains(f.id), in: s).filter { !giaInScena($0.passo, s) && !(pronto && Self.soloParole($0.passo)) } }
         guard tutte.contains(where: { !$0.isEmpty }) else { return }
         let scelte = try await scegliPassi(l, posti.map { .init(testo: $0.testo, citate: []) }, fra: tutte)
         for (f, q) in zip(posti, scelte) { if let q, let n = mettiPasso(l, f.id, q) { l = n } }
@@ -212,7 +214,7 @@ extension Giro {
             } }
             s.rinumera()
             // al massimo quattro soggetti: uno che non si vede mai lascia il posto
-            for k in s.soggetti.keys.sorted() where s.soggetti.count > 4 && !s.immagini.contains(where: { $0.parte.hasPrefix(k + ".") }) { s.soggetti[k] = nil; for a in s.atti.indices { s.atti[a].stato[k] = nil } }
+            for k in s.soggetti.keys.sorted() where s.soggetti.count > ControlloScena.soggetti && !s.immagini.contains(where: { $0.parte.hasPrefix(k + ".") }) { s.soggetti[k] = nil; for a in s.atti.indices { s.atti[a].stato[k] = nil } }
             x.creati = (l.creati ?? [:]).merging([chiave: schema]) { $1 }
             s.creati = x.creati!.filter { k, _ in s.soggetti.values.contains { $0.costruttore == k } }
             let cat = catalogo.con(x.creati)
@@ -227,7 +229,7 @@ extension Giro {
     func passoNuovo(_ l: Lavoro, _ id: String) -> Lavoro? {
         guard let s0 = l.scena, let k = s0.frasi.firstIndex(where: { $0.id == id }), let i = s0.frasi[k].immagini.firstIndex(where: { SchemaVideo.suo($0.parte) }) else { return nil }
         let f = s0.frasi[k], ora = l.creati?[SoggettoCreato.chiaveSchema]?.schema?.passi.first { SchemaVideo.nome + "." + $0.id == f.immagini[i].parte }
-        let tutte = Self.passi(f.testo, vuota: true)
+        let tutte = passi(f.testo, vuota: true, in: s0)
         if tutte.contains(where: { var a = $0.passo; a.id = ora?.id ?? ""; return a == ora }) { return nil }
         for q in tutte { if let n = mettiPasso(l, id, q) { return n } }
         let vere = s0.frasi.enumerated().sorted { abs($0.offset - k) < abs($1.offset - k) }.flatMap { $0.element.immagini }.filter { !SchemaVideo.suo($0.parte) }
@@ -255,7 +257,7 @@ extension Giro {
         for p in P {
             let k = p.immagine.flatMap { posto[$0] } ?? 0
             guard let f = x.dopo.scena?.frasi.first(where: { $0.id == p.frase }), let suo = passo(x.dopo, f), p.che != .prima else { restano.append((p, k)); continue }
-            let tutte = Self.passi(f.testo, vuota: true), ora = tutte.firstIndex { var a = $0.passo; a.id = suo.id; return a == suo } ?? -1
+            let tutte = passi(f.testo, vuota: true, in: x.dopo.scena), ora = tutte.firstIndex { var a = $0.passo; a.id = suo.id; return a == suo } ?? -1
             if try await !metti(Array(tutte[(ora + 1)...]) + Array(tutte[..<max(0, ora)]), p, al: LettoreSchema.dice(suo), prima: "prima \(p.perche)", &x) {
                 if p.che == .chiesto { restano.append((p, k)) } else { x.no.append("figura della frase \(f.id.dropFirst()): in quella frase non trovo un altro disegno, resta quella di prima") }
             }
@@ -271,7 +273,7 @@ extension Giro {
         if daSolo, (x.dopo.immaginiSemplici ?? [:]).isEmpty, x.dopo.creatiUsati.isEmpty { return }
         for p in P where [.chiesto, .semplice, .creato].contains(p.che) {
             guard let f = x.dopo.scena?.frasi.first(where: { $0.id == p.frase }), let m = f.immagini.first, passo(x.dopo, f) == nil, !f.immagini.contains(where: { catalogo.spiega(evento: $0.evento) }) else { continue }
-            if try await metti(Self.passi(f.testo, vuota: false), p, al: "\(m.dopo): si muove solo la camera", prima: "prima si muoveva solo la camera", &x) { x.no.removeAll { $0.hasPrefix("figura della frase \(f.id.dropFirst()):") } }
+            if try await metti(passi(f.testo, vuota: false, in: x.dopo.scena), p, al: "\(m.dopo): si muove solo la camera", prima: "prima si muoveva solo la camera", &x) { x.no.removeAll { $0.hasPrefix("figura della frase \(f.id.dropFirst()):") } }
         }
     }
     private func passo(_ l: Lavoro, _ f: Scena.Frase) -> SchemaVideo.Passo? {

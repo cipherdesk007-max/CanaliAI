@@ -5,7 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { bottega, contesto, quale } from './cs-oggetti.js';
 const c01 = (x) => Math.min(1, Math.max(0, x)), lerp = (a, b, k) => a + (b - a) * k, s01 = (x) => { x = c01(x); return x * x * (3 - 2 * x); }, fase = (k, a, b) => s01((k - a) / (b - a)), molla = (x) => { x = c01(x); return x === 0 || x === 1 ? x : 1 - Math.exp(-5.5 * x) * Math.cos(9 * x); }, sali = (x) => 1 - (1 - c01(x)) ** 3, giu = (x) => c01(x) ** 2;
 const piega = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-export const nomiDi = (p) => [p.cosa, p.da, p.a, p.porta, ...(p.voci || [])].filter(Boolean);
+export const nomiDi = (p) => [p.cosa, p.da, p.a, p.azione === 'confronta' ? null : p.porta, /* in un confronto e' la misura: un titolo */ ...(p.voci || [])].filter(Boolean);
 
 /** Che cosa succede alla cosa, letto dal verbo della frase. Un verbo che non conosciamo resta scritto e basta: nessun gesto inventato. */
 const GESTI = [
@@ -18,6 +18,32 @@ const LEGAMI = [['sopra', /\b(vive|vivono|sta|stanno|poggi\w*|gira|si trova|si t
 export const legame = (verbo) => { const f = piega(verbo); return /\b(non|mai)\b/.test(f) ? 'nega' : (LEGAMI.find(([, re]) => re.test(f)) || ['tocca'])[0]; };
 
 const RIQ = [0, 0, 3.9, 4.45];
+/** Che cosa passa fra due cose: onde (archi), o grani per calore, gas, corrente. `u` = quanta strada e' gia' fatta, `forza(x)` = grandezza in quel punto. */
+const ONDOSO = /\b(ond|segnal|suon|rumor|radi|luce|ragg|eco|vibraz|wi-?fi|musica|voce)/;
+function flusso(K, c, nome, forza = () => 1) {
+  const onde = !nome || ONDOSO.test(piega(nome)), n = onde ? 7 : 16, L = Array.from({ length: n }, () => (onde ? K.arco(0.42, 0.055) : K.pallina(0.085))), giu3 = V(0, 1, 0);
+  return (u, t) => L.forEach((m, i) => { const x = (t * 0.34 + i / n) % 1, e = Math.min(1, x * 9, (1 - x) * 9) * c01((u - x) * 14 + 0.5) * forza(x); m.visible = e > 0.03; if (!m.visible) return; c.getPoint(x, m.position); if (onde) m.quaternion.setFromUnitVectors(giu3, c.getTangent(x)); else m.position.add(V(0.16 * Math.sin(i * 2.4), 0.16 * Math.cos(i * 3.7), 0)); m.scale.setScalar(e); });
+}
+/** Due o tre cose della stessa frase nella stessa scena, messe come dice la frase. Riusa le figure gia' fatte; i nomi non si scrivono. */
+const INSIEME = {
+  onde(K, p) { const s = 1, A = K.metti(p.da, -0.72 * s, 1.12, -0.3, 2.4, 2.1), Z = K.metti(p.a, 0.72 * s, -1.12, -0.1, 2.4, 2.1), c = new THREE.CatmullRomCurve3([V(-0.45 * s, 0.75, 0.9), V(0.02, 0.05, 1.05), V(0.5 * s, -0.75, 0.9)]), F = flusso(K, c, p.cosa);
+    return { box: RIQ, fai(k, t) { A.vivo(t); Z.vivo(t); A.acceso(0); F(fase(k, 0.02, 0.6) * 1.1, t); Z.acceso(0); Z.position.y = Z.y0 + 0.05 * Math.sin(t * 5) * fase(k, 0.55, 0.75); } }; },
+  passa(K, p) { // entra forte, esce debole: di qua chi la manda, di la' chi la riceve
+    const s = 1, solo = !p.da || !p.a, A = p.da && K.metti(p.da, -0.92 * s, 1.5, -0.3, 1.95, 1.4), M = K.metti(p.porta, 0, solo ? (p.da ? -0.45 : 0.35) : 0, -0.1, solo ? 2.7 : 2.2, solo ? 2.1 : 1.5), Z = p.a && K.metti(p.a, 0.92 * s, -1.5, -0.1, 1.95, 1.4), c = new THREE.CatmullRomCurve3([V(-0.85 * s, 1.55, 0.95), V(0, M.y0, 1.1), V(0.85 * s, -1.55, 0.95)]), F = flusso(K, c, p.cosa, (x) => lerp(1.25, 0.42, fase(x, 0.38, 0.62)));
+    return { box: RIQ, fai(k, t) { A?.vivo(t); M.vivo(t, 0.3); Z?.vivo(t); for (const q of [A, M, Z]) q?.acceso(0); F(fase(k, 0.02, 0.7) * 1.1, t); } }; },
+  rimbalza(K, p) { const s = 1, A = p.da && K.metti(p.da, -0.85 * s, 1.35, -0.3, 2.1, 1.75), M = K.metti(p.porta, 0.5 * s, A ? -1.1 : -0.7, -0.2, 2.8, 2.2), x1 = 0.35 * s, y1 = M.y0 + 0.35, va = new THREE.CatmullRomCurve3([V(-1.0 * s, 1.35, 1.0), V(-0.35 * s, (1.35 + y1) / 2, 1.0), V(x1, y1, 1.0)]), torna = new THREE.CatmullRomCurve3([V(x1, y1, 1.0), V(0.95 * s, (1.6 + y1) / 2, 1.0), V(1.35 * s, 1.75, 1.0)]), F = flusso(K, va, p.cosa, () => 1.1), G = flusso(K, torna, p.cosa, () => 0.9);
+    return { box: RIQ, fai(k, t) { A?.vivo(t); M.vivo(t, 0.2); A?.acceso(0); M.acceso(0); F(fase(k, 0.02, 0.4) * 1.1, t); G(fase(k, 0.4, 0.8) * 1.1, t); } }; },
+  sopra(K, p) { // una cosa poggiata su un'altra: si muovono insieme
+    const s = K.s, C = K.metti(p.a, 0, -0.95, -0.2, 3.5, 2.3), B = K.metti(p.da, 0, 0.95, 0.1, 2.0, 1.7), y1 = C.position.y + C.y1 + C.h / 2 + B.h / 2 - B.y1 - 0.12;
+    const su = /^(?:ramp|salit|pendi|scivol)/i.test(p.a) ? C.q.dati.sale : 0;
+    if (su) { /* sale davvero lungo la rampa */ const an = su * Math.atan2(C.h, C.w), ny = Math.cos(an) * B.h * 0.5, nx = -Math.sin(an) * B.h * 0.5; return { box: RIQ, fai(k) { const e = lerp(0.12, 0.86, fase(k, 0.05, 0.95)) - 0.5; C.vivo(0, 0); B.vivo(0, 0); C.acceso(0); B.acceso(0); B.rotation.z = an; B.position.set(su * e * C.w + nx, C.position.y + C.y1 + e * C.h + ny, 0.5); } }; }
+    return { box: RIQ, el: 6, fai(k, t) { const e = sali(c01(k / 0.3)), x = lerp(-0.22, 0.22, fase(k, 0.3, 1)) * s; C.vivo(0, 0); B.vivo(0, 0); C.acceso(0); B.acceso(0); C.position.x = x; B.position.set(x, lerp(y1 + 0.9, y1, e) + 0.02 * Math.sin(t * 7) * e, 0.1); } }; },
+  stati(K, p) { // la stessa cosa in due momenti: prima e ora, al caldo e al freddo. I nomi dei due stati sono parole della frase
+    const Y = [1.12, -1.2], T = [p.cosa, p.porta], N = T.map((x) => Number((/[\d.,]+/.exec(x)?.[0] || '').replace(/\.(?=\d{3})/g, '').replace(',', '.'))), mx = Math.max(...N), q = N.every((n) => n > 0) ? N.map((n) => Math.max(0.55, n / mx)) : [1, 1], B = [0, 1].map((i) => K.metti(p.da, 0, Y[i], 0, 2.5 * q[i], 1.75 * q[i])), L = T.map((x, i) => { const m = K.scritta(x, 2.6, 0.5, 0.9, undefined, 1); m.position.set(0, Y[i] - 1.02, 0.9); m.material.depthTest = false; m.renderOrder = 6; return m; });
+    return { box: [0, -0.1, 3.9, 4.7], fai(k, t) { B.forEach((b, i) => { const e = i ? fase(k, 0.35, 0.65) : 1; b.vivo(t, i ? 0.3 : 1); b.nasce(i ? molla(e) : 1); L[i].material.opacity = e; b.acceso(0); }); } }; },
+  esce(K, p) { const s = K.s, A = K.metti(p.da, 0.3 * s, 0.6, -0.5, 3.0, 3.2), B = K.metti(p.a, -0.75 * s, -1.25, 0.6, 1.9, 1.7), c = new THREE.CatmullRomCurve3([V(-0.7 * s, -1.0, 1.35), V(0.45 * s, -0.55, 1.4), V(1.2 * s, 0.6, 1.2), V(1.75 * s, 1.95, 1.0)]), F = p.cosa ? flusso(K, c, p.cosa) : null;
+    return { box: RIQ, fai(k, t) { A.vivo(t, 0.3); B.vivo(t); A.acceso(0); B.acceso(0); if (F) F(fase(k, 0.05, 0.7) * 1.1, t); } }; },
+};
 const REGIE = {
   mostra(K, p) {
     const n = p.voci.length, L = n === 1 ? [[0, 0, 0, 3.7, 4.3]] : n === 2 ? [[-0.6 * K.s, 1.08, -0.2, 2.3, 2.1], [0.6 * K.s, -1.15, 0, 2.3, 2.2]] : K.griglia(n), B = p.voci.map((x, i) => K.metti(x, ...L[i]));
@@ -73,6 +99,11 @@ const REGIE = {
   },
   confronta(K, p) {
     const [a, b] = p.voci, es = p.esito, s = K.s;
+    // velocita', prezzo, durata non pesano: due colonne col nome della misura, piu' alta chi ne ha di piu'
+    if (p.porta && ['pari', 'primo', 'secondo'].includes(es)) {
+      const N = 7, h = 0.27, alti = es === 'pari' ? [5, 5] : es === 'primo' ? [7, 2.5] : [2.5, 7], T = K.titolo(p.porta, 2.02, 0.55), C = [a, b].map((x, i) => ({ x0: i ? 0.9 : -0.9, q: K.cosa(x, 1.6, 1.35), S: Array.from({ length: N }, () => K.lastra(1.5, h - 0.04, 0.9)) }));
+      return { box: RIQ, el: 6, fai(k, t) { T.luce(1); const u = fase(k, 0.05, 0.75), e = fase(k, 0.72, 0.92); C.forEach((c, i) => { const l = lerp(0.6, alti[i], u), v = es === 'pari' || alti[i] > 5; c.S.forEach((m, j) => { const z = c01(l - j); m.visible = z > 0.01; m.position.set(c.x0, -2.2 + h * (j + 0.5), -0.1); m.scale.set(1, Math.max(0.02, z), 1); m.acceso(v ? e : 0); }); c.q.position.set(c.x0, -2.2 + l * h + c.q.h0 / 2 + 0.12, 0.1); c.q.vivo(t, 0.6); c.q.acceso(0); }); } };
+    }
     if (!['pari', 'primo', 'secondo'].includes(es)) { const A = K.metti(a, -0.6 * s, 1.08, 0, 2.3, 2.1), Z = K.metti(b, 0.6 * s, -1.14, 0, 2.3, 2.15), R = K.barra(); return { box: RIQ, fai(k, t) { const u = fase(k, 0.08, 0.86); A.vivo(t); Z.vivo(t); A.volto(lerp(0.8, 0.0, fase(k, 0, 0.5))); Z.volto(lerp(0.8, 0.0, fase(k, 0, 0.5))); R.position.set(0, lerp(2.25, -2.25, u), 0.9); R.visible = u > 0.002 && u < 0.998; for (const q of [A, Z]) { const v = (q.position.y + q.y1 + q.h / 2 - R.position.y) / q.h; q.livello(1); q.U.uTg.value.set(0, 1, 0); q.acceso(c01(v * 1.4) * 1); } } }; }
     const f = es === 'pari' ? 0 : es === 'primo' ? 1 : -1, B = K.asta(3.5), A = K.cosa(a, 1.85, 1.95), Z = K.cosa(b, 1.85, 1.95), S = es === 'pari' && K.segno(true, 0.8); return { box: [0, 0, 3.95, 4.45], fai(k, t) { const u = c01((k - 0.12) / 0.7), an = u <= 0 ? 0 : es === 'pari' ? 0.3 * Math.sin(u * 13) * (1 - u) ** 1.6 : f * 0.3 * molla(u), P2 = B(an); [A, Z].forEach((q, i) => { q.position.set(P2[i].x, P2[i].y + 0.98, 0.1); q.vivo(t, 0.6); q.acceso((es === 'pari' || (f > 0) === !i ? 1 : 0) * fase(k, 0.55, 0.85)); }); if (S) { S.position.set(0, 1.75, 0.5); S.nasce(fase(k, 0.7, 0.95)); } } };
   },
@@ -138,6 +169,7 @@ function attrezzi(P, cx, i) {
     riduci(q, w, dove) { const k = w / Math.max(q.w, 0.1); q.scale.setScalar(k); q.position.copy(dove); return q; },
     griglia: (n, y0 = 0, H = 4.4) => (n <= 3 ? Array.from({ length: n }, (_, j) => [(j % 2 ? 0.72 : -0.72) * (i % 2 ? -1 : 1), y0 + (H / 2 - (j + 0.5) * H / n) * 0.92, 0, 2.45, H / n + (n > 2 ? 0.3 : 0.1)]) : Array.from({ length: n }, (_, j) => { const r = Math.ceil(n / 2), solo = n % 2 && j === n - 1; return [solo ? 0 : (j % 2 ? 0.98 : -0.98), y0 + H / 2 - (Math.floor(j / 2) + 0.5) * H / r, 0, 1.8, H / r - 0.12]; })),
     pallina(r) { const m = P.add(maglia(palla(28, 20), vivo), 'd'); m.scale.setScalar(r); const q = new THREE.Group(); q.add(m); g.add(q); q.vivo = q.acceso = () => {}; return q; },
+    arco(r, s) { return P.add(maglia(new THREE.TorusGeometry(r, s, 10, 28, 1.9).rotateZ(Math.PI / 2 - 0.95).translate(0, -r, 0), vivo, { cast: false }), 'r'); },
     anello(r, s) { return P.add(maglia(new THREE.TorusGeometry(r, s, 14, 90), vivo), 'r'); }, barra: () => P.add(maglia(new RoundedBoxGeometry(4.1, 0.07, 0.1, 2, 0.03), vivo), 'r'), lastra(w, h, d) { const uK = { value: 0 }, m = P.add(maglia(new RoundedBoxGeometry(w, h, d, 3, 0.06), A.M.corpo(uK)), 'l'); m.acceso = (x) => { uK.value = x; }; return m; },
     /** Tubo che si disegna lungo una curva; spento = resta grigio (un cavo, non una scia). */
     scia(c, r = 0.06) { const uK = { value: 1 }, m = P.add(maglia(new THREE.TubeGeometry(c, 90, r, 12, c.closed), A.M.filo(uK)), 'l'), tot = 90 * 12 * 6; return (k, forza = 1) => { m.visible = k > 0.004; m.geometry.setDrawRange(0, Math.round(90 * c01(k)) * 72); uK.value = forza * 0.9; void tot; }; },
@@ -155,7 +187,8 @@ function attrezzi(P, cx, i) {
 /** La scena di un passo se almeno un nome ha un corpo, o se il passo e' "chi, che cosa fa": se no null e si disegnano i blocchi di sempre. */
 export function scenaConOggetti(P, p, i, passi) {
   const cx = Object.assign(contesto(passi.flatMap(nomiDi)), P.A.creati), q = { ...p, voci: p.voci || [] }; /* giri di verbi ("legge, calcola, scrive"): non e' la legge */ if (p.azione === 'ripete' && q.voci.length > 1 && q.voci.some((v) => piega(v) === 'legge')) return null; const frase = p.azione === 'passaggi' && q.voci.length > 1; /* chi sale va dal basso in alto: la regia con gli oggetti lo sa fare solo quando manca la partenza */ if ((p.esito === 'su' && !(p.azione === 'viaggia' && p.a && !p.da)) || frase || !REGIE[p.azione] || !(p.azione === 'fa' || nomiDi(q).some((n) => quale(n, cx)))) return null;
-  return REGIE[p.azione](attrezzi(P, cx, i), q);
+  const K = attrezzi(P, cx, i); if (p.azione === 'fa' && INSIEME[p.esito]) return INSIEME[p.esito](K, q);
+  return REGIE[p.azione](K, q);
 }
 /** Azioni della natura (spinge, scalda, gira...): la regia resta quella dei blocchi, ma la cosa che ha un corpo prende il posto del suo blocco. [altezza, quanto si scosta dal centro perche' i due si tocchino senza entrare uno nell'altro] */
 const NATURA = { spinge: [1.55, 0.26], colpisce: [1.6, 0.16], attira: [1.55, 0.25], attacca: [1.55, 0.24], stacca: [1.55, 0.25], copre: [1.2, 0], allarga: [2, 0], stringe: [2, 0], scalda: [2.5, 0], raffredda: [2.5, 0], vibra: [2.3, 0], gira: [2.3, 0], svanisce: [2.3, 0], nasce: [2.3, 0] };

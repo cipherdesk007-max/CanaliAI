@@ -1,0 +1,56 @@
+{
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=Bee&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=flower&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&exchars=260&exintro=1&exlimit=20&explaintext=1&format=json&formatversion=2&generator=search&gsrlimit=6&gsrsearch=ape ali volo&ppprop=disambiguation&prop=extracts|pageprops|description&utf8=1" : {
+    "corpo" : "{\"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Ape\", \"pageid\": 1000, \"extract\": \"L'ape è un insetto con quattro ali sottili e il corpo coperto di peli.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Ape\", \"description\": \"insetto impollinatore\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Bee\"}], \"index\": 1}, {\"ns\": 0, \"title\": \"Volo degli insetti\", \"pageid\": 1001, \"extract\": \"Gli insetti volano battendo le ali molto in fretta.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Volo_degli_insetti\", \"description\": \"volo degli insetti\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Insect flight\"}], \"index\": 2}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&exchars=260&exintro=1&exlimit=20&explaintext=1&format=json&formatversion=2&generator=search&gsrlimit=6&gsrsearch=ape volare&ppprop=disambiguation&prop=extracts|pageprops|description&utf8=1" : {
+    "corpo" : "{\"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Ape\", \"pageid\": 1000, \"extract\": \"L'ape è un insetto con quattro ali sottili e il corpo coperto di peli.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Ape\", \"description\": \"insetto impollinatore\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Bee\"}], \"index\": 1}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&exchars=260&exintro=1&exlimit=20&explaintext=1&format=json&formatversion=2&ppprop=disambiguation&prop=extracts|pageprops|description&redirects=1&titles=Ape|Volo degli insetti|Apa|Ape|Volara|Volare&utf8=1" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Ape\", \"pageid\": 1000, \"extract\": \"L'ape è un insetto con quattro ali sottili e il corpo coperto di peli.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Ape\", \"description\": \"insetto impollinatore\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Bee\"}]}, {\"ns\": 0, \"title\": \"Volo degli insetti\", \"pageid\": 1001, \"extract\": \"Gli insetti volano battendo le ali molto in fretta.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Volo_degli_insetti\", \"description\": \"volo degli insetti\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Insect flight\"}]}, {\"title\": \"Apa\", \"missing\": true, \"ns\": 0}, {\"ns\": 0, \"title\": \"Ape\", \"pageid\": 1000, \"extract\": \"L'ape è un insetto con quattro ali sottili e il corpo coperto di peli.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Ape\", \"description\": \"insetto impollinatore\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Bee\"}]}, {\"title\": \"Volara\", \"missing\": true, \"ns\": 0}, {\"title\": \"Volare\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&explaintext=1&format=json&formatversion=2&inprop=url&prop=extracts|info&titles=Ape&utf8=1" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Ape\", \"pageid\": 1000, \"extract\": \"L'ape è un insetto con quattro ali sottili e il corpo coperto di peli.\\n\\n== Volo ==\\nLe ali dell'ape battono circa 230 volte al secondo. A ogni colpo le ali si girano e spingono l'aria verso il basso, perciò l'ape sale. Dentro il torace i muscoli tirano e lasciano andare, quindi le ali si muovono velocissime.\\n\\n== Polline ==\\nMentre vola sui fiori il polline si attacca ai peli del corpo. L'ape porta il polline sulle zampe di dietro fino all'alveare.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Ape\", \"description\": \"insetto impollinatore\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Bee\"}]}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&explaintext=1&format=json&formatversion=2&inprop=url&prop=extracts|info&titles=Volo degli insetti&utf8=1" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Volo degli insetti\", \"pageid\": 1001, \"extract\": \"Gli insetti volano battendo le ali molto in fretta.\\n\\n== Aria ==\\nL'ala che batte spinge l'aria in basso, quindi l'aria spinge l'insetto in alto.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Volo_degli_insetti\", \"description\": \"volo degli insetti\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Insect flight\"}]}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Ape" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Ape\", \"pageid\": 1000, \"extract\": \"L'ape è un insetto con quattro ali sottili e il corpo coperto di peli.\\n\\n== Volo ==\\nLe ali dell'ape battono circa 230 volte al secondo. A ogni colpo le ali si girano e spingono l'aria verso il basso, perciò l'ape sale. Dentro il torace i muscoli tirano e lasciano andare, quindi le ali si muovono velocissime.\\n\\n== Polline ==\\nMentre vola sui fiori il polline si attacca ai peli del corpo. L'ape porta il polline sulle zampe di dietro fino all'alveare.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Ape\", \"description\": \"insetto impollinatore\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Bee\"}]}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Fiori" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Fiori\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  }
+}

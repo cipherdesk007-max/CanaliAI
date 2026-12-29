@@ -148,7 +148,8 @@ struct Giro: Sendable {
     /// Il soggetto lo dice la domanda. In un testo scritto da te la prima frase puo' non nominarlo: allora valgono quelli detti in almeno due frasi, non uno nominato di passaggio.
     func chiesti(_ l: Lavoro) -> [String] {
         let a = catalogo.scelti(l.domanda)
-        guard l.tuo == true, a.isEmpty else { return a }
+        guard a.isEmpty else { return a }
+        guard l.tuo == true else { return protagonisti((l.frasi ?? []).map(\.testo)) }
         let f = (l.frasi ?? []).map(\.testo), dette = f.map { Set(catalogo.adatti($0)) }
         return catalogo.scelti(f.joined(separator: " ")).filter { n in dette.filter { $0.contains(n) }.count >= 2 }
     }

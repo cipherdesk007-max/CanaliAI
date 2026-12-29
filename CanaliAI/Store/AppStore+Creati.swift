@@ -133,7 +133,7 @@ extension AppStore {
         log("Scultore", "vedo se manca un soggetto e lo creo")
         let F = fotoCreata(), libreria = libreriaCreati
         var C = Creatore(catalogo: cat.senza(esclusi).con(creati), chiedi: g.chiedi, foto: { await F.crea($0, parti: $1) }, libreria: libreria, log: { [weak self] t in await MainActor.run { self?.log("Scultore", t) } })
-        if let D = figuraGenerata(g.chiedi) { C.disegna = { cose in try await D.crea(cose.map { .init(cosa: $0) }, domanda: domanda, seme: .random(in: 1...999_999)) } }
+        if var D = figuraGenerata(g.chiedi) { D.coppie = true; D.vedere = team.memory.figure; let D = D; C.disegna = { cose in try await D.crea(cose.map { .init(cosa: $0) }, domanda: domanda, seme: .random(in: 1...999_999)) } }
         let e = try await C.crea(domanda, fonti: fonti)
         for n in e.note { log("Scultore", n) }
         if !e.falliti.isEmpty { log("Scultore", "non sono riuscito a creare: \(e.falliti.joined(separator: ", ")). Il video si fa con quello che ho") }

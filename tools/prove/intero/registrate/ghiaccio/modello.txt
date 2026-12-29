@@ -56,16 +56,22 @@ F5) SI
 F6) SI
 F7) SI
 
-=== Immagini | cc3bb2125ce3d3e1 | Domanda del video: Perché il ghiaccio galleggia sull'acqua F1) Perché il ghiaccio galleggi
+=== Immagini | 3021b2c4237b3d8a | Domanda del video: Perché il ghiaccio galleggia sull'acqua F1) Perché il ghiaccio galleggi
 Ecco le scelte:
 F1 1
-F2 2
-F3 4
-F5 2
+F3 1
 F6 1
 F7 1
 
-=== Riparatore | 63dc3c7d4fcddfed | molecole = le molecole d'acqua da vicinissimo - molecole.insieme (tutto il soggetto): solo
+=== Immagini | b3bf20ce433a7695 | Un video spiega: "Perché il ghiaccio galleggia sull'acqua" Sullo schermo c'e' gia': le mol
+NESSUNA
+
+=== Riparatore | 7eee435dc4756f5c | molecole = le molecole d'acqua da vicinissimo - molecole.insieme (tutto il soggetto): solo
+I3) dispongono | molecole.insieme | sorvola | prima: anelli da un lato | dopo: anelli dall'altro lato | intero
+I4) spazio | molecole.insieme | avvicina | prima: anelli da lontano | dopo: il vuoto da vicino | intero
+I6) spazio | molecole.insieme | allontana | prima: molecole da lontano | dopo: molecole larghe | intero
+
+=== Riparatore | 313e2b5bb8b663d4 | molecole = le molecole d'acqua da vicinissimo - molecole.insieme (tutto il soggetto): solo
 I3) dispongono | molecole.insieme | sorvola | prima: anelli da un lato | dopo: anelli dall'altro lato | intero
 I4) spazio | molecole.insieme | avvicina | prima: anelli da lontano | dopo: il vuoto da vicino | intero
 I6) spazio | molecole.insieme | allontana | prima: molecole da lontano | dopo: molecole larghe | intero

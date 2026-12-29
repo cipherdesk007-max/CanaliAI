@@ -43,7 +43,7 @@ COLOUR: dark blue gray steel
 3. propeller | bronze metal | at the stern
 
 === Scultore | 41f2fb8ee5454deb | The ballast tanks of a submarine (on both sides of the hull): is it on the outside, or hid
-OUTSIDE
+INSIDE
 
 === Scultore | 71f0e88274e70fb4 | The hull of a submarine (the whole outer body): is it on the outside, or hidden inside? An
 OUTSIDE
@@ -76,40 +76,51 @@ A long hull cut open, showing large tanks along the bottom and a propeller at th
 === Occhio | 6ee035d5de2429c2 | Describe in at most 15 words what is visible in this picture: only shapes, colours and ope
 A dark blue boat with a round tower on calm water.
 
-=== Occhio | 2185c604a5b1c9f0 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+=== Occhio | 7bc2be6db28d6621 | What is shown in this image? Answer only with the English name of the thing, one or two wo
 submarine
 
-=== Occhio | f45da0fe6919748c | Oltre a un sottomarino, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'
+=== Occhio | 446df0d627f0cc49 | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. sottomarino
+2. SI
+3. SI
+4. NO
+
+=== Occhio | 8da968ee7d9bfb03 | Oltre a un sottomarino, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'
 NO
 
-=== Occhio | b4834f67bd668fbd | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+=== Occhio | efdb6435b3b7d738 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
 NO
 
-=== Occhio | be088f62454ffc5f | Questa foto mostra un sottomarino. Trova queste sue parti: casse di zavorra, scafo, elica.
+=== Occhio | 7cf8746246b1e0d1 | Questa foto mostra un sottomarino. Trova queste sue parti: scafo, elica. Salta quelle che
 ```json
 [
-	{"bbox_2d": [430, 60, 560, 260], "label": "torretta"},
-	{"bbox_2d": [150, 330, 860, 700], "label": "casse di zavorra"},
-	{"bbox_2d": [0, 200, 110, 760], "label": "elica"}
+	{"bbox_2d": [400, 230, 590, 520], "label": "torretta"},
+	{"bbox_2d": [60, 470, 870, 740], "label": "scafo"}
 ]
 ```
 
-=== Occhio | e69875ccc56038e2 | Sono 3 ritagli della stessa foto di un sottomarino, in ordine. Per ognuno scrivi SI se fa
+=== Occhio | 419e58cf63d66843 | Sono 2 ritagli della stessa foto di un sottomarino, in ordine. Per ognuno scrivi SI se fa
 1. SI
 2. SI
 3. SI
 
-=== Occhio | 76349dfaf52d39f9 | Describe in at most 15 words what is visible in this picture: only shapes, colours and ope
-A blue rounded hull with a propeller at one end and tanks inside.
+=== Occhio | 2185c604a5b1c9f0 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+bus
 
-=== Occhio | c865c0f965bd3289 | Picture 1 is a correct reference. Does picture 2 expose the same parts? Answer YES or NO.
-YES
+=== Occhio | 5b0261372b4c40b8 | Che cosa si vede in questa immagine? Rispondi solo col nome della cosa in italiano, una o
+autobus
 
 === Occhio | a8f2970577ac16de | What is shown in this image? Answer only with the English name of the thing, one or two wo
 vase
 
 === Occhio | 76d0f6c620fd6396 | Che cosa si vede in questa immagine? Rispondi solo col nome della cosa in italiano, una o
 vaso
+
+=== Occhio | 2185c604a5b1c9f0 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+bus
+
+=== Occhio | 5b0261372b4c40b8 | Che cosa si vede in questa immagine? Rispondi solo col nome della cosa in italiano, una o
+autobus
 
 === Occhio | a8f2970577ac16de | What is shown in this image? Answer only with the English name of the thing, one or two wo
 gas tank
@@ -204,15 +215,218 @@ F12) Nelle cabine del sottomarino i marinai dormono al caldo sul fondo del mare.
 === Controllore | d181d90594715102 | Domanda del video: Come fa un sottomarino a scendere e a risalire? F12) Nelle cabine del s
 F12) NO | la fonte non parla di cabine né di marinai
 
-=== Immagini | e6570be006f982fb | Domanda del video: Come fa un sottomarino a scendere e a risalire? Chi ha chiesto il video
-F4 2
-F12 1
+=== Immagini | 5a632a5d8576df2f | Domanda del video: Come fa un sottomarino a scendere e a risalire? Chi ha chiesto il video
+F9 1
 
-=== Immagini | 4025fb8a20ea9178 | Un video spiega: "Come fa un sottomarino a scendere e a risalire?" Sullo schermo c'e' gia'
+=== Scultore | 280c2489b57f4ebb | "sfoghi" e' una cosa che esiste davvero e ha una forma, oppure un concetto astratto? Rispo
+COSA
+
+=== Scultore | 6a1315aa3265991c | Che cos'e': sfoghi? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altra
+1
+
+=== Scultore | d2485b1cab7e9bcd | Un video spiega: "Come fa un sottomarino a scendere e a risalire?" Mentre si vede la figur
+CAPIRE: com'e' fatta
+PARTI: corpo
+PARTI IN INGLESE: main body
+
+=== Scultore | a5f5088fa55491fb | A video explains: "Come fa un sottomarino a scendere e a risalire?" The narrator says: "Pe
+NAME: submarine
+COLOUR: dark blue gray steel
+
+=== Scultore | 4bc6daeca0153e5a | A video explains: "Come fa un sottomarino a scendere e a risalire?" The picture shows one
+1. ballast tanks | gray steel | on both sides of the hull
+2. hull | dark blue steel | the whole outer body
+3. propeller | bronze metal | at the stern
+
+=== Scultore | 05adb74df8ef1362 | The main body of a submarine (on both sides of the hull): is it on the outside, or hidden
+OUTSIDE
+
+=== Scultore | 4bc6daeca0153e5a | A video explains: "Come fa un sottomarino a scendere e a risalire?" The picture shows one
+1. ballast tanks | gray steel | on both sides of the hull
+2. hull | dark blue steel | the whole outer body
+3. propeller | bronze metal | at the stern
+
+=== Scultore | 05adb74df8ef1362 | The main body of a submarine (on both sides of the hull): is it on the outside, or hidden
+OUTSIDE
+
+=== Occhio | 7bc2be6db28d6621 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+submarine
+
+=== Occhio | cca3c3d737f99a55 | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. sottomarino
+2. SI
+3. SI
+4. NO
+
+=== Occhio | af150faac05699d7 | Oltre a sfoghi, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'ombra? R
+NO
+
+=== Occhio | efdb6435b3b7d738 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | ed52d70ab2ae37ae | Questa foto mostra sfoghi. Trova queste sue parti: corpo. Salta quelle che non si vedono.
+```json
+[
+	{"bbox_2d": [400, 230, 590, 520], "label": "torretta"},
+	{"bbox_2d": [60, 470, 870, 740], "label": "scafo"}
+]
+```
+
+=== Occhio | 4020504e61982147 | Sono 2 ritagli della stessa foto di sfoghi, in ordine. Per ognuno scrivi SI se fa vedere s
+1. SI
+2. SI
+3. SI
+
+=== Occhio | 7bc2be6db28d6621 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+submarine
+
+=== Occhio | efdb6435b3b7d738 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Scultore | 4d876cc1a59076a4 | "forma" e' una cosa che esiste davvero e ha una forma, oppure un concetto astratto? Rispon
+CONCETTO
+
+=== Scultore | a9fb2e5cbf33284e | forma: e' una parte del corpo di una persona, di un animale o di una pianta?
+NO
+
+=== Scultore | 42dad18a161ad99b | "elica" e' una cosa che esiste davvero e ha una forma, oppure un concetto astratto? Rispon
+COSA
+
+=== Scultore | 70b53fa8215a7c62 | Che cos'e': elica? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altra
+1
+
+=== Scultore | abd27af66f2b41d4 | Un video spiega: "Come fa un sottomarino a scendere e a risalire?" Mentre si vede la figur
+CAPIRE: com'e' fatta
+PARTI: corpo
+PARTI IN INGLESE: main body
+
+=== Scultore | c05cecf8958b02ec | A video explains: "Come fa un sottomarino a scendere e a risalire?" The narrator says: "L'
+NAME: submarine
+COLOUR: dark blue gray steel
+
+=== Scultore | 4bc6daeca0153e5a | A video explains: "Come fa un sottomarino a scendere e a risalire?" The picture shows one
+1. ballast tanks | gray steel | on both sides of the hull
+2. hull | dark blue steel | the whole outer body
+3. propeller | bronze metal | at the stern
+
+=== Scultore | 05adb74df8ef1362 | The main body of a submarine (on both sides of the hull): is it on the outside, or hidden
+OUTSIDE
+
+=== Occhio | 7bc2be6db28d6621 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+submarine
+
+=== Occhio | efdb6435b3b7d738 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | 7bc2be6db28d6621 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+submarine
+
+=== Occhio | 4ff2f4d24e79f605 | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. sottomarino
+2. SI
+3. SI
+4. NO
+
+=== Occhio | 4c3ba288ffd9b643 | Oltre a un'elica, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'ombra?
+NO
+
+=== Occhio | efdb6435b3b7d738 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | 9bae19ec34829042 | Questa foto mostra un'elica. Trova queste sue parti: corpo. Salta quelle che non si vedono
+```json
+[
+	{"bbox_2d": [400, 230, 590, 520], "label": "torretta"},
+	{"bbox_2d": [60, 470, 870, 740], "label": "scafo"}
+]
+```
+
+=== Occhio | 163ca55fffeb4df7 | Sono 2 ritagli della stessa foto di un'elica, in ordine. Per ognuno scrivi SI se fa vedere
+1. SI
+2. SI
+3. SI
+
+=== Scultore | 6837b63afd2b94a5 | "timoni" e' una cosa che esiste davvero e ha una forma, oppure un concetto astratto? Rispo
+COSA
+
+=== Scultore | 2da3b04dd511f80e | "spinta" e' una cosa che esiste davvero e ha una forma, oppure un concetto astratto? Rispo
+COSA
+
+=== Scultore | d76891ac889e94ca | Che cos'e': timoni? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altra
+1
+
+=== Scultore | e9dcd1be2a5450d9 | Che cos'e': spinta? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altra
+1
+
+=== Scultore | 55f42cd09466f8e5 | Un video spiega: "Come fa un sottomarino a scendere e a risalire?" Mentre si vede la figur
+CAPIRE: com'e' fatta
+PARTI: corpo
+PARTI IN INGLESE: main body
+
+=== Scultore | 4297537b4ff33ce9 | A video explains: "Come fa un sottomarino a scendere e a risalire?" The narrator says: "Me
+NAME: submarine
+COLOUR: dark blue gray steel
+
+=== Scultore | 9cec71c25f2caaeb | Un video spiega: "Come fa un sottomarino a scendere e a risalire?" Mentre si vede la figur
+CAPIRE: com'e' fatta
+PARTI: corpo
+PARTI IN INGLESE: main body
+
+=== Scultore | c7e3e7f0b40c142a | A video explains: "Come fa un sottomarino a scendere e a risalire?" The narrator says: "Qu
+NAME: submarine
+COLOUR: dark blue gray steel
+
+=== Scultore | 4bc6daeca0153e5a | A video explains: "Come fa un sottomarino a scendere e a risalire?" The picture shows one
+1. ballast tanks | gray steel | on both sides of the hull
+2. hull | dark blue steel | the whole outer body
+3. propeller | bronze metal | at the stern
+
+=== Scultore | 05adb74df8ef1362 | The main body of a submarine (on both sides of the hull): is it on the outside, or hidden
+OUTSIDE
+
+=== Occhio | 8f10fb0e3ea3053b | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. sottomarino
+2. SI
+3. SI
+4. NO
+
+=== Occhio | beca6baad3093b79 | Oltre a timoni, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'ombra? R
+NO
+
+=== Occhio | 3f09cd9ffb5d9124 | Questa foto mostra timoni. Trova queste sue parti: corpo. Salta quelle che non si vedono.
+```json
+[
+	{"bbox_2d": [400, 230, 590, 520], "label": "torretta"},
+	{"bbox_2d": [60, 470, 870, 740], "label": "scafo"}
+]
+```
+
+=== Occhio | d8220d6f1ef9c13d | Sono 2 ritagli della stessa foto di timoni, in ordine. Per ognuno scrivi SI se fa vedere s
+1. SI
+2. SI
+3. SI
+
+=== Occhio | d66fe5e9b77c12f4 | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. sottomarino
+2. SI
+3. SI
+4. NO
+
+=== Occhio | 8f4bc740f1c09580 | Oltre a una spinta, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'ombr
+NO
+
+=== Occhio | b50b74e4bb351195 | Questa foto mostra una spinta. Trova queste sue parti: corpo. Salta quelle che non si vedo
+```json
+[
+	{"bbox_2d": [400, 230, 590, 520], "label": "torretta"},
+	{"bbox_2d": [60, 470, 870, 740], "label": "scafo"}
+]
+```
+
+=== Occhio | cf9b11946e7f9786 | Sono 2 ritagli della stessa foto di una spinta, in ordine. Per ognuno scrivi SI se fa vede
+1. SI
+2. SI
+3. SI
+
+=== Immagini | 3af43f3aa74a2899 | Un video spiega: "Come fa un sottomarino a scendere e a risalire?" Sullo schermo c'e' gia'
 NESSUNA
-
-=== Immagini | e307aeffd3e054ad | Un video spiega: "Come fa un sottomarino a scendere e a risalire?" Sullo schermo c'e' gia'
-NESSUNA
-
-=== Riparatore | 25d872c0d40005e4 | creato_sottomarino = un sottomarino - creato_sottomarino.casse_zavorra (casse di zavorra):
-I4) esce | creato_sottomarino.casse_zavorra | accende | prima: casse di zavorra piene d'aria | dopo: casse di zavorra aperte | medio

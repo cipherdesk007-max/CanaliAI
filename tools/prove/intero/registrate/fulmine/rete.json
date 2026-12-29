@@ -1,0 +1,62 @@
+{
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=hail&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=ice&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&exchars=260&exintro=1&exlimit=20&explaintext=1&format=json&formatversion=2&generator=search&gsrlimit=6&gsrsearch=fulmine nuvola carica elettrica&ppprop=disambiguation&prop=extracts|pageprops|description&utf8=1" : {
+    "corpo" : "{\"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Fulmine\", \"pageid\": 1000, \"extract\": \"Il fulmine è una grande scarica elettrica che si forma nell'aria durante un temporale.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Fulmine\", \"description\": \"scarica elettrica\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Lightning\"}], \"index\": 1}, {\"ns\": 0, \"title\": \"Temporale\", \"pageid\": 1001, \"extract\": \"Il temporale è una tempesta con fulmini, tuoni e pioggia.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Temporale\", \"description\": \"tempesta con fulmini\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Thunderstorm\"}], \"index\": 2}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&exchars=260&exintro=1&exlimit=20&explaintext=1&format=json&formatversion=2&generator=search&gsrlimit=6&gsrsearch=fulmine&ppprop=disambiguation&prop=extracts|pageprops|description&utf8=1" : {
+    "corpo" : "{\"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Fulmine\", \"pageid\": 1000, \"extract\": \"Il fulmine è una grande scarica elettrica che si forma nell'aria durante un temporale.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Fulmine\", \"description\": \"scarica elettrica\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Lightning\"}], \"index\": 1}, {\"ns\": 0, \"title\": \"Temporale\", \"pageid\": 1001, \"extract\": \"Il temporale è una tempesta con fulmini, tuoni e pioggia.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Temporale\", \"description\": \"tempesta con fulmini\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Thunderstorm\"}], \"index\": 2}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&exchars=260&exintro=1&exlimit=20&explaintext=1&format=json&formatversion=2&ppprop=disambiguation&prop=extracts|pageprops|description&redirects=1&titles=Fulmine|Temporale|Fulmina|Fulmine&utf8=1" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Fulmine\", \"pageid\": 1000, \"extract\": \"Il fulmine è una grande scarica elettrica che si forma nell'aria durante un temporale.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Fulmine\", \"description\": \"scarica elettrica\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Lightning\"}]}, {\"ns\": 0, \"title\": \"Temporale\", \"pageid\": 1001, \"extract\": \"Il temporale è una tempesta con fulmini, tuoni e pioggia.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Temporale\", \"description\": \"tempesta con fulmini\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Thunderstorm\"}]}, {\"title\": \"Fulmina\", \"missing\": true, \"ns\": 0}, {\"ns\": 0, \"title\": \"Fulmine\", \"pageid\": 1000, \"extract\": \"Il fulmine è una grande scarica elettrica che si forma nell'aria durante un temporale.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Fulmine\", \"description\": \"scarica elettrica\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Lightning\"}]}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&explaintext=1&format=json&formatversion=2&inprop=url&prop=extracts|info&titles=Fulmine&utf8=1" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Fulmine\", \"pageid\": 1000, \"extract\": \"Il fulmine è una grande scarica elettrica che si forma nell'aria durante un temporale.\\n\\n== Formazione ==\\nDentro la nuvola il vento spinge in alto i cristalli di ghiaccio e la grandine cade verso il basso. Quando ghiaccio e grandine si scontrano si caricano di elettricità, perciò la nuvola diventa come una grande pila. La parte bassa della nuvola si riempie di carica negativa. Quando la carica è troppa l'aria non la ferma più, quindi una scarica scende verso il suolo.\\n\\n== Tuono ==\\nIl fulmine scalda l'aria fino a circa 30000 gradi. L'aria caldissima si allarga di colpo, perciò si sente il tuono.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Fulmine\", \"description\": \"scarica elettrica\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Lightning\"}]}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&explaintext=1&format=json&formatversion=2&inprop=url&prop=extracts|info&titles=Temporale&utf8=1" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Temporale\", \"pageid\": 1001, \"extract\": \"Il temporale è una tempesta con fulmini, tuoni e pioggia.\\n\\n== Nascita ==\\nL'aria calda e umida sale, si raffredda e forma una nuvola molto alta, perciò cade la pioggia.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Temporale\", \"description\": \"tempesta con fulmini\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Thunderstorm\"}]}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Cristalli" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Cristalli\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Ghiaccio" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Ghiaccio\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Grandine" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Grandine\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  }
+}

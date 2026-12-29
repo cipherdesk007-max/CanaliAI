@@ -73,6 +73,16 @@ struct Officina: Sendable {
                 p = try await pagina()
             }
         }
+        // il modello non ce l'ha fatta: immagine semplice. Mai fermarsi per una scena
+        for g in 0..<4 {
+            let restano = difetti.filter { e in s.immagini.contains { $0.id == e.dove } }
+            if restano.isEmpty { break }
+            var x = s
+            for e in restano { x = Giro.semplice(x, e.dove, Compilatore(giro.catalogo, controllo: giro.controllo), giro: g) ?? x }
+            if x == s { continue }
+            let n = try await apri(p, x, .stima(x)), d = try await p.conti(nil).difetti
+            if d.count < difetti.count { (s, linea, difetti) = (x, n, d); await log("Riparatore", "immagini semplici al posto di: " + restano.map(\.dove).joined(separator: ", ")) }
+        }
         // la pagina deve avere la versione scelta prima di fare le figure
         linea = try await apri(p, s, .stima(s))
         l.scena = s

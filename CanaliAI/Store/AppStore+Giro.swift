@@ -146,6 +146,8 @@ extension AppStore {
             }
             await disegnaMancanti(&l, cartella: cartella, team: squadra)      // le cose nominate che la figura non sa mostrare (AppStore+Creati.swift)
             await riempiBuchi(&l, id: p.id, cartella: cartella, team: squadra)      // quello che manca lo scrive nel laboratorio (AppStore+Componenti.swift)
+            // due immagini di fila non sono mai uguali
+            if let s = l.scena { await g.ultimaMano(&l); if l.scena != s { try cartella.salva(l) } }
             // come vuoi le figure: per ultimo, quando ci sono tutte
             if let s = l.scena, !g.figure.niente {
                 let c = fisso.senza(l.esclusi).con(l.creati), n = Compilatore(c, controllo: ControlloScena(catalogo: c, schemaScena: g.controllo.schemaScena, schemaTempi: g.controllo.schemaTempi)).volute(s, g.figure)

@@ -3,13 +3,71 @@
   figure.py disegna FUORI.png DESCRIZIONE      figure.py sagoma FOTO FUORI(.rgb .m .json)      figure.py taglia FOTO MASCHERA.m LATO x0 y0 x1 y1 FUORI      figure.py pezzo FOTO x0 y0 x1 y1 FUORI"""
 import colorsys, json, sys, zlib
 import numpy as np
+from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
+from PIL.PngImagePlugin import PngInfo
+
+# I disegni veri del nostro disegnatore, fatti sul Mac: figure/NOME.jpg con la sua sagoma NOME.m.png. Lo spaccato e' NOME-dentro: se non c'e' si torna al disegno finto, che si vede che e' finto.
+VERE = Path(__file__).resolve().parent / "figure"
+NOMI = {"submarine": "sottomarino", "pyramid": "piramide", "heart": "cuore", "bee": "ape", "refrigerator": "frigo", "fridge": "frigo", "eye": "occhio", "eyeball": "occhio", "engine": "motore", "bread": "pane", "compressor": "motore"}
+
+
+def vera(nome, t):
+    n = next((v for k, v in NOMI.items() if nome.split() and nome.split()[-1] == k or f" {k} " in f" {nome} "), None)
+    if n and ("cutaway" in t or "sliced exactly in half" in t) and n not in ("piramide", "motore"):      # questi due sono gia' disegni aperti
+        n += "-dentro"
+    return n if n and (VERE / f"{n}.jpg").exists() else None
+
+
+def cornice(n, cosa, fondo, lato=512):
+    """Il ritaglio al centro del quadrato che esce dal disegnatore."""
+    i = Image.open(cosa).convert("RGB" if isinstance(fondo, tuple) else "L")
+    i.thumbnail((lato - 14, lato - 14))
+    o = Image.new(i.mode, (lato, lato), fondo)
+    o.paste(i, ((lato - i.width) // 2, (lato - i.height) // 2))
+    return o
+
+
+LEGNO, SCURO, PIETRA, FERRO = (166, 112, 62), (110, 70, 38), (205, 180, 140), (120, 128, 138)
+FORME = {
+    "sled": [("polygon", [(100, 640), (850, 640), (930, 540), (970, 570), (880, 720), (100, 720)], LEGNO), ("rectangle", (180, 560, 240, 650), SCURO), ("rectangle", (460, 560, 520, 650), SCURO), ("rectangle", (740, 560, 800, 650), SCURO), ("rectangle", (130, 520, 840, 570), LEGNO), ("line", [(960, 555), (1010, 480)], SCURO, {"width": 14})],
+    "ramp": [("polygon", [(60, 800), (960, 800), (960, 360)], (190, 140, 90)), ("polygon", [(60, 800), (960, 360), (960, 310), (60, 760)], (220, 178, 122))] + [("rectangle", (300 + 130 * k, 730 - 0 * k, 410 + 130 * k, 780), (150, 100, 60)) for k in range(5)],
+    "boat": [("polygon", [(70, 560), (950, 560), (820, 760), (210, 760)], LEGNO), ("rectangle", (490, 160, 515, 560), SCURO), ("polygon", [(525, 180), (840, 510), (525, 510)], (240, 226, 200)), ("rectangle", (70, 545, 950, 580), SCURO)],
+    "chisel": [("rounded_rectangle", (420, 80, 600, 480), LEGNO, {"radius": 50}), ("rectangle", (445, 470, 575, 540), SCURO), ("polygon", [(460, 540), (560, 540), (560, 900), (460, 960)], (190, 120, 80))],
+    "hammer": [("rectangle", (475, 330, 550, 950), LEGNO), ("rounded_rectangle", (280, 160, 740, 360), FERRO, {"radius": 40})],
+    "block": [("polygon", [(150, 420), (640, 480), (640, 860), (150, 780)], PIETRA), ("polygon", [(640, 480), (890, 380), (890, 740), (640, 860)], (165, 140, 104)), ("polygon", [(150, 420), (410, 330), (890, 380), (640, 480)], (228, 206, 170))],
+    "wall": [("rectangle", (90, 200, 930, 840), (190, 180, 170))] + [("rectangle", (105 + 165 * k + (80 if r % 2 else 0) - 0, 215 + 90 * r, min(915, 250 + 165 * k + (80 if r % 2 else 0)), 290 + 90 * r), (176, 78, 56)) for r in range(7) for k in range(5)],
+    "plate": [("rounded_rectangle", (170, 180, 860, 840), FERRO, {"radius": 40}), ("polygon", [(250, 230), (520, 230), (260, 640), (220, 640)], (176, 186, 196))] + [("ellipse", (x, y, x + 40, y + 40), (74, 80, 90)) for x in (205, 785) for y in (215, 765)],
+    "flower": [("rectangle", (495, 560, 525, 980), (70, 140, 70))] + [("ellipse", (x - 130, y - 130, x + 130, y + 130), (232, 110, 160)) for x, y in ((510, 200), (690, 330), (630, 530), (390, 530), (330, 330))] + [("ellipse", (410, 270, 610, 470), (250, 200, 70))],
+    "food": [("ellipse", (120, 380, 560, 860), (206, 50, 46)), ("rectangle", (330, 300, 350, 410), SCURO), ("polygon", [(520, 860), (930, 860), (930, 560), (520, 700)], (246, 206, 90)), ("ellipse", (640, 730, 720, 810), (214, 168, 60))],
+    "beehive": [("ellipse", (330, 120, 690, 400), (222, 170, 80)), ("ellipse", (240, 250, 780, 600), (210, 152, 62)), ("ellipse", (200, 440, 820, 860), (222, 170, 80)), ("ellipse", (440, 640, 580, 790), (70, 44, 24))],
+    "grid": [("rounded_rectangle", (150, 90, 880, 930), FERRO, {"radius": 40}), ("rounded_rectangle", (195, 135, 835, 885), (70, 76, 88), {"radius": 24})] + [("rounded_rectangle", (195, 165 + 92 * k, 835, 200 + 92 * k), (200, 120, 76), {"radius": 16}) for k in range(8)] + [("rectangle", (300 + 140 * k, 135, 312 + 140 * k, 885), FERRO) for k in range(4)],
+    "door": [("rounded_rectangle", (300, 60, 730, 960), (226, 228, 232), {"radius": 30}), ("rounded_rectangle", (340, 110, 690, 910), (206, 210, 216), {"radius": 20}), ("rounded_rectangle", (640, 400, 672, 620), (60, 64, 74), {"radius": 14})],
+    "ice": [("polygon", [(510, 90), (760, 300), (690, 820), (510, 940), (330, 820), (260, 300)], (150, 206, 240)), ("polygon", [(510, 90), (760, 300), (560, 380)], (206, 234, 250)), ("polygon", [(260, 300), (510, 90), (560, 380), (450, 860), (330, 820)], (178, 222, 246))],
+    "hail": [("ellipse", (x - r, y - r, x + r, y + r), c) for x, y, r in ((330, 360, 190), (690, 330, 150), (560, 680, 210), (250, 720, 120), (810, 640, 110)) for r, c in ((r, (150, 176, 200)), (r * 0.72, (196, 214, 230)))],
+    "router": [("rounded_rectangle", (120, 520, 900, 760), (58, 64, 76), {"radius": 60}), ("rectangle", (230, 200, 262, 530), (40, 44, 54)), ("rectangle", (495, 170, 527, 530), (40, 44, 54)), ("rectangle", (760, 200, 792, 530), (40, 44, 54))] + [("ellipse", (260 + 130 * k, 625, 300 + 130 * k, 665), (90, 220, 130)) for k in range(4)],
+    "phone": [("rounded_rectangle", (300, 80, 724, 944), (40, 44, 54), {"radius": 70}), ("rounded_rectangle", (330, 150, 694, 860), (110, 170, 230), {"radius": 24}), ("ellipse", (490, 880, 534, 924), (90, 96, 110))] + [("rounded_rectangle", (372 + 110 * x, 220 + 120 * y, 452 + 110 * x, 300 + 120 * y), ((240, 200, 90), (232, 110, 160), (90, 200, 140))[(x + y) % 3], {"radius": 18}) for x in range(3) for y in range(3)],
+    "piston": [("rounded_rectangle", (270, 120, 750, 470), FERRO, {"radius": 30}), ("rectangle", (270, 190, 750, 215), (74, 80, 90)), ("rectangle", (270, 250, 750, 275), (74, 80, 90)), ("rectangle", (460, 470, 560, 840), (120, 126, 138)), ("ellipse", (410, 780, 610, 970), FERRO), ("ellipse", (465, 830, 555, 920), (60, 64, 74))],
+    "key": [("ellipse", (80, 330, 420, 690), (214, 168, 60)), ("ellipse", (170, 430, 320, 590), (120, 92, 40)), ("rectangle", (400, 475, 940, 545), (214, 168, 60)), ("rectangle", (700, 545, 760, 650), (214, 168, 60)), ("rectangle", (820, 545, 880, 620), (214, 168, 60))],
+    "pipe": [("rounded_rectangle", (90, 440, 930, 580), (200, 120, 76), {"radius": 70}), ("ellipse", (860, 440, 940, 580), (90, 50, 30))],
+}
+FORME["smartphone"] = FORME["telephone"] = FORME["phone"]
+FORME["grille"] = FORME["coil"] = FORME["grid"]; FORME["tube"] = FORME["pipe"]
+FORME["bricks"] = FORME["wall"]; FORME["brick"] = [(t, q, (176, 78, 56) if k == 0 else (140, 58, 42) if k == 1 else (200, 104, 80)) for k, (t, q, _) in enumerate(FORME["block"])]
 
 
 def disegna(fuori, testo):
     t, n = testo.lower(), 1024
     fondo = (150, 150, 150) if "medium gray" in t else (255, 255, 255)
-    nome = t.split("single ", 1)[-1].split(",")[0]
+    nome = (t.split("single ", 1)[-1] if "single " in t else t.removeprefix("a ")).split(",")[0].split(" seen from")[0].split(" sliced exactly")[0]
+    if v := vera(nome, t):
+        i, m = cornice(v, VERE / f"{v}.jpg", (255, 255, 255)), cornice(v, VERE / f"{v}.m.png", 0)
+        if fondo != (255, 255, 255):
+            i = Image.composite(i, Image.new("RGB", i.size, fondo), m)
+        x = PngInfo()
+        x.add_text("figura", v)
+        i.save(fuori, pnginfo=x)
+        return
     h = zlib.crc32(nome.encode())
     def c(k, l=0.45, s=0.65): return tuple(round(x * 255) for x in colorsys.hls_to_rgb((h % 360 / 360 + k * 0.17) % 1, l, s))
     i = Image.new("RGB", (n, n), fondo)
@@ -26,6 +84,9 @@ def disegna(fuori, testo):
         d.rounded_rectangle((360, 150, 664, 880), 90, fill=c(0)); d.rounded_rectangle((390, 420, 634, 850), 60, fill=c(1, 0.55)); d.rectangle((460, 90, 564, 170), fill=c(2, 0.35)); d.rectangle((400, 200, 440, 820), fill=c(0, 0.65))
     elif any(x in nome for x in ("ice", "berg", "crystal")):
         d.polygon([(180, 640), (330, 230), (520, 130), (720, 300), (860, 660), (600, 880), (330, 840)], fill=(120, 180, 220)); d.polygon([(330, 230), (520, 130), (560, 520), (300, 600)], fill=(176, 216, 240)); d.polygon([(560, 520), (860, 660), (600, 880)], fill=(70, 130, 180))
+    elif nome.split() and (forma := FORME.get(nome.split()[-1])):      # finte anche queste, ma si capisce che cosa sono
+        for tipo, punti, colore, *resto in forma:
+            getattr(d, tipo)(punti, fill=colore, **(resto[0] if resto else {}))
     else:                                   # una cosa qualunque: corpo, tre pezzi, un particolare
         d.ellipse((180, 250, 850, 800), fill=c(0)); d.ellipse((240, 290, 640, 560), fill=c(0, 0.6)); d.rounded_rectangle((420, 140, 610, 360), 50, fill=c(1))
         for k in range(3): d.ellipse((280 + 170 * k, 560, 400 + 170 * k, 680), fill=c(k + 2))
@@ -37,12 +98,16 @@ def disegna(fuori, testo):
 
 def sagoma(foto, fuori):
     """Come Vision, solo piu' semplice: quello che non e' del colore della cornice."""
-    i = Image.open(foto).convert("RGB")
+    i = Image.open(foto)
+    vero = i.info.get("figura")      # per i disegni veri la sagoma e' quella che ha fatto Vision
+    i = i.convert("RGB")
     if max(i.size) > 1024:
         i.thumbnail((1024, 1024))
     p = np.asarray(i).astype(np.int16)
     fondo = np.median(np.concatenate([p[0], p[-1], p[:, 0], p[:, -1]]), 0)
     m = Image.fromarray(((np.abs(p - fondo).max(2) > 14) * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.GaussianBlur(0.8))
+    if vero:
+        m = cornice(vero, VERE / f"{vero}.m.png", 0).resize(i.size)
     open(fuori + ".rgb", "wb").write(p.astype(np.uint8).tobytes()); open(fuori + ".m", "wb").write(m.tobytes())
     json.dump({"w": i.width, "h": i.height, "grande": list(Image.open(foto).size)}, open(fuori + ".json", "w"))
 

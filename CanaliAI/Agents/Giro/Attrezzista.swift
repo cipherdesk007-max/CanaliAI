@@ -9,7 +9,7 @@ struct OggettoCreato: Codable, Hashable, Sendable {
     var provenienza: String { simile.map { "pronto:" + $0 } ?? modello?.credito.pagina ?? foto?.credito?.pagina ?? "" }
     /// Trovato apposta, non uno dei pronti.
     var nuovo: Bool { simile == nil }
-    static let maxFoto = 3, maxModelli = 8
+    static let maxFoto = 5, maxModelli = 8
     /// Come guastiSchema e guastiCreati della pagina.
     static func guasti(_ O: [OggettoCreato]?, pronti: Set<String>? = nil) -> [String] {
         guard let O else { return [] }
@@ -23,7 +23,7 @@ struct OggettoCreato: Codable, Hashable, Sendable {
             if modi != 1 || o.nome.isEmpty || o.nome.count > SchemaVideo.lettere || o.nome.rangeOfCharacter(from: CharacterSet(charactersIn: "<>{}")) != nil { e.append("oggetto \(o.nome.prefix(24))") }
             if let s = o.simile, s.range(of: "^[a-z][a-z0-9_]{0,39}$", options: .regularExpression) == nil || pronti.map({ !$0.contains(s) }) == true { e.append("oggetto \(o.nome): \(s.prefix(40)) non c'e'") }
             if let m = o.modello { e += m.guasti.map { "oggetto \(o.nome): \($0)" } }
-            if let f = o.foto, !f.immagine.hasPrefix("data:image/jpeg;base64,") || !(f.maschera.hasPrefix("data:image/jpeg;base64,") || f.maschera.hasPrefix("data:image/png;base64,")) || f.immagine.utf8.count > 900_000 || f.maschera.utf8.count > 300_000 || f.credito == nil && f.propria != true { e.append("oggetto \(o.nome): foto non valida") }
+            if let f = o.foto, !f.immagine.hasPrefix("data:image/jpeg;base64,") || !(f.maschera.hasPrefix("data:image/jpeg;base64,") || f.maschera.hasPrefix("data:image/png;base64,")) || f.immagine.utf8.count > 3_200_000 || f.maschera.utf8.count > 800_000 || f.credito == nil && f.propria != true && f.generata != true { e.append("oggetto \(o.nome): foto non valida") }
         }
         return e
     }

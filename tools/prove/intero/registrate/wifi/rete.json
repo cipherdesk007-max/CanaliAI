@@ -1,0 +1,92 @@
+{
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=brick&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=metal plate&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=phone&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=router&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=wall&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&exchars=260&exintro=1&exlimit=20&explaintext=1&format=json&formatversion=2&generator=search&gsrlimit=6&gsrsearch=passa attraverso muri&ppprop=disambiguation&prop=extracts|pageprops|description&utf8=1" : {
+    "corpo" : "{\"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Onde radio\", \"pageid\": 1001, \"extract\": \"Le onde radio sono onde elettromagnetiche invisibili.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Onde_radio\", \"description\": \"onde invisibili\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Radio wave\"}], \"index\": 1}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&exchars=260&exintro=1&exlimit=20&explaintext=1&format=json&formatversion=2&generator=search&gsrlimit=6&gsrsearch=wi fi onde radio muri&ppprop=disambiguation&prop=extracts|pageprops|description&utf8=1" : {
+    "corpo" : "{\"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Wi-Fi\", \"pageid\": 1000, \"extract\": \"Il wi-fi è un modo per collegare i dispositivi a internet senza fili, usando le onde radio. Il router manda onde radio in tutte le direzioni, e il telefono le riceve.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Wi-Fi\", \"description\": \"rete senza fili\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Wi-Fi\"}], \"index\": 1}, {\"ns\": 0, \"title\": \"Onde radio\", \"pageid\": 1001, \"extract\": \"Le onde radio sono onde elettromagnetiche invisibili.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Onde_radio\", \"description\": \"onde invisibili\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Radio wave\"}], \"index\": 2}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&exchars=260&exintro=1&exlimit=20&explaintext=1&format=json&formatversion=2&ppprop=disambiguation&prop=extracts|pageprops|description&redirects=1&titles=Wi-Fi|Onde radio|Passa|Attraverso|Mure|Muro|Murio|Muri&utf8=1" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Wi-Fi\", \"pageid\": 1000, \"extract\": \"Il wi-fi è un modo per collegare i dispositivi a internet senza fili, usando le onde radio. Il router manda onde radio in tutte le direzioni, e il telefono le riceve.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Wi-Fi\", \"description\": \"rete senza fili\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Wi-Fi\"}]}, {\"ns\": 0, \"title\": \"Onde radio\", \"pageid\": 1001, \"extract\": \"Le onde radio sono onde elettromagnetiche invisibili.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Onde_radio\", \"description\": \"onde invisibili\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Radio wave\"}]}, {\"title\": \"Passa\", \"missing\": true, \"ns\": 0}, {\"title\": \"Attraverso\", \"missing\": true, \"ns\": 0}, {\"title\": \"Mure\", \"missing\": true, \"ns\": 0}, {\"title\": \"Muro\", \"missing\": true, \"ns\": 0}, {\"title\": \"Murio\", \"missing\": true, \"ns\": 0}, {\"title\": \"Muri\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&explaintext=1&format=json&formatversion=2&inprop=url&prop=extracts|info&titles=Onde radio&utf8=1" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Onde radio\", \"pageid\": 1001, \"extract\": \"Le onde radio sono onde elettromagnetiche invisibili.\\n\\n== Materiali ==\\nLe onde radio passano nei materiali che non conducono la corrente, perciò attraversano i muri.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Onde_radio\", \"description\": \"onde invisibili\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Radio wave\"}]}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&explaintext=1&format=json&formatversion=2&inprop=url&prop=extracts|info&titles=Wi-Fi&utf8=1" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Wi-Fi\", \"pageid\": 1000, \"extract\": \"Il wi-fi è un modo per collegare i dispositivi a internet senza fili, usando le onde radio. Il router manda onde radio in tutte le direzioni, e il telefono le riceve.\\n\\n== Funzionamento ==\\nIl router manda onde radio in tutte le direzioni, e il telefono le riceve. Le onde radio sono molto più lunghe di quelle della luce, perciò attraversano il legno e il mattone. A ogni muro una parte dell'onda viene assorbita, quindi il segnale diventa più debole. Il metallo riflette le onde radio, perciò dietro un frigorifero il segnale non arriva.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Wi-Fi\", \"description\": \"rete senza fili\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Wi-Fi\"}]}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Mattone" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Mattone\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Metallo" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Metallo\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Muri" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Muri\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Router" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Router\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Telefono" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Telefono\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  }
+}

@@ -64,7 +64,7 @@ extension SoggettoCreato {
         private static let letti = Letti()
     }
 
-    static let eventiMacchie = (insieme: ["propaga", "libera", "assorbe", "ricopre", "scalda", "raffredda", "gonfia", "batte", "orbita", "forma", "evapora"], parte: ["accende", "scalda", "raffredda", "gonfia", "batte", "libera", "assorbe", "propaga", "ricopre"])
+    static let eventiMacchie = (insieme: ["propaga", "libera", "assorbe", "ricopre", "scalda", "raffredda", "batte", "forma", "evapora"] + SoggettoCreato.flussi.insieme, parte: ["accende", "scalda", "raffredda", "gonfia", "batte", "libera", "assorbe", "propaga", "ricopre"] + SoggettoCreato.flussi.parte)
 
     /// Cose che non poggiano per terra.
     private static let inAria = #"\b(?:planets?|moon|sun|stars?|earth|mars|venus|jupiter|saturn|mercury|neptune|uranus|asteroid|comet|meteor\w*|clouds?|airplane|aeroplane|plane|aircraft|jet|helicopter|satellite|space station|spaceship|drone|(?:hot air )?balloon|airship|virus|bacteri\w+|cells?|atom|molecule|blood cell|kite)\b"#
@@ -106,12 +106,13 @@ struct CreatiInProva: Sendable {
     /// Vale solo la stessa cosa, con lo stesso significato e la stessa vista: "albero" di un motore e "albero" di un bosco sono due oggetti.
     /// `finita` = il 3D c'e', o l'occhio l'ha scartato, o si e' gia' provato abbastanza: rifarlo non serve.
     func gia(_ d: FiguraGenerata.Descrizione) -> (s: SoggettoCreato, finita: Bool)? {
-        guard let s = lib(d.dentro).prendi(chiave: SoggettoCreato.chiave(d.cosa)), s.generata, let en = s.inglese, FotoCreata.inglese(en, d.inglese) else { return nil }
+        // lo spaccato di una coppia puo' essere quello che un altro video usava da solo
+        guard let s = lib(d.dentro).prendi(chiave: SoggettoCreato.chiave(d.id)) ?? (d.coppia ? lib(true).prendi(chiave: SoggettoCreato.chiave(d.cosa)) : nil), s.generata, let en = s.inglese, FotoCreata.inglese(en, d.inglese) else { return nil }
         return (s, s.via == .macchie || tentativi(d) >= LibreriaCreati.tentativi3D)
     }
     func conserva(_ d: FiguraGenerata.Descrizione, _ s: SoggettoCreato) { try? lib(d.dentro).salva(s) }
-    func tentativi(_ d: FiguraGenerata.Descrizione) -> Int { lib(d.dentro).tentativi(SoggettoCreato.chiave(d.cosa)) }
-    func segna(_ d: FiguraGenerata.Descrizione, _ n: Int) { lib(d.dentro).segna(SoggettoCreato.chiave(d.cosa), n) }
+    func tentativi(_ d: FiguraGenerata.Descrizione) -> Int { lib(d.dentro).tentativi(SoggettoCreato.chiave(d.id)) }
+    func segna(_ d: FiguraGenerata.Descrizione, _ n: Int) { lib(d.dentro).segna(SoggettoCreato.chiave(d.id), n) }
     func togli(_ chiave: String) { for x in [true, false] { lib(x).togli(chiave) } }
     /// Piace alla persona: passa nella libreria, coi tentativi di 3D gia' fatti da quel disegno.
     func approva(_ s: SoggettoCreato, in l: LibreriaCreati) throws {

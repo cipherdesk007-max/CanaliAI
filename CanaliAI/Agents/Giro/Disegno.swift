@@ -34,6 +34,8 @@ extension Giro {
         let senza = Set(l.senzaImmagine ?? []), passi = l.creati?[SoggettoCreato.chiaveSchema]?.schema?.passi ?? []
         return s.frasi.filter { f in
             !f.testo.hasSuffix("?") && !f.immagini.contains { DisegnoVideo.suo($0.parte) } && (senza.contains(f.id) || !f.immagini.contains { m in
+                // una parte puntata col suo nome fa gia' vedere di che cosa si parla
+                if m.evento == "accende", !m.parte.hasSuffix(".insieme"), let c = s.soggetti[String(m.parte.prefix { $0 != "." })]?.costruttore, l.creati?[c]?.ritagliata == true { return true }
                 guard catalogo.spiega(evento: m.evento) else { return false }
                 // un cartello che compare non fa vedere un numero o un'azione
                 return !(SchemaVideo.suo(m.parte) && passi.first { SchemaVideo.nome + "." + $0.id == m.parte }.map { [.fa, .elenca].contains($0.azione) } ?? false)
@@ -90,7 +92,7 @@ extension Giro {
         var x = l, s = s0
         s.rinumera()
         // un soggetto che non si vede piu' lascia il posto: al massimo quattro nella scena, tre creati
-        for k in s.soggetti.keys.sorted() where !s.immagini.contains(where: { m in m.parte.hasPrefix(k + ".") || m.insieme.contains { $0.parte.hasPrefix(k + ".") } }) { if s.soggetti.count > 4 || k == DisegnoVideo.nome { s.soggetti[k] = nil; for a in s.atti.indices { s.atti[a].stato[k] = nil } } }
+        for k in s.soggetti.keys.sorted() where !s.immagini.contains(where: { m in m.parte.hasPrefix(k + ".") || m.insieme.contains { $0.parte.hasPrefix(k + ".") } }) { if s.soggetti.count > ControlloScena.soggetti || k == DisegnoVideo.nome { s.soggetti[k] = nil; for a in s.atti.indices { s.atti[a].stato[k] = nil } } }
         x.creati = creati
         s.creati = creati.filter { k, _ in s.soggetti.values.contains { $0.costruttore == k } }
         if s.creati?.isEmpty == true { s.creati = nil }

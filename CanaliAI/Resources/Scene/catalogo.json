@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "3303f120b07d64ac",
+ "impronta": "fb99d28d0efcf782",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -2380,7 +2380,8 @@
       "sorvola": {},
       "accende": {},
       "gonfia": {},
-      "scorre": {}
+      "scorre": {},
+      "stringe": {}
      },
      "parole": [
       "vasi",
@@ -5181,8 +5182,7 @@
    ],
    "dice": "il Sole",
    "parole": [
-    "sole",
-    "stella"
+    "sole"
    ],
    "scheda_visiva": {
     "semplificato": [
@@ -5738,7 +5738,9 @@
       "allontana": {},
       "sorvola": {},
       "scalda": {},
-      "gonfia": {}
+      "gonfia": {},
+      "raffredda": {},
+      "stringe": {}
      },
      "parole": [
       "molecola",
@@ -5746,6 +5748,14 @@
       "gas"
      ],
      "dicono": {
+      "raffredda": [
+       "rallent"
+      ],
+      "stringe": [
+       "comprim",
+       "schiacc",
+       "avvicin"
+      ],
       "scalda": [
        "agit",
        "veloc",
@@ -6043,12 +6053,17 @@
       "avvicina": {},
       "allontana": {},
       "sorvola": {},
-      "gonfia": {}
+      "gonfia": {},
+      "stringe": {}
      },
      "dicono": {
       "gonfia": [
-       "liev",
+       "lievita",
+       "lievitan",
        "cresc"
+      ],
+      "stringe": [
+       "sgonfi"
       ]
      }
     },
@@ -6586,7 +6601,8 @@
       "avvicina": {},
       "allontana": {},
       "sorvola": {},
-      "stringe": {}
+      "stringe": {},
+      "gonfia": {}
      },
      "parole": [
       "ventricolo",
@@ -6595,6 +6611,10 @@
       "camere"
      ],
      "dicono": {
+      "gonfia": [
+       "rilass",
+       "riemp"
+      ],
       "stringe": [
        "pomp",
        "spin",
@@ -6804,7 +6824,8 @@
       "avvicina": {},
       "allontana": {},
       "sorvola": {},
-      "solleva": {}
+      "solleva": {},
+      "cade": {}
      },
      "parole": [
       "aereo",
@@ -6815,6 +6836,12 @@
       "reattori"
      ],
      "dicono": {
+      "cade": [
+       "scend",
+       "atterr",
+       "precipit",
+       "abbass"
+      ],
       "solleva": [
        "decoll",
        "vola",
@@ -7656,7 +7683,8 @@
       "avvicina": {},
       "allontana": {},
       "sorvola": {},
-      "riempie": {}
+      "riempie": {},
+      "svuota": {}
      },
      "parole": [
       "camera magmatica",
@@ -7707,7 +7735,8 @@
       "avvicina": {},
       "allontana": {},
       "sorvola": {},
-      "gonfia": {}
+      "gonfia": {},
+      "stringe": {}
      },
      "parole": [
       "bolle",
@@ -7717,6 +7746,13 @@
       "vapori"
      ],
      "dicono": {
+      "stringe": [
+       "esaur",
+       "cala",
+       "diminui",
+       "abbass",
+       "sgonfi"
+      ],
       "gonfia": [
        "bolle",
        "pression",
@@ -7865,7 +7901,8 @@
       "avvicina": {},
       "allontana": {},
       "sorvola": {},
-      "stringe": {}
+      "stringe": {},
+      "raddrizza": {}
      },
      "dicono": {
       "stringe": [
@@ -7873,6 +7910,10 @@
        "accorc",
        "tira",
        "lavora"
+      ],
+      "raddrizza": [
+       "rilass",
+       "allung"
       ]
      }
     },
@@ -8186,9 +8227,15 @@
       "avvicina": {},
       "allontana": {},
       "sorvola": {},
-      "solleva": {}
+      "solleva": {},
+      "cade": {}
      },
      "dicono": {
+      "cade": [
+       "scend",
+       "atterr",
+       "abbass"
+      ],
       "solleva": [
        "sale",
        "salgono",

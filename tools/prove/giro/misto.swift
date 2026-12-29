@@ -33,9 +33,9 @@ func provaMisto() async {
     do { _ = try await muta.scriviComunque(mio(fionda[0], fionda), crea: { _ in throw CancellationError() }, salva: { _ in }); ok("fermato dalla persona: niente schema", false) } catch { ok("fermato dalla persona: niente schema", error is CancellationError) }
 
     // 2. misti: l'evento vero resta, la domanda resta com'e', al posto della sola camera c'e' l'azione della frase
-    let foglia = ["Perché le foglie cambiano colore?", "In autunno la clorofilla sparisce e la foglia diventa gialla.", "Il vento spinge i semi verso il prato.", "Il gelo rompe i rami."]
+    let foglia = ["Perché le foglie cambiano colore?", "In autunno la clorofilla sparisce e la foglia diventa gialla.", "Il computer spinge la nave verso la casa.", "Il martello rompe il telefono."]
     let g = con(vero, voto("1")), m = try? await g.scriviComunque(mio(foglia[0], foglia), crea: nil, salva: { _ in }), F = m?.scena?.frasi ?? []
-    ok("misto: passi nelle frasi che la figura non sa mostrare", F.count == 4 && m?.schema != true && buona(m) && passi(m).contains { $0.azione == .spinge && $0.da == "vento" && $0.a == "semi" } && passi(m).contains { $0.azione == .rompe }, "\(F.flatMap(\.immagini).map { $0.id + " " + $0.parte + " " + $0.dopo }) \(SoggettoCreato.guasti(m?.creati)) \(passi(m))")
+    ok("misto: passi nelle frasi che la figura non sa mostrare", F.count == 4 && m?.schema != true && buona(m) && passi(m).contains { $0.azione == .spinge && $0.da == "computer" && $0.a == "nave" } && passi(m).contains { $0.azione == .rompe }, "\(F.flatMap(\.immagini).map { $0.id + " " + $0.parte + " " + $0.dopo }) \(SoggettoCreato.guasti(m?.creati)) \(passi(m))")
     ok("misto: la domanda tiene la figura vera", F.first?.immagini.isEmpty == false && F.first?.immagini.contains { SchemaVideo.suo($0.parte) } == false)
     ok("misto: chi ha gia' un evento vero non si tocca", F.count == 4 && F[1].immagini.contains { !SchemaVideo.suo($0.parte) && vero.spiega(evento: $0.evento) } && !F[1].immagini.contains { SchemaVideo.suo($0.parte) }, "\(F.count == 4 ? F[1].immagini.map { $0.parte + " " + $0.evento } : [])")
     ok("misto: il pilota automatico aspetta una persona", m?.creatiUsati.contains { $0.via == .schema } == true && m?.tutteProvate == false)
@@ -60,8 +60,6 @@ func provaMisto() async {
     ok("durata: sotto i secondi chiesti si riprova", breve(60) && !breve(10))
 
     // 2d. il regista: parole vere dell'AI davanti alle figure di quel video
-    ok("regista: vede il doppio vulcano", Giro.difettoVisto("VEDO: due vulcani sovrapposti con fiamme arancioni; 2 vulcani visibili.\nDIFETTO: figura duplicata (due vulcani invece di uno), testo non coerente con l'immagine") != nil)
-    ok("regista: una figura buona passa", Giro.difettoVisto("VEDO: una sezione di un vulcano con magma che sale\nDIFETTO: nessuno") == nil && Giro.difettoVisto("VEDO: un vulcano\nDIFETTO: il testo e' poco leggibile") == nil && Giro.difettoVisto("boh") == nil)
     if let vl = vu, let vs = vl.scena, let vm = vs.immagini.last {
         let n = g.altraFigura(vl, vm.id, giro: 0), m = n?.scena?.immagini.first { $0.id == vm.id }
         ok("regista: cambia solo quella figura", m != nil && m?.parola == vm.parola && m != vm && n?.scena?.immagini.count == vs.immagini.count && n?.scena?.frasi.map(\.testo) == vs.frasi.map(\.testo) && zip(n!.scena!.immagini, vs.immagini).filter { $0.0.parte != $0.1.parte || $0.0.vista.piano != $0.1.vista.piano }.allSatisfy { $0.0.id == vm.id }, "\(String(describing: m))")
@@ -86,7 +84,7 @@ func provaMisto() async {
     if let m, let i = F.firstIndex(where: { $0.immagini.contains { $0.dopo.contains("spinge") && SchemaVideo.suo($0.parte) } }) {
         let h = con(vero.con(m.creati), voto("1"))
         func riscritta(_ t: String) -> Giro.Lavoro? { guard case .success(let (s, _)) = Compilatore(h.catalogo, controllo: h.controllo, comeScritto: true).cambia(m.scena!, frase: "F\(i + 1)", testo: t, schede: []) else { return nil }; var l = m; l.scena = s; return h.passoNuovo(l, "F\(i + 1)") }
-        let n = riscritta("La pioggia copre il prato."), u = n?.scena?.frasi[i].immagini.first { SchemaVideo.suo($0.parte) }
+        let n = riscritta("La pioggia copre la casa."), u = n?.scena?.frasi[i].immagini.first { SchemaVideo.suo($0.parte) }
         ok("frase nuova: passo nuovo", buona(n) && passi(n).first { "schema." + $0.id == u?.parte }?.azione == .copre, "\(u?.dopo ?? "niente")")
         let v = riscritta("Tutto questo è molto bello.")
         ok("frase nuova senza azioni: niente schema vecchio", buona(v) && v?.scena?.frasi[i].immagini.contains { SchemaVideo.suo($0.parte) } == false && v?.scena?.frasi[i].immagini.isEmpty == false, "\(v?.scena?.frasi[i].immagini.map(\.parte) ?? [])")

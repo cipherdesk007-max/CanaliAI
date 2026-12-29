@@ -233,7 +233,7 @@ func provaGenerata() async {
         let vecchio = #"{"immagine":"data:image/jpeg;base64,AA==","maschera":"data:image/jpeg;base64,AA==","propria":true}"#, letto = try JSONDecoder().decode(SoggettoCreato.Foto.self, from: Data(vecchio.utf8)), riscritto = String(decoding: try Scena.scrittore.encode(letto), as: UTF8.self)
         ok("lavori di prima: si leggono e si riscrivono uguali", letto.propria == true && letto.generata == nil && letto.profondita == nil && !riscritto.contains("generata") && !riscritto.contains("profondita"), riscritto)
         // niente posto, schema, o figura non venuta: tutto com'era
-        D.testi = []; let v1 = try await g2.conFigure(solo, f, riservati: 3); ok("niente posto: non si disegna", v1.scena == solo.scena && D.testi.isEmpty)
+        D.testi = []; let v1 = try await g2.conFigure(solo, f, riservati: 5); ok("niente posto: non si disegna", v1.scena == solo.scena && D.testi.isEmpty)
         // senza disegnatore: la cosa concreta detta nella frase si cerca fra le foto, un'idea no, e non si chiede mai niente
         do {
             final class Cercate: @unchecked Sendable { var n: [String] = [] }

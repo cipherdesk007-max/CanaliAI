@@ -12,14 +12,28 @@ extension Catalogo {
     static func verboDiTutti(_ w: String) -> Bool { ["gira", "muov"].contains(where: w.hasPrefix) }
     /// A che parola lo dice (nil = non lo dice, o lo nega: "non passa" non fa passare niente).
     func quando(_ e: String, in frase: String, di q: Parte? = nil) -> Int? {
-        let w = ScriptParser.words(frase), nome = ScriptParser.fold(e), radici = (eventi[e]?.parole ?? []) + (q?.dicono?[e] ?? [])
+        let w = ScriptParser.words(frase), nome = ScriptParser.fold(e), sue = q?.dicono?[e] ?? [], radici = (eventi[e]?.parole ?? []) + sue
+        // "l'aereo si stacca da terra" sale, anche se "si stacca" di solito cade: quello che dice la parte vale piu' della parola generale
+        let altrui = (q?.dicono ?? [:]).filter { $0.key != e }.values.joined()
         let si = w.indices.filter { i in
+            if !sue.contains(where: { w[i].hasPrefix($0) }), altrui.contains(where: { w[i].hasPrefix($0) }) { return false }
             if radici.contains(where: { w[i].hasPrefix($0) }) { return true }
             guard !ScriptParser.content(w[i]).isEmpty, Self.nomina(nome, w[i]) else { return false }
             // "la forma della foglia", "a forma di": un nome, non una cosa che succede
             return i == 0 || !w[i].hasPrefix("form") || !["la", "una", "di", "in", "a", "sua", "stessa", "questa", "le", "delle", "della"].contains(w[i - 1])
         }
-        return si.isEmpty ? nil : Self.affermate(frase, si).first
+        return si.isEmpty ? nil : Self.affermate(frase, si).first { Self.diCalo.contains(e) || !Self.finisce(frase, $0) }
+    }
+    static let diCalo: Set<String> = ["svuota", "stringe", "cade", "raffredda", "evapora", "chiude"]
+    /// "La pressione si esaurisce": in quella proposizione la cosa finisce, farla crescere direbbe il contrario.
+    static func finisce(_ frase: String, _ i: Int) -> Bool {
+        var w: [String] = [], g: [Int] = [], n = 0
+        for t in frase.split(whereSeparator: \.isWhitespace) {
+            for x in ScriptParser.words(String(t)) { if ["ma", "mentre", "perche", "quando", "quindi", "pero", "poiche", "e"].contains(x), !t.lowercased().contains("è") { n += 1 }; w.append(x); g.append(n) }
+            if let u = t.last, ",;:.!?".contains(u) { n += 1 }
+        }
+        guard w.indices.contains(i) else { return false }
+        return w.indices.contains { k in g[k] == g[i] && w[k].range(of: "^(?:termin(?:a|ano)|finisc(?:e|ono)|esaurisc(?:e|ono)|spegne|spengono|smett(?:e|ono)|cess(?:a|ano)|diminuisc(?:e|ono)|cala|calano)$", options: .regularExpression) != nil && !(k + 1 < w.count && ["in", "nel", "nella", "nei", "nelle", "sul", "sulla", "dentro"].contains(w[k + 1])) }
     }
     /// "la temperatura a cui l'acqua gela": nomi di misure.
     private static let misure: Set<String> = ["temperatura", "pressione", "velocita", "punto", "quota", "profondita", "altezza", "distanza"]
@@ -121,7 +135,7 @@ extension Giro {
             guard let s = sog.first(where: { $0.nome == nome })?.sog, !ScriptParser.words(frasi[j].testo).contains(where: { ["non", "senza", "mai"].contains($0) }) else { continue }
             let vicine = frasi[j - 1].testo.hasSuffix("?") ? "" : frasi[j - 1].testo
             for p in [String(mie[j][k].parte.dropFirst(nome.count + 1))] {
-                guard let q = catalogo.parte(s, p), let e = q.eventi.keys.sorted().first(where: { e in catalogo.spiega(evento: e) && e != "trasforma" && !(q.eventi[e]!.values.contains(where: \.obbligatorio)) && catalogo.detto(e, in: vicine, di: q) && Compilatore(catalogo).argomenti(q, e, frase: vicine, di: s) != nil }), q.diventa == nil else { continue }
+                guard let q = catalogo.parte(s, p), let e = q.eventi.keys.sorted().first(where: { e in catalogo.spiega(evento: e) && e != "trasforma" && !catalogo.soloPuntato(e, s) && !(q.eventi[e]!.values.contains(where: \.obbligatorio)) && catalogo.detto(e, in: vicine, di: q) && Compilatore(catalogo).argomenti(q, e, frase: vicine, di: s) != nil }), q.diventa == nil else { continue }
                 mie[j][k].parte = nome + "." + p; mie[j][k].evento = e; mie[j][k].argomenti = [:]; mie[j][k].vista = [Compilatore.pianoPer(e)]
                 mie[j][k].prima = String("\(Compilatore(catalogo).chiama(q, p)), prima".prefix(80)); mie[j][k].dopo = String("\(Compilatore(catalogo).chiama(q, p)): \(Self.nome(evento: e))".prefix(80))
                 break
