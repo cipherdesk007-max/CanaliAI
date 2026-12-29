@@ -49,12 +49,20 @@ Lo stesso peso sta in più spazio, e il ghiaccio diventa meno denso. | 6
 Del ghiaccio che galleggia, fuori dall'acqua si vede solo una piccola parte. | 8
 Il ghiaccio resta a galla perché è meno denso dell'acqua liquida. | 7
 
-=== Controllore | d7c0660525338d60 | Domanda del video: Perché il ghiaccio galleggia sull'acqua F2) Quando l'acqua gela, le sue
-F2) SI
-F3) SI
-F5) SI
-F6) SI
-F7) SI
+=== Controllore | c7c9d62271c975b5 | Domanda del video: Perché il ghiaccio galleggia sull'acqua Frase: Quando l'acqua gela, le
+SI
+
+=== Controllore | 9fc421eccfc38337 | Domanda del video: Perché il ghiaccio galleggia sull'acqua Frase: Dentro ogni anello resta
+SI
+
+=== Controllore | 4f98637d6b393c06 | Domanda del video: Perché il ghiaccio galleggia sull'acqua Frase: Lo stesso peso sta in pi
+SI
+
+=== Controllore | b35bc62aafedc401 | Domanda del video: Perché il ghiaccio galleggia sull'acqua Frase: Del ghiaccio che gallegg
+SI
+
+=== Controllore | 31ea526bfc8c88f2 | Domanda del video: Perché il ghiaccio galleggia sull'acqua Frase: Il ghiaccio resta a gall
+SI
 
 === Immagini | cc3bb2125ce3d3e1 | Domanda del video: Perché il ghiaccio galleggia sull'acqua F1) Perché il ghiaccio galleggi
 Ecco le scelte:

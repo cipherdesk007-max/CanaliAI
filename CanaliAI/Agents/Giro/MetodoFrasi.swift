@@ -13,7 +13,7 @@ enum MetodoFrasi {
     static let autore = ParametriAI(tetto: 900, temperatura: 0.5, topP: 0.8, topK: 20)
     static let porta = ParametriAI(tetto: 6, temperatura: 0)
     // questi non sono nella prova P1b: sono controlli o scelte chiuse, quindi senza fantasia
-    static let controllore = ParametriAI(tetto: 420, temperatura: 0)
+    static let controllore = ParametriAI(tetto: 45, temperatura: 0)
     static let riparatore = ParametriAI(tetto: 400, temperatura: 0.3, topP: 0.8, topK: 20)
     static let immagini = ParametriAI(tetto: 80, temperatura: 0)
     /// Frasi della fonte date al modello: nella prova erano al massimo dieci.
@@ -125,13 +125,16 @@ enum MetodoFrasi {
     }
 
     // MARK: Controllore e Riparatore
+    /// Una frase per volta (Giro.confronta).
     static let controlloreSystem = """
-    Confronti le frasi di un video con la loro fonte. Per ogni frase scrivi una riga sola, col suo numero:
-    F2) SI   se tutto quello che dice la frase c'e' nella fonte, anche con altre parole
-    F2) NO | che cosa non torna   se la frase aggiunge, cambia o rovescia qualcosa
+    Confronti una frase di un video con la sua fonte. Rispondi con una riga sola:
+    SI   se tutto quello che dice la frase c'e' nella fonte, anche con altre parole
+    NO | che cosa non torna   se la frase aggiunge, cambia o rovescia qualcosa
     Attento a: causa ed effetto scambiati, cose diverse confuse, "sempre" o "solo" che la fonte non dice. Niente altro testo.
     """
-    static func controlloreAncora(_ ids: [String]) -> String { "\n\nRispondi adesso, una riga per ogni frase, con SI oppure NO:\n" + ids.map { "\($0)) SI oppure \($0)) NO | motivo" }.joined(separator: "\n") }
+    static func controlla(_ domanda: String, _ frase: String, fonte: String) -> String { "Domanda del video: \(domanda)\n\nFrase: \(frase)\nFonte: \(fonte)" }
+    /// In coda, se la prima risposta non si capisce: a temperatura 0 la stessa domanda darebbe la stessa risposta.
+    static let controlloreAncora = "\n\nRispondi adesso solo con SI oppure con NO | motivo"
     static let riparatoreSystem = """
     Riscrivi frasi di un video in modo che dicano solo quello che c'è nella fonte. Italiano corretto con gli accenti, parole semplici, frasi intere da 7 a 16 parole.
     Cambia solo il pezzo che non va e tieni il resto della frase. Una riga per ogni frase, col suo numero.

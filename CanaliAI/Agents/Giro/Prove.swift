@@ -185,34 +185,28 @@ extension Giro {
     static let muta = "non sono riuscito a controllarla"
     private static let chi = "non si capisce chi lo fa: metti il soggetto col suo nome"
     /// Le frasi che il modello non conferma. Senza risposta = non confermata.
-    func confronta(_ frasi: [(id: String, f: FraseDetta)], _ l: Lavoro, ancora: Bool = true) async throws -> [String: String] {
+    /// Una domanda per frase: con l'elenco intero il modello bocciava frasi vere. Sulle 101 frasi misurate ne giudica bene 96, in elenco 72.
+    func confronta(_ frasi: [(id: String, f: FraseDetta)], _ l: Lavoro) async throws -> [String: String] {
         // una frase presa dalla fonte parola per parola non ha niente da confermare
         func piatta(_ t: String) -> String { ScriptParser.words(Frasi.sciolta(t)).joined(separator: " ") }
-        let frasi = frasi.filter { x in !(l.schede ?? []).contains { x.f.citate.contains($0.id) && $0.valore == nil && piatta($0.citazione) == piatta(x.f.testo) } }
-        guard !frasi.isEmpty else { return [:] }
-        // con la fonte in inglese il Controllore e' l'unico che confronta il senso: le guarda una alla volta, non in un elenco
-        let inglesi = frasi.filter { straniera($0.f.citate, l) }
-        if !inglesi.isEmpty, frasi.count > 1 {
-            var out = try await confronta(frasi.filter { x in !inglesi.contains { $0.id == x.id } }, l, ancora: ancora)
-            for x in inglesi { out.merge(try await confronta([x], l, ancora: ancora)) { _, b in b } }
-            return out
-        }
-        let testo = "Domanda del video: \(l.domanda)\n\n" + frasi.map { "\($0.id)) \(Self.dice($0.f.testo))\n   fonte: \(fonteDi($0.f.citate, l))" }.joined(separator: "\n") + (ancora ? "" : MetodoFrasi.controlloreAncora(frasi.map(\.id)))
-        var no: [String: String] = Dictionary(uniqueKeysWithValues: frasi.map { ($0.id, Self.muta) })
-        for r in LettoreFatti.righe(try await chiedi("Controllore", MetodoFrasi.controlloreSystem, testo, MetodoFrasi.controllore)) {
-            guard let m = r.range(of: #"^F\d{1,2}(?=\s*[).:|-]|\s+(?:[Ss][IiìÌ]|[Nn][Oo])\b)"#, options: .regularExpression), no[String(r[m])] != nil else { continue }
-            // a volte ricopia l'esempio: "F3) F2) SI". Vale il primo numero
-            let v = r[m.upperBound...].replacingOccurrences(of: #"^[ ).:|-]*(?:F\d{1,2}[ ).:|-]+)?"#, with: "", options: .regularExpression)
-            if v.range(of: #"^s[iì](?![\p{L}])"#, options: [.regularExpression, .caseInsensitive]) != nil { no[String(r[m])] = nil }
-            else if v.range(of: #"^no\b"#, options: [.regularExpression, .caseInsensitive]) != nil { let p = v.dropFirst(2).trimmingCharacters(in: CharacterSet(charactersIn: " |:,.-")); no[String(r[m])] = p.isEmpty ? "la fonte non dice questo" : String(p.prefix(160)) }
-        }
-        // risposta illeggibile ("F1) F2)"): si richiedono solo quelle, una volta. Se non risponde ancora restano da guardare
-        let mute = frasi.filter { no[$0.id] == Self.muta }
-        if ancora, !mute.isEmpty {
-            for m in mute { no[m.id] = nil }
-            no.merge(try await confronta(mute, l, ancora: false)) { _, b in b }
+        var no: [String: String] = [:]
+        for x in frasi where !(l.schede ?? []).contains(where: { x.f.citate.contains($0.id) && $0.valore == nil && piatta($0.citazione) == piatta(x.f.testo) }) {
+            let testo = MetodoFrasi.controlla(l.domanda, Self.dice(x.f.testo), fonte: fonteDi(x.f.citate, l))
+            var v = Self.verdetto(try await chiedi("Controllore", MetodoFrasi.controlloreSystem, testo, MetodoFrasi.controllore))
+            // risposta illeggibile: si richiede una volta. Se non risponde ancora resta da guardare
+            if v == .muto { v = Self.verdetto(try await chiedi("Controllore", MetodoFrasi.controlloreSystem, testo + MetodoFrasi.controlloreAncora, MetodoFrasi.controllore)) }
+            switch v { case .si: break; case .no(let perche): no[x.id] = perche; case .muto: no[x.id] = Self.muta }
         }
         return no
+    }
+    enum Verdetto: Equatable { case si, no(String), muto }
+    /// La prima riga della risposta: "SI" oppure "NO | motivo". A volte ci mette davanti un'etichetta ("F3) SI", "F3) F2) SI"): non conta.
+    static func verdetto(_ raw: String) -> Verdetto {
+        let v = (LettoreFatti.righe(raw).first ?? "").replacingOccurrences(of: #"^(?:F\d{1,2}[ ).:|-]+)+"#, with: "", options: .regularExpression)
+        if v.range(of: #"^s[iì](?![\p{L}])"#, options: [.regularExpression, .caseInsensitive]) != nil { return .si }
+        guard v.range(of: #"^no\b"#, options: [.regularExpression, .caseInsensitive]) != nil else { return .muto }
+        let p = v.dropFirst(2).trimmingCharacters(in: CharacterSet(charactersIn: " |:,.-"))
+        return .no(p.isEmpty ? "la fonte non dice questo" : String(p.prefix(160)))
     }
     /// La riscrittura corregge la frase, non la cambia con un'altra. Sulle 57 riscritture del modello base misurate il 27/12, 32 non avevano una parola in comune
     /// con la frase di partenza ("Il sole colpisce solo una parte dello stelo" -> "La pianta ha il nome greco di Helianthus") e 20 di quelle passavano il controllo.

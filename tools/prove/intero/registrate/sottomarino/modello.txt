@@ -182,27 +182,53 @@ Mentre avanza, i timoni orizzontali lo guidano verso l'alto o verso il basso. | 
 Per riemergere, l'aria compressa delle bombole spinge fuori l'acqua dalle casse di zavorra. | 6
 Il sottomarino torna leggero e sale: scende con l'acqua nelle casse e risale con l'aria. | 6
 
-=== Controllore | 729cb58f067cb814 | Domanda del video: Come fa un sottomarino a scendere e a risalire? F2) Attorno allo scafo
-F2) SI
-F3) SI
-F4) SI
-F5) SI
-F6) SI
-F7) SI
-F9) SI
-F10) SI
-F11) SI
-F12) NO | la fonte non parla di cabine né di marinai
-F13) SI
-F14) SI
-F15) SI
-F16) SI
+=== Controllore | e072b5c8e2e0f10b | Domanda del video: Come fa un sottomarino a scendere e a risalire? Frase: Attorno allo sca
+SI
 
-=== Riparatore | d6969cf625486fb4 | Domanda del video: Come fa un sottomarino a scendere e a risalire? F12) Sul fondo del mare
+=== Controllore | 7979eb6d39b6eea4 | Domanda del video: Come fa un sottomarino a scendere e a risalire? Frase: In superficie le
+SI
+
+=== Controllore | 4db9d0d2a305dd46 | Domanda del video: Come fa un sottomarino a scendere e a risalire? Frase: Galleggia perché
+SI
+
+=== Controllore | 35c5bd89b650ea1b | Domanda del video: Come fa un sottomarino a scendere e a risalire? Frase: Per immergersi s
+SI
+
+=== Controllore | f2016899a0a5ea7a | Domanda del video: Come fa un sottomarino a scendere e a risalire? Frase: Intanto l'acqua
+SI
+
+=== Controllore | 29c8b7def0e22694 | Domanda del video: Come fa un sottomarino a scendere e a risalire? Frase: Così il sottomar
+SI
+
+=== Controllore | e74567f06ae8073a | Domanda del video: Come fa un sottomarino a scendere e a risalire? Frase: Piccole casse di
+SI
+
+=== Controllore | efc19d859db685cf | Domanda del video: Come fa un sottomarino a scendere e a risalire? Frase: A 300 metri di p
+SI
+
+=== Controllore | ea1989cea78a671b | Domanda del video: Come fa un sottomarino a scendere e a risalire? Frase: Ma la forma roto
+SI
+
+=== Controllore | 5113419bc98dc805 | Domanda del video: Come fa un sottomarino a scendere e a risalire? Frase: Sul fondo del ma
+NO | la fonte non parla di cabine né di marinai
+
+=== Controllore | 04f5bec21bcd55af | Domanda del video: Come fa un sottomarino a scendere e a risalire? Frase: L'elica a poppa
+SI
+
+=== Controllore | 873ca195b88cc018 | Domanda del video: Come fa un sottomarino a scendere e a risalire? Frase: Mentre avanza, i
+SI
+
+=== Controllore | 3a7800ddba6554f2 | Domanda del video: Come fa un sottomarino a scendere e a risalire? Frase: Per riemergere,
+SI
+
+=== Controllore | 6f2124c20c3fc848 | Domanda del video: Come fa un sottomarino a scendere e a risalire? Frase: Il sottomarino t
+SI
+
+=== Riparatore | d42c24a55e17a629 | Domanda del video: Come fa un sottomarino a scendere e a risalire? F12) Sul fondo del mare
 F12) Nelle cabine del sottomarino i marinai dormono al caldo sul fondo del mare.
 
-=== Controllore | d181d90594715102 | Domanda del video: Come fa un sottomarino a scendere e a risalire? F12) Nelle cabine del s
-F12) NO | la fonte non parla di cabine né di marinai
+=== Controllore | 10047218c0890feb | Domanda del video: Come fa un sottomarino a scendere e a risalire? Frase: Nelle cabine del
+NO | la fonte non parla di cabine né di marinai
 
 === Immagini | e6570be006f982fb | Domanda del video: Come fa un sottomarino a scendere e a risalire? Chi ha chiesto il video
 F4 2

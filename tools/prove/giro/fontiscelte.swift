@@ -99,12 +99,12 @@ func provaFontiScelte() async {
     ok("inglese: parole lontane non bocciano, il numero si'", g.prova("L'ala manda l'aria verso il basso.", ["S1"], l).problema == nil && g.prova("L'ala manda 40 chili d'aria verso il basso.", ["S1"], l).problema != nil && g.prova("L'ala manda l'aria verso il basso.", [], l).problema != nil)
     // il Controllore le vede una alla volta, e se dice no la frase non passa
     let viste = Chieste()
-    let h = Giro(catalogo: catalogo, controllo: controllo, chiedi: { a, _, p, _ in if a == "Controllore" { await viste.prompt(p); return p.contains("motore") ? "F3) NO | la fonte non parla del motore" : "F2) SI\nF3) SI\nF4) SI\nF5) SI\nF6) SI" }; return "" })
+    let h = Giro(catalogo: catalogo, controllo: controllo, chiedi: { a, _, p, _ in if a == "Controllore" { await viste.prompt(p); return p.contains("motore") ? "NO | la fonte non parla del motore" : "SI" }; return "" })
     l.frasi = ["Come fanno gli aerei a volare?", "L'ala manda verso il basso tutta quella aria che incontra mentre avanza.", "Il motore scalda l'aria sotto l'ala e la rende molto leggera.", "L'aria reagisce e manda l'ala verso l'alto con la stessa forza.", "Questa spinta regge il peso della macchina per tutto il viaggio nel cielo.", "Gli aerei volano perché l'aria spinta in basso regge le ali."].enumerated().map { .init(testo: $1, citate: $0 == 0 ? [] : ["S1"]) }
     l.schede = s("The wing pushes all the air it meets down, and the air pushes it up."); l.spiegazione = .init(risposta: "L'aria spinta in basso regge le ali.", mostra: [], anelli: [])
     try? await h.controllore(&l)
     let q = await viste.p
-    ok("inglese: una frase alla volta al Controllore", q.count >= 4 && q.allSatisfy { $0.components(separatedBy: "fonte:").count == 2 }, "\(q.count)")
+    ok("inglese: una frase alla volta al Controllore", q.count >= 4 && q.allSatisfy { $0.components(separatedBy: "Fonte:").count == 2 && $0.components(separatedBy: "Frase:").count == 2 }, "\(q.count)")
     ok("inglese: quella non confermata e' tolta o segnalata", !(l.frasi ?? []).contains { $0.testo.contains("motore") && $0.dubbio == nil }, "\(l.frasi ?? [])")
 }
 

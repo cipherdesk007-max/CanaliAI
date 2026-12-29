@@ -540,7 +540,7 @@ struct RegoleVive {
             // "Rispondi solo con le frasi, senza commenti": non e' chi risponde ai commenti
             let t = ScriptParser.fold(istruzioni.prefix(700).description).replacingOccurrences(of: #"\b(?:senza|niente|nessun) (?:altri )?comment[io]\b"#, with: "", options: .regularExpression)
             func c(_ l: String...) -> Bool { l.contains { t.contains($0) } }
-            if c("classifichi", "analista di canali", "traduttore", "traduci", "browser", "controlli se", "usando solo le fonti", "notaio", "estrai", "estrattore", "confronti le frasi", "correggi le immagini") { return .tecnico }
+            if c("classifichi", "analista di canali", "traduttore", "traduci", "browser", "controlli se", "usando solo le fonti", "notaio", "estrai", "estrattore", "confronti una frase", "correggi le immagini") { return .tecnico }
             if c("facendola vedere") { return .autore }
             if c("riscrivi frasi di un video") { return .ritocco }
             // chi sceglie un numero, una figura o un nome: una regola sul testo lo confonderebbe

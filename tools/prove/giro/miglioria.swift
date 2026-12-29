@@ -25,10 +25,10 @@ func provaMiglioria() async {
     // 3. frase con un dubbio: riscritta dalla sua fonte, ricontrollata; il resto non si muove
     var d = l; d.dubbi = ["F6": "non dice che esce sempre"]
     let buona = "F6) Dal buco esce l'umidità, così il vetro si appanna meno."
-    let (a, fa) = await fai(["Riparatore": [buona, "boh", "boh"]], d), ch = await fa.chieste.contains { $0.0 == "Controllore" && $0.1.contains("F6)") }
+    let (a, fa) = await fai(["Riparatore": [buona, "boh", "boh"]], d), ch = await fa.chieste.contains { $0.0 == "Controllore" && $0.1.contains("Frase: Dal buco esce l'umidità, così il vetro si appanna meno.\n") }
     ok("dubbio: frase riscritta e confermata", frase(a?.dopo.scena, "F6")?.testo == "Dal buco esce l'umidità, così il vetro si appanna meno." && a?.dopo.dubbi?.isEmpty == true && a?.dopo.frasi?[5].testo.hasPrefix("Dal buco esce l'umidità") == true && a?.dopo.tutteProvate == true && ch, "\(a?.no as Any) \(a?.cambi as Any)")
     ok("dubbio: cambia solo quella", uguali(a?.dopo.scena, s0, tranne: ["F6"]) && a?.cambi.count == 1 && a?.daRigirare == true && a?.dopo.scena.map { !controllo.controlla($0).contains(where: \.blocca) } == true)
-    let (b, _) = await fai(["Riparatore": [buona, "boh", "boh"], "Controllore": ["F6) NO | la fonte non lo dice"]], d)
+    let (b, _) = await fai(["Riparatore": [buona, "boh", "boh"], "Controllore": ["NO | la fonte non lo dice"]], d)
     ok("riscritta ma non confermata: resta quella di prima", b?.dopo.scena == s0 && b?.dopo.dubbi == d.dubbi && b?.cambi.isEmpty == true && b?.no.contains { $0.contains("frase 6") } == true, "\(b?.no as Any)")
     for (che, r) in [("un'altra cosa", "F6) Il primo volo di linea partì nel lontano 1914 da Tampa."), ("una ripetizione", "F6) Tutta la spinta dell'aria arriva sulla lastra esterna."), ("lunghissima", "F6) Dal buco esce anche l'umidità " + String(repeating: "che appanna il vetro ", count: 6) + "sempre.")] {
         let (x, _) = await fai(["Riparatore": [r, "boh", "boh"]], d); ok("frase nuova con \(che): non entra", x?.dopo.scena == s0 && x?.dopo.dubbi == d.dubbi, "\(x?.cambi as Any)")
