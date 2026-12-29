@@ -96,7 +96,7 @@ VOC = None
 def inesistenti(frasi, t):
     """Parole che non stanno ne' nella fonte ne' fra quelle viste almeno 4 volte in Wikipedia italiana (vocabolario.py)."""
     global VOC
-    if VOC is None: VOC = set(open(os.environ.get('VOCABOLARIO', '/home/user/work/vocabolario.txt')).read().split())
+    if VOC is None: VOC = set(open(os.environ.get('VOCABOLARIO', 'vocabolario.txt')).read().split())
     W = lambda s: set(re.findall(r'[a-zàèéìíòóùú]{3,}', s.lower())); return sorted(W(' '.join(frasi)) - W(' '.join(x[1] for x in t['facts']) + ' ' + t['id']) - VOC)
 def utile(t, frasi):
     """Riempitivi e frasi senza senso da sole: difetti veri visti nell'app. Basta uno e l'esempio si butta."""
