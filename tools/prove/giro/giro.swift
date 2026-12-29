@@ -110,7 +110,7 @@ func provaGiro() async {
     let e = controllo.controlla(file: try! s.json(), tempi: try! TempiScena.stima(s).json())
     ok("scena valida anche per la forma", !e.contains(where: \.blocca), "\(e.filter(\.blocca))")
     let ordine = await f.chieste.map(\.0)
-    ok("chiamate al modello", ordine.filter { $0 != "Immagini" } == ["Porta", "Porta", "Spiegatore", "Autore"] + seiVolte && ordine.count <= 11, "\(ordine)")
+    ok("chiamate al modello", ordine.filter { $0 != "Immagini" } == ["Porta", "Porta", "Spiegatore", "Autore"] + seiVolte && ordine.count <= 10 + 6, "\(ordine)")
     let come = await f.come
     ok("parametri misurati arrivano al modello", come["Autore"] == MetodoFrasi.autore && come["Spiegatore"] == MetodoFrasi.spiegatore)
     ok("tutte provate", l.tutteProvate && l.citate?["F4"] == ["S4"], "\(l.dubbi ?? [:]) \(l.citate ?? [:])")
@@ -332,6 +332,14 @@ func provaGiro() async {
     let o = g.opzioni("Il buco nella lastra di mezzo lascia passare l'aria.", sog, domanda: dom)
     ok("opzioni con la parola della frase", !o.isEmpty && o.allSatisfy { x in "Il buco nella lastra di mezzo lascia passare l'aria.".contains(x.parola) }, "\(o)")
     ok("soggetto non della domanda: mai certo", Giro.certa([.init(nome: "x", parte: "insieme", parola: "x", punti: 5, sicura: false, dice: "x")]) == nil && Giro.certa(o + o) == nil)
+    do {   // una domanda per frase, col testo esatto; "nessuna" e' sempre l'ultima e vuol dire nessuna immagine
+        ok("scelta: il testo della domanda", MetodoFrasi.immagini("D?", "La frase.", ["una cosa", "un'altra"]) == "Domanda del video: D?\n\nLa voce dice: La frase.\nSi puo' far vedere:\n   1 = una cosa\n   2 = un'altra\n   3 = nessuna: la frase parla d'altro\nQuale mostra proprio la cosa di cui parla la frase?")
+        let s2: Compilatore.Soggetti = sog.map { $0 }, tutte = F.map { g.opzioni($0.testo, s2, domanda: []) }, dubbie = tutte.indices.filter { !tutte[$0].isEmpty }
+        func scelte(_ r: [String]) async -> ([[Giro.Opzione]], [(String, String)]) { let k = Finto(["Immagini": r]); return ((try? await giro(k).scegliImmagini(l, F, s2, domanda: [])) ?? [], await k.chieste) }
+        let (a, ca) = await scelte(Array(repeating: "1", count: 30)), (z, _) = await scelte(tutte.filter { !$0.isEmpty }.map { "\($0.count + 1)" }), (st, _) = await scelte(Array(repeating: "non so", count: 30))
+        ok("scelta: una chiamata per ogni frase incerta, quattro gettoni", dubbie.count > 1 && ca.count == dubbie.count && ca.allSatisfy { $0.1.components(separatedBy: "La voce dice: ").count == 2 } && MetodoFrasi.immagini.tetto == 4, "\(dubbie.count) \(ca.count)")
+        ok("scelta: vale il primo numero", dubbie.allSatisfy { a[$0].contains(tutte[$0][0]) }); ok("scelta: nessuna, o una risposta storta, non mostra niente", z.allSatisfy(\.isEmpty) && st.allSatisfy(\.isEmpty), "\(z)")
+    }
     let muta = [FraseDetta(testo: F[0].testo, citate: [])] + [FraseDetta(testo: "Il contadino semina il grano in primavera.", citate: ["S1"])] + F.dropFirst(2)
     var lm = l; lm.scena = nil; lm.frasi = muta
     try? await giro(Finto([:])).immagini(&lm)

@@ -107,8 +107,10 @@ struct Attrezzista: Sendable {
 
     static let sistemaNumero = "Rispondi solo con un numero."
     static func corpoPrompt(_ c: String, _ d: String) -> String {
-        "Un video risponde a: \"\(d)\".\nIn questo video, che cos'e' \"\(c)\"?\n1. un oggetto, un attrezzo, una macchina, un cibo, una pianta, un animale, un edificio, una parte del corpo: ha una forma e si puo' disegnare\n2. una persona famosa\n3. una marca o un prodotto di una marca precisa\n4. un personaggio inventato (film, fumetti, giochi)\n5. un'idea, un sentimento, una regola, un'azione, una quantita' o un insieme: non ha una forma sua"
+        "Un video risponde a: \"\(d)\".\nIn questo video, che cos'e' \"\(c)\"?\n1. qualcosa che si vede, anche solo al microscopio, e si puo' disegnare: un oggetto, una macchina, un foglio, un cibo, una pianta, un animale, un edificio, una parte del corpo, una cellula o una molecola, una persona che fa un mestiere\n2. una persona famosa\n3. una marca o un prodotto di una marca precisa\n4. un personaggio inventato (film, fumetti, giochi)\n5. qualcosa che non si vede: un'idea, un sentimento, una regola, un'azione, una quantita'"
     }
+    /// Una persona che fa un mestiere puo' essere solo l'omino gia' pronto: non si cerca, non si disegna e non se ne prende una foto (vale come per le figure).
+    static func gentePrompt(_ c: String) -> String { "\"\(c)\": e' il nome di una persona, di un mestiere o di chi fa qualcosa?" }
     func similePrompt(_ c: String, _ d: String, _ L: [String]) -> String {
         "Ho queste figure gia' disegnate:\n" + L.enumerated().map { "\($0 + 1) = \(parole.dice[$1] ?? $1)" }.joined(separator: "\n") + "\n\nIn un video su \"\(d)\" devo far vedere: \(c).\nC'e' una figura che e' proprio quella cosa, o quasi uguale? Scrivi il suo numero. Se e' solo un argomento vicino, o non c'e', scrivi 0."
     }
@@ -187,6 +189,7 @@ struct Attrezzista: Sendable {
                 out.vie[c] = "blocco: e' un'idea"; await log("\(c): non ha una forma e nessuna figura la fa capire, resta la scritta"); continue
             }
             if !rifai, let s = try await simile(c, d), !no.contains("pronto:" + s), !usato(s) { out.oggetti.append(.init(nome: c, simile: s)); out.vie[c] = "pronto: \(s)"; continue }
+            if Scultura.piatto(try await chiedi("Attrezzista", "Rispondi solo SI o NO.", Self.gentePrompt(c), .init(tetto: 3, temperatura: 0))).hasPrefix("si") { out.vie[c] = "blocco: e' una persona"; await log("\(c): e' una persona, non la disegno: resta la scritta"); continue }
             guard C.count < Self.massimo else { out.vie[c] = "blocco: troppi oggetti nuovi"; continue }
             let e = Scultura.piatto(String(try await chiedi("Attrezzista", "Rispondi solo con la traduzione.", Self.inglesePrompt(c, d), .init(tetto: 10, temperatura: 0)).prefix(50))).split(separator: " ").filter { !["the", "a", "an"].contains($0) }.joined(separator: " ")
             let v = (archivio?.cerca(e) ?? []).filter { !no.contains($0.pagina) }

@@ -15,7 +15,7 @@ enum MetodoFrasi {
     // questi non sono nella prova P1b: sono controlli o scelte chiuse, quindi senza fantasia
     static let controllore = ParametriAI(tetto: 45, temperatura: 0)
     static let riparatore = ParametriAI(tetto: 400, temperatura: 0.3, topP: 0.8, topK: 20)
-    static let immagini = ParametriAI(tetto: 80, temperatura: 0)
+    static let immagini = ParametriAI(tetto: 4, temperatura: 0), passi = ParametriAI(tetto: 80, temperatura: 0)
     /// Frasi della fonte date al modello: nella prova erano al massimo dieci.
     static let fonti = 10
     /// Con i paragrafi interi scelti dal modello (FontiScelte) le frasi sono di piu', ma vengono dagli stessi pochi capoversi.
@@ -143,9 +143,9 @@ enum MetodoFrasi {
     static func riparatoreAncora(_ ids: [String]) -> String { "\n\nRiscrivi adesso, una riga per ogni frase:\n" + ids.map { "\($0)) la frase nuova" }.joined(separator: "\n") }
 
     // MARK: Immagini: solo una scelta chiusa, e solo dove il codice ha piu' possibilita'
-    static let immaginiSystem = """
-    Scegli le immagini di un video che spiega. Per ogni frase hai un elenco numerato di cose che si possono far vedere.
-    Per ogni frase scrivi una riga sola: il nome della frase e il numero dell'immagine che mostra proprio la cosa di cui parla, per esempio: F2 1
-    Se nessuna c'entra con la frase scrivi 0: meglio nessuna immagine che una sbagliata. Niente altro testo.
-    """
+    /// Una frase per volta: con tutte insieme il modello scambiava le righe. "Nessuna" e' una voce come le altre, sempre l'ultima.
+    static let immaginiSystem = "Scegli che cosa far vedere mentre la voce dice una frase. Rispondi solo con un numero."
+    static func immagini(_ domanda: String, _ frase: String, _ cose: [String]) -> String {
+        "Domanda del video: \(domanda)\n\nLa voce dice: \(frase)\nSi puo' far vedere:\n" + (cose + ["nessuna: la frase parla d'altro"]).enumerated().map { "   \($0 + 1) = \($1)" }.joined(separator: "\n") + "\nQuale mostra proprio la cosa di cui parla la frase?"
+    }
 }

@@ -105,6 +105,7 @@ func provaOggetti() async {
         Attrezzista(parole: P, chiedi: { _, s, p, _ in
             f.prompt.append(p); f.ora += f.lentezza
             if p.contains("che cos'e' \"") { return f.genere.first { p.contains("\"\($0.key)\"?") }?.value ?? "1" }
+            if p.contains("e' il nome di una persona") { return p.contains("fornaio") ? "SI" : "NO" }
             if p.contains("figure gia' disegnate") { return f.simile }
             if p.contains("Chi lo guarda dice") || p.contains("accanto alla parola") { return f.conferma }
             return p.contains("teiera") ? "Teapot" : "Refrigerator"
@@ -126,6 +127,10 @@ func provaOggetti() async {
         ok("libreria: bocciato non torna, Rifallo ne prova un altro", L.tutti.isEmpty && L.bocciati("teiera") == [tutti[1].pagina] && e.oggetti.first?.modello?.credito.pagina == tutti[0].pagina && !f.scaricati.contains(tutti[1].file), "\(L.bocciati("teiera"))")
         L.boccia(.init(nome: "teiera", foto: fotina)); f = Finto(); f.foto = fotina; _ = try await mastro(f, L).trova(["teiera"], domanda: "x")
         ok("libreria: anche le foto bocciate non tornano", f.scartate.contains(fotina.credito!.pagina))
+        f = Finto(); f.visto = ["teapot"]; e = try await mastro(f).trova(["fornaio"], domanda: "Come si fa il pane?")
+        ok("oggetti: una persona non si cerca, non si disegna e non se ne prende una foto", e.oggetti.isEmpty && f.scaricati.isEmpty && f.disegni == 0 && e.vie["fornaio"] == "blocco: e' una persona", "\(e.vie)")
+        f = Finto(); f.simile = "\((P.dice.keys.sorted().firstIndex(of: "persona") ?? -1) + 1)"; f.conferma = "1"; e = try await mastro(f).trova(["fornaio"], domanda: "Come si fa il pane?")
+        ok("oggetti: per un mestiere va bene l'omino gia' pronto", e.oggetti.first?.simile == "persona", "\(e.vie)")
         f = Finto(); e = try await mastro(f).trova(["teiera"], domanda: "x")
         ok("oggetti: mai riconosciuto = resta la scritta", e.oggetti.isEmpty && f.disegni <= Attrezzista.giri && f.scaricati.count == tutti.count && e.vie["teiera"]!.hasPrefix("blocco"), "\(f.disegni) \(e.vie)")
         f = Finto(); f.foto = fotina; e = try await mastro(f).trova(["teiera"], domanda: "x")

@@ -6,7 +6,7 @@ struct Voce9: Decodable { var nome: String, domanda: String, frasi: [String] }
 let T = Dictionary(uniqueKeysWithValues: try JSONDecoder().decode([Voce9].self, from: file("mancanti.json")).map { ($0.nome, $0) })
 let cat = try JSONDecoder().decode(Catalogo.self, from: Data(contentsOf: URL(fileURLWithPath: "CanaliAI/Resources/Scene/catalogo.json")))
 func ok(_ n: String, _ b: Bool, _ x: @autoclosure () -> String = "") { mostraOK("mancanti: " + n, b, x()) }
-let g = Giro(catalogo: cat, controllo: ControlloScena(catalogo: cat), chiedi: { _, s, _, _ in s == Giro.figureSystem ? "NESSUNA" : [MetodoFrasi.immaginiSystem, Giro.schemaSystem].contains(s) ? (1...24).map { "F\($0) 1" }.joined(separator: "\n") : "1" })
+let g = Giro(catalogo: cat, controllo: ControlloScena(catalogo: cat), chiedi: { _, s, _, _ in s == Giro.figureSystem ? "NESSUNA" : Giro.schemaSystem == s ? (1...24).map { "F\($0) 1" }.joined(separator: "\n") : "1" })
 func parte(_ c: String, _ p: String) -> Catalogo.Parte? { cat.costruttori[c]?.parti[p] }
 func passi(_ f: String) -> [SchemaVideo.Passo] { LettoreSchema(f).proposte().map(\.passo) }
 func dico(_ f: String) -> String { passi(f).map { "\($0.azione): " + LettoreSchema.dice($0) }.joined(separator: " | ") }

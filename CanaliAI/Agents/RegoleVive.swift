@@ -543,9 +543,9 @@ struct RegoleVive {
             if c("classifichi", "analista di canali", "traduttore", "traduci", "browser", "controlli se", "usando solo le fonti", "notaio", "estrai", "estrattore", "confronti una frase", "correggi le immagini") { return .tecnico }
             if c("facendola vedere") { return .autore }
             if c("riscrivi frasi di un video") { return .ritocco }
-            // chi sceglie un numero, una figura o un nome: una regola sul testo lo confonderebbe
+            // chi sceglie un numero, una figura o un nome: una regola sul testo lo confonderebbe ("scegli le immagini" e' il testo di prima)
             if c("sei bravo a spiegare le cause", "rispondi solo con un numero", "rispondi solo col suo numero", "rispondi con una parola sola", "rispondi solo si o no", "rispondi solo con il nome", "rispondi solo con la traduzione", "rispondi solo con le righe", "rispondi solo con righe",
-                 "scegli le immagini", "scegli il disegno", "due figure possibili", "prepari le figure", "scegli le cose da disegnare", "scegli una voce", "aiuti a trovare la pagina", "sei uno scultore", "controlli se una fonte", "answer ") { return .tecnico }
+                 "scegli le immagini", "scegli che cosa far vedere", "scegli il disegno", "due figure possibili", "prepari le figure", "scegli le cose da disegnare", "scegli una voce", "aiuti a trovare la pagina", "sei uno scultore", "controlli se una fonte", "answer ") { return .tecnico }
             if c("yt manager ai", "assistente") { return .chat }
             if c("stratega") { return .strategia }
             if c("critico") { return .critico }

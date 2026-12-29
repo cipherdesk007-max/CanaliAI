@@ -54,7 +54,7 @@ func prova(_ n: String, _ ok: Bool, _ d: Any = "") { fatte += 1; print("prova \(
 
     // chi legge che cosa
     typealias R = RegoleVive.Ruolo
-    prova("agenti nuovi: ognuno col suo ruolo", R.di(MetodoFrasi.autoreSystem) == .autore && R.di(MetodoFrasi.spiegatoreSystem) == .tecnico && R.di(MetodoFrasi.portaSystem) == .tecnico && R.di(MetodoFrasi.controlloreSystem) == .tecnico, "\(R.di(MetodoFrasi.autoreSystem)) \(R.di(MetodoFrasi.spiegatoreSystem)) \(R.di(MetodoFrasi.portaSystem))")
+    prova("agenti nuovi: ognuno col suo ruolo", R.di(MetodoFrasi.autoreSystem) == .autore && R.di(MetodoFrasi.spiegatoreSystem) == .tecnico && R.di(MetodoFrasi.portaSystem) == .tecnico && R.di(MetodoFrasi.controlloreSystem) == .tecnico && R.di(MetodoFrasi.immaginiSystem) == .tecnico && R.di("Scegli che cosa far vedere") == .tecnico, "\(R.di(MetodoFrasi.autoreSystem)) \(R.di(MetodoFrasi.spiegatoreSystem)) \(R.di(MetodoFrasi.portaSystem))")
     let a = try await short(["Inizia sempre con una domanda", "Finisci sempre con una domanda", "Massimo 60 secondi", "Usa parole semplici", "Le figure devono essere rosse"])
     let sue = a.penna.chieste.filter { $0.1.contains("REGOLE DELL'UTENTE") }
     prova("solo l'Autore legge le regole sul testo", !sue.isEmpty && Set(sue.map(\.0)) == ["Autore"], Set(sue.map(\.0)))

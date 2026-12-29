@@ -78,19 +78,12 @@ extension Giro {
         let tutte = frasi.map { opzioni($0.testo, sog, domanda: domanda) }
         var scelte = tutte.map { Self.certa($0) }
         let dubbie = frasi.indices.filter { scelte[$0] == nil && !tutte[$0].isEmpty }
-        if !dubbie.isEmpty {
-            func modello() async throws -> String { try await chiedi("Immagini", MetodoFrasi.immaginiSystem, "Domanda del video: \(l.domanda)\(daVedere)\n\n" + dubbie.map { i in
-                "F\(i + 1)) \(frasi[i].testo)\n" + tutte[i].enumerated().map { "   \($0 + 1) = \($1.dice)" }.joined(separator: "\n") }.joined(separator: "\n"), MetodoFrasi.immagini) }
-            var raw = ""
+        for i in dubbie {
             // il testo e' della persona: senza il modello si prende la possibilita' piu' vicina, e la scheda la fa cambiare
-            do { raw = try await modello() } catch where l.tuo == true && !(error is CancellationError) && !Task.isCancelled {
-                for i in dubbie { scelte[i] = tutte[i].first { $0.sicura } }
-            }
-            for r in LettoreFatti.righe(raw) {
-                let n = r.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
-                guard r.uppercased().hasPrefix("F"), n.count == 2, dubbie.contains(n[0] - 1), tutte[n[0] - 1].indices.contains(n[1] - 1) else { continue }
-                scelte[n[0] - 1] = tutte[n[0] - 1][n[1] - 1]
-            }
+            do {
+                let raw = try await chiedi("Immagini", MetodoFrasi.immaginiSystem, MetodoFrasi.immagini(l.domanda + daVedere, frasi[i].testo, tutte[i].map(\.dice)), MetodoFrasi.immagini)
+                if let n = Attrezzista.numeri(raw).first, tutte[i].indices.contains(n - 1) { scelte[i] = tutte[i][n - 1] }
+            } catch where l.tuo == true && !(error is CancellationError) && !Task.isCancelled { scelte[i] = tutte[i].first { $0.sicura } }
         }
         return frasi.indices.map { i in
             guard let a = scelte[i] else { return [] }
