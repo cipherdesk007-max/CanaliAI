@@ -47,7 +47,7 @@ def guarda(t, F):
     return cit, no
 def tutto(t, F, cat):
     """-> (r, tolte dal controllo, inutili, completo, difetti di forma)"""
-    L = [f for f, _ in F]; d = [x for x in N.difetti_frasi(F, t, cat)[0] if not x.startswith("l'ultima frase non risponde")] + [f'parola inesistente: {w}' for w in M.inesistenti(L, t)]   # se risponde lo giudica `completa`, non le parole in comune
+    L = [f for f, _ in F]; d = [x for x in N.difetti_frasi(F, t, cat)[0] if not x.startswith(("l'ultima frase non risponde", 'la spiegazione non e'))] + [f'parola inesistente: {w}' for w in M.inesistenti(L, t)]   # se risponde e se c'e' tutto lo giudica `completa`, non le parole in comune
     if d: return dict(frasi=L), {}, [], False, d
     cit, no = guarda(t, F); r = dict(frasi=L, cit=cit); r['utile'], b, inu = M.utile(t, L); r['completa'], c = completa(t, L); return r, no, [] if b else [k for k in inu if k > 1], c, []
 def rattoppa(t, F, cit, no, inu):
@@ -62,7 +62,7 @@ def copioni(n):
         if time.time() > fine or sum(bool(r.get('ok')) for r in J('copioni', {}).values()) >= MIN: return dict(saltato=True)
         cat = ask(N.catena2(t), 560, 0.3, **kw); r = dict(catena2=cat, giri=[]); prev = D = None
         for g in range(2):
-            o = ask(N.frasi(t, cat, D, prev), 900, 0.5, g, **kw); F = p1.leggi_frasi(o, t); prev = o; r['giri'].append(dict(testo=o, difetti=[])); x, no, inu, c, d = tutto(t, F, cat); D = d or [f'la fonte non dice questo ({m}): "{x["frasi"][k - 1]}"' for k, m in no.items()] + [f'frase inutile, ripetuta o scritta male: "{x["frasi"][k - 1]}"' for k in inu if k not in no] + ([] if c else ['chi legge non ha la risposta intera. ' + x['completa'].strip()[:120]])
+            o = ask(N.frasi(t, cat, D, prev), 900, 0.5, g, **kw); F = p1.leggi_frasi(o, t); prev = o; r['giri'].append(dict(testo=o, difetti=[])); x, no, inu, c, d = tutto(t, F, cat); D = d or [f'la fonte non dice questo ({m}): "{x["frasi"][k - 1]}"' for k, m in no.items()] + [f'frase inutile, ripetuta o scritta male: "{x["frasi"][k - 1]}"' for k in inu if k not in no] + ([] if c or d else ['chi legge non ha la risposta intera. ' + x['completa'].strip()[:120]] + [y for y in N.difetti_frasi(F, t, cat)[0] if y.startswith('la spiegazione non e')][:2])
             r['giri'][-1]['difetti'] = D
             for z in range(2):
                 if not d and not no and not inu and c: r.update(x, ok=True); break
@@ -72,7 +72,8 @@ def copioni(n):
             if r.get('ok'): break
             r.setdefault('persi', []).append(dict(d=d, no=no, inu=inu, c=x.get('completa')))
         return r
-    R = go('copioni', [(t['id'], t) for t in J('domande')[:n]], one); R = {k: r for k, r in R.items() if not r.get('saltato')}; W('copioni', R); print('tenuti', sum(bool(r.get('ok')) for r in R.values()), 'su', len(R))
+    v = go('interesse', [(t['id'], t) for t in J('domande')], lambda t: ask((M.ESAMINA, f"Domanda per un video breve: {t['id']}\n\nDa 1 a 10, quanta gente comune se la farebbe davvero, e capirebbe subito di che cosa parla? Solo il numero."), 4, 0)); num = lambda k: int(m[0]) if (m := re.search(r'\d+', v[k])) else 0
+    R = go('copioni', [(t['id'], t) for t in sorted(J('domande'), key=lambda t: -num(t['id'])) if num(t['id']) >= 5][:n], one); R = {k: r for k, r in R.items() if not r.get('saltato')}; W('copioni', R); print('tenuti', sum(bool(r.get('ok')) for r in R.values()), 'su', len(R))
 catene, catene2 = M.catene, M.catene2
 def temi(): return {t['id']: t for t in V1 + J('domande', [])}
 def pulita(o): return o.strip(' .\n').upper()
