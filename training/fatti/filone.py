@@ -51,7 +51,8 @@ def appello(q, frase, fonte, motivo):
 def tema(t):
     r = dict(visti=[], riparate=[])
     if any(S.similar(t['id'], s) for s in FUORI): r['fermo'] = 'domanda d\'esame'; return r
-    r['voci'], F, no = FS.scegli(t['id'], ask, D.ESAMI_V, [v for v in t.get('voci', []) if v not in D.ESAMI_V][:1])
+    if t.get('pronti'): r['voci'], F, no = t['voci'], t['pronti'], ''   # paragrafi gia' scelti e gia' passati da `basta`
+    else: r['voci'], F, no = FS.scegli(t['id'], ask, D.ESAMI_V, [v for v in t.get('voci', []) if v not in D.ESAMI_V][:1])
     if no: r['fermo'] = 'fonte: ' + no; return r
     t = r['tema'] = pulito(dict(id=t['id'], facts=F))
     def catena(seme):
@@ -99,13 +100,48 @@ def conteggi():
     for L in leggi('porta2').values():
         for x in L.get('righe', []): c['porta_si' if x['vera'] else 'porta_no'] += 1
     return c, X
+def finestre(v):
+    """I gruppi di paragrafi vicini di una voce che spiegano una causa: da 5 a 14 frasi, i migliori tre."""
+    P = FS.capoversi(v, FS.testo(v)); out = []
+    for i in range(len(P)):
+        F = []
+        for j in range(i, min(i + 3, len(P))):
+            F = F + P[j]; t = ' '.join(f[1] for f in F)
+            if len(F) > 14 or len(t) > 1700: break
+            n = sum(bool(FS.CAUSA.search(f[1])) for f in F)
+            if len(F) >= 5 and n >= 3: out.append((n / len(F) ** 0.5, i, j, F))
+    out.sort(key=lambda x: -x[0]); scelti = []
+    for x in out:
+        if all(x[2] < y[1] or x[1] > y[2] for y in scelti): scelti.append(x)
+    return scelti[:3]
+def paragrafi():
+    """Dalle fonti alle domande: prima il paragrafo che spiega qualcosa, poi la domanda che la gente si farebbe. Con le domande scritte a mente l'80% non trovava una fonte (29/12: 76 su 95)."""
+    V = [v for v, *_ in J('voci', [])] + [v for o in J('voci_nomi', {}).values() for l in o.split('\n') if (v := FS.trova(re.sub(r'^[\s\d.\-*•]+', '', l)))]
+    V += [v for r in leggi('temi').values() for v in r.get('voci', [])]; FS.trova('Marea'); usate = {f[0] for t in D.V1 for f in t['facts']}
+    V = [v for v in dict.fromkeys(V) if v in FS._ix and v not in D.ESAMI_V and v not in usate]; X = [(v, w) for v in V if (w := finestre(v))]; X.sort(key=lambda x: -x[1][0][0]); print(len(V), 'voci,', len(X), 'con paragrafi che spiegano', flush=True)
+    def one(x):
+        v, w = x; o = ask((M.NOTO, f"Voce: {v}\n\n" + '\n\n'.join(f'[{k}] ' + ' '.join(f[1] for f in y[3]) for k, y in enumerate(w, 1)) + "\n\nScegli il brano che spiega meglio, dall'inizio alla fine, perché succede o come funziona una cosa che incuriosisce una persona qualunque. Scrivi la domanda a cui quel brano da solo risponde per intero: da 4 a 11 parole, semplici, comincia con Perché o Come, nomina la cosa, chiede una cosa sola. Niente termini tecnici che la gente non usa.\nUna riga sola: numero del brano | domanda\nSe nessun brano spiega una cosa così scrivi: NESSUNO"), 40, 0)
+        m = re.search(r'\[?(\d)\]?\s*\|\s*((?:Perché|Come)\b[^\n?]+)', o); r = dict(o=o)
+        if not m or not 1 <= int(m[1]) <= len(w): return r
+        q = apostrofi(m[2].strip(' "*.')) + '?'; F = w[int(m[1]) - 1][3]
+        if not 4 <= len(q.split()) <= 12 or any(S.similar(q, s) for s in FUORI): return dict(r, no='domanda')
+        if not ask(FS.basta(q, [f[1] for f in F]), 4, 0).strip().upper().startswith('S'): return dict(r, no='non basta')
+        return dict(r, ok=True, q=q, voci=[v], pronti=F)
+    corri('paragrafi', [(x[0], x) for x in X], one); R = [r for r in leggi('paragrafi').values() if r.get('ok')]; visti = {q for x in leggi('scelte_par').values() for q in x['L']}; Q = [r['q'] for r in R if r['q'] not in visti]; g = [Q[i:i + 15] for i in range(0, len(Q), 15)]
+    corri('scelte_par', [(x[0], x) for x in g], giudica); print(len(R), 'domande,', len(da_paragrafi()), 'scelte')
+def da_paragrafi():
+    ok = set(scelte_('scelte_par')); out = {}
+    for r in leggi('paragrafi').values():
+        if r.get('ok') and r['q'] in ok and r['q'] not in out: out[r['q']] = dict(id=r['q'], voci=r['voci'], pronti=r['pronti'])
+    return list(out.values())
+def giudica(L): return dict(L=L, o=ask((M.ESAMINA, '\n'.join(f'{k}. {q}' for k, q in enumerate(L, 1)) + "\n\nQuali di queste domande vanno bene tutte e quattro le cose: sono in italiano corretto e si capiscono da sole; danno per vera una cosa vera; una persona qualunque se la farebbe davvero; la risposta è una causa o un meccanismo che un'enciclopedia spiega? Sii severo: di solito meno della metà. Scrivi solo i numeri, prima le migliori, separati da virgole."), 45, 0))
 def scelta():
     """A gruppi di 15: restano solo le domande scritte bene, vere, che la gente si fa e che un'enciclopedia spiega."""
     Q = [q for q in J('quesiti', []) if q not in {x for r in leggi('scelte').values() for x in r['L']}]; g = [Q[i:i + 15] for i in range(0, len(Q), 15)]
-    corri('scelte', [(x[0], x) for x in g if len(x) == 15 or os.environ.get('RESTO')], lambda L: dict(L=L, o=ask((M.ESAMINA, '\n'.join(f'{k}. {q}' for k, q in enumerate(L, 1)) + "\n\nQuali di queste domande vanno bene tutte e quattro le cose: sono in italiano corretto e si capiscono da sole; danno per vera una cosa vera; una persona qualunque se la farebbe davvero; la risposta è una causa o un meccanismo che un'enciclopedia spiega? Sii severo: di solito meno della metà. Scrivi solo i numeri, prima le migliori, separati da virgole."), 45, 0)))
-def scelte_():
+    corri('scelte', [(x[0], x) for x in g if len(x) == 15 or os.environ.get('RESTO')], giudica)
+def scelte_(n='scelte'):
     out = []
-    for r in leggi('scelte').values(): out += [(n, r['L'][int(x) - 1]) for n, x in enumerate(dict.fromkeys(re.findall(r'\d+', r['o']))) if 1 <= int(x) <= len(r['L'])]
+    for r in leggi(n).values(): out += [(n, r['L'][int(x) - 1]) for n, x in enumerate(dict.fromkeys(re.findall(r'\d+', r['o']))) if 1 <= int(x) <= len(r['L'])]
     return [q for _, q in sorted(out, key=lambda x: x[0])]   # prima le prime di ogni gruppo
 def domande_():
     # su Colab si lasciano stare le domande che sta gia' facendo l'altra macchina
@@ -126,7 +162,7 @@ def quesiti():
     W('quesiti', Q); print(len(Q), 'domande diverse')
     scelta()
 def domande_():
-    V = [dict(id=q) for q in scelte_()]; return V if os.environ.get('COLAB') else V + [t for t in J('domande', []) if t['id'] not in {v['id'] for v in V}]
+    V = da_paragrafi(); V += [dict(id=q) for q in scelte_() if q not in {v['id'] for v in V}]; return V if os.environ.get('COLAB') else V + [t for t in J('domande', []) if t['id'] not in {v['id'] for v in V}]
 def tutti_temi():
     """Con le fonti: quelli di v1, quelli lavorati qui, e in fondo le domande vecchie."""
     return {**{t['id']: pulito(t) for t in D.V1 + J('domande', [])}, **{k: r['tema'] for k, r in leggi('temi').items() if 'tema' in r}}
