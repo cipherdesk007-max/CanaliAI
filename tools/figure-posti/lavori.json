@@ -635,5 +635,36 @@
     }
    ]
   }
+ ],
+ "d2": [
+  {
+   "nome": "figure",
+   "largo": 512,
+   "alto": 512,
+   "seme": 7,
+   "sagoma": true,
+   "voci": [
+    {
+     "id": "ascensore-elevator_car-dentro",
+     "testo": "Detailed textbook cutaway illustration of a single elevator car, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. Strong clear outline, well separated from the empty background. Inside: cabin, steel cables, counterweight. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "ascensore-steel_cable-dentro",
+     "testo": "Detailed textbook cutaway illustration of a single steel cable, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. Inside: pulley, counterweight. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "ascensore-counterweight-dentro",
+     "testo": "Detailed textbook cutaway illustration of a single counterweight, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. One solid connected object. Inside: chain, pulley, counterweight block. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "ascensore-safety_brake",
+     "testo": "A single safety brake, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: brake disc, brake drum. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "serratura-latch",
+     "testo": "A single latch, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    }
+   ]
+  }
  ]
 }
