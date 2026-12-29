@@ -140,6 +140,7 @@ struct DiarioCalore: Codable, Sendable {
     static func riga(_ v: MisuraVideo) -> String {
         var r = [v.lungo ? "video lungo" : "Short", v.modello ?? ""].filter { !$0.isEmpty }
         r.append("AI \(tempo(v.secondiAI))" + (v.secondiRendering > 0 ? ", rendering \(tempo(v.secondiRendering))" : "") + (v.secondiRiposo >= 1 ? ", riposo \(tempo(v.secondiRiposo))" : ""))
+        if v.minuti >= 1 { r.append("in tutto \(tempo(v.minuti * 60))") }
         let parole = v.scritti > 0 ? "letti \(v.letti - v.riusati) token (+\(v.riusati) riusati), scritti \(v.scritti)" : "parole non misurate con questo modello"
         if v.chiamate > 0 { r.append("\(parole), \(v.chiamate) domande, \(v.caricamenti) caricamenti") }
         let stati = zip([Calore.normale, .tiepido, .caldo, .critico], v.stati).filter { $0.1 >= 1 }.map { "\($0.0.nome) \(tempo($0.1))" }
@@ -179,6 +180,6 @@ struct DiarioCalore: Codable, Sendable {
     /// Da copiare: solo numeri, niente titoli.
     var riassunto: String {
         guard !video.isEmpty else { return "Nessun video misurato finora." }
-        return (["Ultimi video (dal piu' nuovo):"] + video.reversed().prefix(8).map { "- " + Self.riga($0) } + ["Confronto (valori a meta' classifica):"] + confronto.map { "- " + $0 }).joined(separator: "\n")
+        return (["Ultimi video (dal piu' nuovo):"] + video.reversed().prefix(12).map { "- " + Self.riga($0) } + ["Confronto (valori a meta' classifica):"] + confronto.map { "- " + $0 }).joined(separator: "\n")
     }
 }
