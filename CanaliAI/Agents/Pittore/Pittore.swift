@@ -50,9 +50,9 @@ actor Pittore {
         #endif
     }
 
-    /// Disegna le descrizioni (in inglese) a `lato` x `lato`: PNG nello stesso ordine. Il seme cresce di uno a ogni figura: stesso elenco e stesso seme, stessi disegni.
+    /// Disegna le descrizioni (in inglese) a `lato` x `alto` (nil = un quadrato): PNG nello stesso ordine. Il seme cresce di uno a ogni figura: stesso elenco e stesso seme, stessi disegni.
     /// `avanza(fatte, tutte)`: quante figure sono finite. Se il lavoro viene fermato lancia CancellationError alla fine del blocco che sta calcolando.
-    func disegna(_ descrizioni: [String], lato: Int, seme: UInt64, avanza: @Sendable (Int, Int) async -> Void) async throws -> [Data] {
+    func disegna(_ descrizioni: [String], lato: Int, alto: Int? = nil, seme: UInt64, avanza: @Sendable (Int, Int) async -> Void) async throws -> [Data] {
         #if canImport(MLX)
         guard !descrizioni.isEmpty else { return [] }
         guard PittoreModello.installato else { throw LLMError.unavailable("Il modello di disegno non e' ancora sul telefono: si scarica una volta sola da Impostazioni > Intelligenza artificiale.") }
@@ -64,7 +64,8 @@ actor Pittore {
         var presa = PresaAI()
         await SchermoAcceso.tieni("disegno")
         do {
-            let foto = try await lavora(descrizioni.map(Self.pulita), max(256, min(1024, (lato + 16) / 32 * 32)), seme, leggero, avanza, &presa)
+            func misura(_ n: Int) -> Int { max(256, min(1024, (n + 16) / 32 * 32)) }
+            let foto = try await lavora(descrizioni.map(Self.pulita), misura(lato), misura(alto ?? lato), seme, leggero, avanza, &presa)
             await chiudi(&presa)
             SegnoChiusura.disegno.riuscito()
             return foto
@@ -97,8 +98,8 @@ actor Pittore {
         await presa.lascia()
     }
 
-    private func lavora(_ frasi: [String], _ lato: Int, _ seme: UInt64, _ leggero: Bool, _ avanza: @Sendable (Int, Int) async -> Void, _ presa: inout PresaAI) async throws -> [Data] {
-        let c = PittoreModello.cartella, tutte = frasi.count, caselle = lato / 16
+    private func lavora(_ frasi: [String], _ largo: Int, _ alto: Int, _ seme: UInt64, _ leggero: Bool, _ avanza: @Sendable (Int, Int) async -> Void, _ presa: inout PresaAI) async throws -> [Data] {
+        let c = PittoreModello.cartella, tutte = frasi.count, colonne = largo / 16, righe = alto / 16, caselle = colonne * righe
         let fermo: () throws -> Void = { try Task.checkCancellation(); try PrimoPiano.controllaAspettando() }
         await avanza(0, tutte)
 
@@ -122,13 +123,13 @@ actor Pittore {
             let z = try await gpu { () -> MLXArray in
                 do {
                     if rete == nil {
-                        let grande = Int64(caselle * caselle) / 1024 * 300     // oltre i 512 punti serve piu' spazio per i conti
+                        let grande = Int64(caselle) * 300 / 1024     // oltre i 512 punti serve piu' spazio per i conti
                         try Self.controlla(Serve.reteAStrati + max(0, grande - 300))
                         let liberi = Livelli.liberiOra / MiB
-                        rete = try PittoreRete(fileRete, testi: letti, caselle: caselle * caselle,
+                        rete = try PittoreRete(fileRete, testi: letti, caselle: caselle,
                                                interi: !leggero && (liberi <= 0 || liberi >= Serve.reteIntera + max(0, grande - 300)), fermo: fermo)
                     }
-                    return try rete!.disegna(i, alto: caselle, largo: caselle, seme: seme &+ UInt64(i), fermo: fermo)
+                    return try rete!.disegna(i, alto: righe, largo: colonne, seme: seme &+ UInt64(i), fermo: fermo)
                 } catch { rete = nil; Memory.clearCache(); throw error }
             }
             compresse.append(z)
@@ -140,9 +141,9 @@ actor Pittore {
         // 3. i colori
         try Self.controlla(Serve.lenteATasselli)
         let foto = try await gpu { () -> [Data] in
-            let liberi = Livelli.liberiOra / MiB, intera = !leggero && (liberi <= 0 || liberi >= Serve.lenteIntera * Int64(lato * lato) / 262_144)
+            let liberi = Livelli.liberiOra / MiB, intera = !leggero && (liberi <= 0 || liberi >= Serve.lenteIntera * Int64(largo * alto) / 262_144)
             let lente = try PittoreLente(c.appendingPathComponent("vae/diffusion_pytorch_model.safetensors"))
-            return try compresse.map { try Self.png(lente.colori($0, tassello: intera ? nil : 32, fermo: fermo), lato) }
+            return try compresse.map { try Self.png(lente.colori($0, tassello: intera ? nil : 32, fermo: fermo), largo, alto) }
         }
         await avanza(tutte, tutte)
         return foto
@@ -163,11 +164,11 @@ actor Pittore {
     /// Un pezzo sulla scheda grafica, col segno solo mentre calcola (SegnoChiusura.swift).
     private func gpu<T>(_ lavoro: () throws -> T) async throws -> T { try await LavoroGPU.rifai(.modello) { try SegnoChiusura.disegno.mentre(lavoro) } }
 
-    private static func png(_ rgb: [UInt8], _ lato: Int) throws -> Data {
+    private static func png(_ rgb: [UInt8], _ largo: Int, _ alto: Int) throws -> Data {
         #if canImport(ImageIO)
         let dati = NSMutableData()
-        if rgb.count == lato * lato * 3, let colori = CGColorSpace(name: CGColorSpace.sRGB), let fonte = CGDataProvider(data: Data(rgb) as CFData),
-           let img = CGImage(width: lato, height: lato, bitsPerComponent: 8, bitsPerPixel: 24, bytesPerRow: lato * 3, space: colori,
+        if rgb.count == largo * alto * 3, let colori = CGColorSpace(name: CGColorSpace.sRGB), let fonte = CGDataProvider(data: Data(rgb) as CFData),
+           let img = CGImage(width: largo, height: alto, bitsPerComponent: 8, bitsPerPixel: 24, bytesPerRow: largo * 3, space: colori,
                              bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.none.rawValue), provider: fonte, decode: nil, shouldInterpolate: false, intent: .defaultIntent),
            let file = CGImageDestinationCreateWithData(dati as CFMutableData, UTType.png.identifier as CFString, 1, nil) {
             CGImageDestinationAddImage(file, img, nil)

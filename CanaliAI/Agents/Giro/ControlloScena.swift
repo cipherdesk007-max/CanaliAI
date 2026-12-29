@@ -75,6 +75,8 @@ struct ControlloScena {
         // i soggetti creati apposta viaggiano dentro la scena: prima si controllano loro, poi valgono come gli altri
         let guasti = SoggettoCreato.guasti(sc.creati)
         if !guasti.isEmpty { return guasti }
+        let posti = sc.guastiPosti
+        if !posti.isEmpty { return posti }
         let cat = catalogo.con(sc.creati)
         var E: [ErroreScena] = []
         func e(_ c: String, _ dove: String, _ che: String = "", avvisa: Bool = false) { E.append(ErroreScena(c, dove, che, avvisa: avvisa)) }
@@ -193,9 +195,9 @@ struct ControlloScena {
         if let te { E += controlla(te, sc) }
         return E
     }
-    /// La forma che pretende la pagina: chi la rompe si scopre qui, e non alla fine sul telefono. I soggetti creati (megabyte di immagini) li ha gia' guardati SoggettoCreato.guasti.
+    /// La forma che pretende la pagina: chi la rompe si scopre qui, e non alla fine sul telefono. I soggetti creati (megabyte di immagini) li ha gia' guardati SoggettoCreato.guasti, i fondali Scena.guastiPosti.
     func forma(_ sc: Scena, tempi te: TempiScena? = nil) -> ErroreScena? {
-        var x = sc
+        var x = sc.senzaFondali
         x.creati = nil
         if let s = schemaScena, let j = try? SchemaJSON.leggi(x.json()), let e = SchemaJSON.errori(j, s).first { return ErroreScena("forma_non_valida", e.dove, "il file ha una forma sbagliata: \(e.dove), \(e.che)") }
         if let te, let s = schemaTempi, let j = try? SchemaJSON.leggi(te.json()), let e = SchemaJSON.errori(j, s).first { return ErroreScena("forma_non_valida", "tempi/" + e.dove, "i tempi hanno una forma sbagliata: \(e.dove), \(e.che)") }

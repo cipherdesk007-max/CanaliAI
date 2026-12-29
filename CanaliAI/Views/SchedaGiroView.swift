@@ -128,6 +128,9 @@ struct MontaggioView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Scena \(n) di \(s.immagini.count)").font(.caption).foregroundStyle(.secondary)
                 Text(f.testo).font(.title3.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+                if let p = s.atti.first(where: { $0.immagini.contains { $0.id == m.id } })?.posto.flatMap({ s.posti?[$0] }) {
+                    Label("Dove: \(p.dice)" + (p.immagine == nil ? "" : ", sfondo disegnato dall'AI"), systemImage: "mountain.2").font(.caption).foregroundStyle(.secondary)
+                }
             }
             if let d = lavoro?.dubbi?[f.id] {
                 HStack(alignment: .firstTextBaseline) {

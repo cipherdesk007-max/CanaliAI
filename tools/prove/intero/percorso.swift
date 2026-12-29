@@ -34,7 +34,7 @@ let E = Etichette()
 @Sendable func py(_ a: [String]) throws { _ = try corri("/usr/bin/env", ["-u", "LD_LIBRARY_PATH", "python3", strumenti.appendingPathComponent("figure.py").path] + a) }
 @Sendable func appoggio() -> String { dove.appendingPathComponent("t-" + UUID().uuidString).path }
 @Sendable func legge(_ p: String) -> Data? { try? Data(contentsOf: URL(fileURLWithPath: p)) }
-@Sendable func butta(_ p: String) { for e in ["", ".png", ".rgb", ".m", ".json", ".jpg", "-m.jpg", "-r.jpg", "-g.json"] { try? FileManager.default.removeItem(atPath: p + e) } }
+@Sendable func butta(_ p: String) { for e in ["", ".png", ".rgb", ".m", ".json", ".jpg", "-m.jpg", "-r.jpg", "-g.json", ".nome"] { try? FileManager.default.removeItem(atPath: p + e) } }
 @Sendable func scontorna(_ x: Data) -> Scontorno? {
     let t = appoggio(); defer { butta(t) }
     struct Misura: Decodable { var w: Int, h: Int, grande: [Int] }
@@ -82,6 +82,26 @@ let figura = F
     for n in e.note { R.scrivi("[Scultore] \(n)") }
     return creati.merging(e.creati) { a, _ in a }
 }
+
+final class Mappe: @unchecked Sendable { private let l = NSLock(); private var n: [Data: Data] = [:]; subscript(_ d: Data) -> Data? { get { l.lock(); defer { l.unlock() }; return n[d] } set { l.lock(); n[d] = newValue; l.unlock() } } }
+let mappeFinte = Mappe()
+let grigiFinti: [UInt8] = (0..<336).flatMap { (y: Int) -> [UInt8] in
+    let v = 4 + 251 * (Double(y) / 336 - 0.45) / 0.55
+    return [UInt8](repeating: UInt8(max(4, v)), count: 224)
+}
+@Sendable func guardaFondale(_ d: Data) async -> Fondali.Visto? {
+    let t = String(decoding: d, as: UTF8.self); defer { butta(t) }
+    guard let j = legge(t + ".jpg"), let rgb = legge(t + ".rgb") else { return nil }
+    mappeFinte[j] = legge(t + ".png")
+    return .init(jpeg: j, rgb: [UInt8](rgb))
+}
+@Sendable func distanzeFinte(_ x: [Data]) async -> [Fondali.Distanza?] { x.map { j in mappeFinte[j].map { Fondali.Distanza(png: $0, grigi: grigiFinti, w: 224, h: 336) } } }
+@Sendable func disegnaFondali(_ testi: [String], _ seme: UInt64) async throws -> [Data] {
+    try testi.map { d in let t = appoggio(); try py(["fondale", d, t]); let v = legge(t + ".nome").map { String(decoding: $0, as: UTF8.self) }; if let v { postiVeri.piu(v) }; R.scrivi("[Pittore] fondale \(AMB["FONDALI"] == "veri" ? v.map { "VERO, fatto prima da Bonsai (\($0))" } ?? "che non ho: lo fa il motore" : "FINTO"): \(d)"); return Data(t.utf8) }
+}
+let postiVeri = Conta()
+var fondali = Fondali(disegna: nil, guarda: guardaFondale, distanze: distanzeFinte, log: { R.scrivi("[Scenografo] \($0)") })
+if AMB["FONDALI"] != nil { fondali.disegna = disegnaFondali }
 
 // MARK: la pagina vera
 
@@ -145,6 +165,10 @@ do {
     if let s = l.scena { l.scena = Compilatore(cat, controllo: g.controllo).diversa(s, da: []).scena; try cartella.salva(l) }
     if !g.frasiDaDisegnare(l).isEmpty { l = try await g.conFigure(l, figura, libreria: nil, riservati: 0); try cartella.salva(l); cat = fisso.senza(l.esclusi).con(l.creati); g = giro(cat) }
     if !(l.senzaImmagine ?? []).isEmpty { l = try await g.conFoto(l) { await foto.crea($0, parti: []) }; try cartella.salva(l); cat = fisso.senza(l.esclusi).con(l.creati); g = giro(cat) }
+    // dove succede ogni atto (AppStore.mettiPosti). FONDALI=finti: mette dietro dei disegni di prova con scritto FINTO, per provare la strada; di solito nessuna immagine, e il posto lo fa la pagina
+    l = try await g.conPosti(l, fondali) { try cartella.salva($0) }; g = giro(cat)
+    dico("posti: " + (l.scena?.posti ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key) \($0.value.dice)\($0.value.immagine == nil ? "" : AMB["FONDALI"] == "veri" ? " (disegno vero)" : " (immagine FINTA)")" }.joined(separator: "; "))
+    guard l.scena?.atti.allSatisfy({ $0.posto != nil }) == true, l.scena?.guastiPosti.isEmpty == true else { rotto("un atto e' rimasto senza posto") }
     if let s = l.scena { await g.ultimaMano(&l); if l.scena != s { try cartella.salva(l) } }
     guard let s0 = l.scena else { rotto("il giro non ha scritto nessuna scena") }
     dico("scritte \(s0.frasi.count) frasi, \(s0.immagini.count) immagini in \(s0.atti.count) atti; figure disegnate: \(disegnate.n.joined(separator: ", ")); dubbi: \(l.dubbi?.count ?? 0)")

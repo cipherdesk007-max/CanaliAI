@@ -35,7 +35,7 @@ struct RaccoltaEsempi: Sendable {
         let r = RicettarioVideo(ricette: ricette).tipo(s.domanda)
         let nomi = ScriptParser.fold(titolo).split { !$0.isLetter }.map(String.init).filter { $0.count >= 4 && !Self.comuni.contains($0) }
         return .init(esempio: .init(id: "mio-" + video.uuidString.lowercased(), titolo: titolo, perche: "L'hai scelto tu." + (r.map { " Tipo di domanda: \($0.nome.lowercased())." } ?? ""), nomi: nomi, ricetta: r?.id, fonti: fonti, mio: true),
-                     scena: s, tempi: tempi, foto: foto, video: video)
+                     scena: s.senzaPosti, tempi: tempi, foto: foto, video: video)
     }
     private static let comuni: Set<String> = ["come", "perche", "cosa", "quando", "quello", "quella", "sono", "fatto", "fatta", "forma", "formano", "funziona", "funzionano", "fanno", "hanno", "della", "delle", "dello", "degli", "nella", "video", "short", "anche", "tutti", "sulla"]
 

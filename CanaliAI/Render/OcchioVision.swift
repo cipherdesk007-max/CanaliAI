@@ -170,6 +170,17 @@ struct OcchioVision: OcchioImmagini {
         let lato = max((m.box[2] - m.box[0]) * Double(grande.width), (m.box[3] - m.box[1]) * Double(grande.height))
         return Scontorno(immagine: ij, maschera: kj, area: m.area, bordi: m.bordi, unico: m.unico, lato: Int(lato), volti: o.volti.count, persone: o.persone.count, testo: o.testo, griglia: griglia, ritaglio: sulNero(i, k).flatMap { jpeg($0, 0.85) }, guasto: pulita?.guasto)
     }
+    /// Un fondale disegnato (Agents/Giro/Fondali.swift): verticale alla misura giusta, JPEG che sta nel tetto, i colori in piccolo e quello che ci vede Vision.
+    static func fondale(_ dati: Data) -> Fondali.Visto? {
+        guard let s = CGImageSourceCreateWithData(dati as CFData, nil), let i = CGImageSourceCreateImageAtIndex(s, 0, nil),
+              abs(Double(i.width * Posto.alto) / Double(i.height * Posto.largo) - 1) < 0.03, let g = disegna(i, Posto.largo, Posto.alto), let p = disegna(i, Fondali.Visto.w, Fondali.Visto.h), let d = p.dataProvider?.data as Data? else { return nil }
+        let tetto = (Posto.pesoMassimo - 100) / 4 * 3      // in base64 pesa un terzo di piu'
+        guard let j = [0.88, 0.75, 0.6, 0.4].lazy.compactMap({ q in jpeg(g, q).flatMap { $0.count <= tetto ? $0 : nil } }).first else { return nil }
+        var rgb: [UInt8] = []; rgb.reserveCapacity(p.width * p.height * 3)
+        for y in 0..<p.height { for x in 0..<p.width { let k = y * p.bytesPerRow + x * 4; rgb += [d[k], d[k + 1], d[k + 2]] } }
+        let (o, _) = osserva(g, conSagoma: false)
+        return .init(jpeg: j, rgb: rgb, volti: o.volti.count, persone: o.persone.count, testo: o.testo, etichette: o.etichette)
+    }
     private static func ripulita(_ i: CGImage, _ sagoma: CGImage) -> (sagoma: CGImage, guasto: RitaglioPulito.Guasto?)? {
         let w = i.width, h = i.height
         guard let a = disegna(i, w, h), let b = disegna(sagoma, w, h, grigio: true), let p = a.dataProvider?.data as Data?, let q = b.dataProvider?.data as Data? else { return nil }

@@ -20,6 +20,7 @@ MASSIMO, SCENA_TOTALE, SCENA_FILE = 40_000_000, 600_000_000, 3000      # byte di
 NOME_FILE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_ .@+-]*(/[A-Za-z0-9_][A-Za-z0-9_ .@+-]*)*\Z")
 ATTO = re.compile(r"^A[0-9]{1,3}\Z")
 CREATO, BASE64 = 3_200_000, re.compile(r"^(data:image/(jpeg|png);base64,)?[A-Za-z0-9+/]+={0,2}\Z")      # come TETTI.foto di cs-creato.js; un oggetto 3D arriva a 2.796.204
+POSTO = 400_000      # come Posto.pesoMassimo nell'app
 FOTO = 6_700_000          # una foto vera nelle scene (`reale`): fino a 5 MB prima del base64, come ImmaginiVere.riempi dell'app
 SPAZIO = 500_000_000      # byte che restano liberi sul Mac dopo aver copiato la pagina
 TENTATIVI = 3             # un atto che fa cadere il programma non si riprova all'infinito
@@ -31,13 +32,13 @@ VIDEO_VIVO = 15 * 60      # l'elenco fermo da tanto: l'app e' chiusa, l'addestra
 
 def _json(x, fondo=0, lungo=0):
     """Solo dati, non troppo annidati ne' con testi enormi: finiscono nella pagina come JSON, mai come codice.
-    Gli oggetti fatti apposta per il video (`creati`) e le foto vere delle scene (spec.shots[].reale) portano con se' immagini e oggetti 3D:
+    Gli oggetti fatti apposta per il video (`creati`), i posti disegnati (`posti`) e le foto vere delle scene (spec.shots[].reale) portano con se' immagini e oggetti 3D:
     li' e solo li' un testo puo' essere lungo (`lungo` caratteri), se e' tutto base64."""
     P.serve(fondo < 24, "scena troppo annidata")
     if isinstance(x, dict):
         for k, v in x.items():
             P.serve(len(k) <= 200, "nome troppo lungo")
-            _json(v, fondo + 1, lungo or {(0, "creati"): CREATO, (3, "reale"): FOTO}.get((fondo, k), 0))
+            _json(v, fondo + 1, lungo or {(0, "creati"): CREATO, (0, "posti"): POSTO, (3, "reale"): FOTO}.get((fondo, k), 0))
     elif isinstance(x, list):
         for v in x:
             _json(v, fondo + 1, lungo)

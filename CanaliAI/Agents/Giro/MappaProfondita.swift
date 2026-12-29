@@ -34,6 +34,14 @@ enum MappaProfondita {
         return allarga(o, dentro, w, h).map { UInt8(min(1, max(0, $0)) * 255 + 0.5) }
     }
 
+    /// La stima di un'immagine intera, senza sagoma: un fondale. nil = tutto alla stessa distanza, o numeri storti.
+    static func intera(_ d: [Float], _ w: Int, _ h: Int) -> [UInt8]? {
+        guard w > 2, h > 2, d.count == w * h, d.allSatisfy(\.isFinite) else { return nil }
+        let v = mediana(d, w, h), o = v.sorted(), lo = o[o.count / 100], hi = o[o.count * 99 / 100]
+        guard hi > 0, hi - lo > 0.05 * abs(hi) else { return nil }
+        return v.map { UInt8(min(1, max(0, ($0 - lo) / (hi - lo))) * 255 + 0.5) }
+    }
+
     private static func mediana(_ d: [Float], _ w: Int, _ h: Int) -> [Float] {
         var o = d, q = [Float](repeating: 0, count: 9)
         for y in 1..<(h - 1) { for x in 1..<(w - 1) {

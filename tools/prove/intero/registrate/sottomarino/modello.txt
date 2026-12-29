@@ -456,3 +456,14 @@ NO
 
 === Immagini | 3af43f3aa74a2899 | Un video spiega: "Come fa un sottomarino a scendere e a risalire?" Sullo schermo c'e' gia'
 NESSUNA
+
+=== Scenografo | 64d7cff178e7888b | Un video spiega: "Come fa un sottomarino a scendere e a risalire?" E' diviso in 8 pezzi: A
+A1 | acqua | giorno | sabbia | sunlit sandy beach with clear water | una spiaggia sabbiosa al sole
+A2 | acqua | giorno | sabbia | sunlit sandy beach with clear water | una spiaggia sabbiosa al sole
+A3 | acqua | giorno | sabbia | sunlit sandy beach with clear water | una spiaggia sabbiosa al sole
+A4 | acqua | giorno | sabbia | sunlit sandy beach with clear water | una spiaggia sabbiosa al sole
+A5 | sottacqua | giorno | roccia | rocky underwater cave with sunlight | una grotta sottomarina rocciosa
+A6 | sottacqua | giorno | roccia | rocky underwater cave with sunlight | una grotta sottomarina rocciosa
+A7 | acqua | giorno | sabbia | sunlit sandy beach with clear water | una spiaggia sabbiosa al sole
+A8 | acqua | giorno | sabbia | sunlit sandy beach with clear water | una spiaggia sabbiosa al sole
+COSA: sottomarino = submarine

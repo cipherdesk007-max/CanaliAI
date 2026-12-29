@@ -103,50 +103,24 @@ Dentro il torace i muscoli tirano e lasciano andare, e muovono le ali. | 4
 Mentre vola sui fiori, il polline si attacca ai peli del corpo. | 5
 Poi l'ape porta il polline sulle zampe di dietro fino all'alveare. | 6
 
-=== Controllore | cb23356db51297b0 | Domanda del video: Come fa un'ape a volare? F3) A ogni colpo le ali si girano e spingono l
-F3) SI
-F4) SI
-F5) SI
-F7) SI
+=== Controllore | 257aab80696e2cd7 | Domanda del video: Come fa un'ape a volare? Frase: A ogni colpo le ali si girano e spingon
+SI
+
+=== Controllore | fd947a745ca5d5c7 | Domanda del video: Come fa un'ape a volare? Frase: Così l'ape sale, anche se le ali sono p
+SI
+
+=== Controllore | c51bb0c4fe955d61 | Domanda del video: Come fa un'ape a volare? Frase: Dentro il torace i muscoli tirano e las
+SI
+
+=== Controllore | 6aba56be9382f655 | Domanda del video: Come fa un'ape a volare? Frase: Poi l'ape porta il polline sulle zampe
+SI
 
 === Immagini | 9f7ced5d55464170 | Domanda del video: Come fa un'ape a volare? F5) Dentro il torace i muscoli tirano e lascia
 
 
-=== Immagini | 934c11125d23783c | Un video spiega: "Come fa un'ape a volare?" Sullo schermo c'e' gia': un'ape. In queste fra
-1 | fiori
-
-=== Scultore | fc0085867783a5b7 | Che cos'e': fiori? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altra
-1
-
-=== Scultore | a6c8d9dac74adc89 | Un video spiega: "Come fa un'ape a volare?" Mentre si vede la figura, la voce dice: "Mentr
-CAPIRE: com'e' fatta
-PARTI: corpo
-PARTI IN INGLESE: main body
-
-=== Scultore | 70883c63a662a9ee | A video explains: "Come fa un'ape a volare?" The narrator says: "Mentre vola sui fiori, il
-NAME: flower
-COLOUR: natural colours
-
-=== Scultore | e4e6f86ca32998f2 | A video explains: "Come fa un'ape a volare?" The picture shows one flower. For each part w
-1. main body | natural | the whole shape
-
-=== Scultore | 10608bc3f7c0ce3b | The main body of a flower (the whole shape): is it on the outside, or hidden inside? Answe
-OUTSIDE
-
-=== Occhio | 06f58320d54e640c | What is shown in this image? Answer only with the English name of the thing, one or two wo
-flower
-
-=== Occhio | 41804bda36fcd39b | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
-1. fiore
-2. SI
-3. SI
-4. NO
-
-=== Occhio | 7309385e274b992f | Oltre a fiori, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'ombra? Ri
-NO
-
-=== Occhio | dbbeca9f52bdc2a1 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
-NO
-
-=== Occhio | 9a744d6fc3047b90 | Questa foto mostra fiori. Trova queste sue parti: corpo. Salta quelle che non si vedono. N
-[]
+=== Scenografo | 845f884a98334f7e | Un video spiega: "Come fa un'ape a volare?" E' diviso in 4 pezzi: A1: Come fa un'ape a vol
+A1 | cielo | giorno | aria | blue sky with flying bee | un cielo azzurro con un'ape che vola
+A2 | cielo | giorno | aria | blue sky with flying bee | un cielo azzurro con un'ape che vola
+A3 | cielo | giorno | aria | blue sky with flying bee | un cielo azzurro con un'ape che vola
+A4 | terra | giorno | erba | green field with flowers | un prato verde con fiori
+COSA: come fa un'ape a volare = how a bee flies

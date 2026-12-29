@@ -70,6 +70,8 @@ struct Scena: Codable, Hashable, Sendable {
     }
     struct Atto: Codable, Hashable, Sendable {
         var id: String, causa: String, continua: Bool
+        /// Dove succede (Posto.swift). nil = come l'atto prima.
+        var posto: String? = nil
         var stato: [String: [String: Valore]] = [:], frasi: [Frase] = []
         var immagini: [Immagine] { frasi.flatMap(\.immagini) }
     }
@@ -81,6 +83,8 @@ struct Scena: Codable, Hashable, Sendable {
     var fatti: [Fatto], soggetti: [String: Soggetto], atti: [Atto]
     /// I soggetti creati apposta per questo video, con tutto quello che serve a disegnarli. nil = solo pezzi del catalogo.
     var creati: [String: SoggettoCreato]? = nil
+    /// I posti del video. nil = fatto prima dei posti: la pagina mette una stanza.
+    var posti: [String: Posto]? = nil
 
     var frasi: [Frase] { atti.flatMap(\.frasi) }
     var immagini: [Immagine] { atti.flatMap(\.immagini) }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Il disegnatore, la sagoma e il ritaglio finti (al posto di Pittore e Vision): immagini semplici ma vere. Solo PIL e numpy, nessun caso: la stessa cosa da' sempre gli stessi punti.
-  figure.py disegna FUORI.png DESCRIZIONE      figure.py sagoma FOTO FUORI(.rgb .m .json)      figure.py taglia FOTO MASCHERA.m LATO x0 y0 x1 y1 FUORI      figure.py pezzo FOTO x0 y0 x1 y1 FUORI"""
-import colorsys, json, sys, zlib
+  figure.py disegna FUORI.png DESCRIZIONE      figure.py sagoma FOTO FUORI(.rgb .m .json)      figure.py taglia FOTO MASCHERA.m LATO x0 y0 x1 y1 FUORI      figure.py pezzo FOTO x0 y0 x1 y1 FUORI      figure.py fondale DESCRIZIONE FUORI(.jpg .rgb .png)"""
+import colorsys, json, os, re, sys, zlib
 import numpy as np
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
@@ -9,14 +9,28 @@ from PIL.PngImagePlugin import PngInfo
 
 # I disegni veri del nostro disegnatore, fatti sul Mac: figure/NOME.jpg con la sua sagoma NOME.m.png. Lo spaccato e' NOME-dentro: se non c'e' si torna al disegno finto, che si vede che e' finto.
 VERE = Path(__file__).resolve().parent / "figure"
-NOMI = {"submarine": "sottomarino", "pyramid": "piramide", "heart": "cuore", "bee": "ape", "refrigerator": "frigo", "fridge": "frigo", "eye": "occhio", "eyeball": "occhio", "engine": "motore", "bread": "pane", "compressor": "motore"}
+NOMI = {"submarine": "sottomarino", "pyramid": "piramide", "heart": "cuore", "bee": "ape", "refrigerator": "frigo", "fridge": "frigo", "eye": "occhio", "eyeball": "occhio", "engine": "motore", "bread": "pane", "compressor": "motore",
+        "sled": "slitta", "block": "blocco", "ramp": "rampa", "boat": "barca", "flower": "fiore", "pipe": "tubo", "tube": "tubo", "door": "porta", "ice": "cristallo", "crystal": "cristallo", "hail": "grandine", "hailstone": "grandine", "chisel": "scalpello"}      # chisel: ha disegnato un martello. L'occhio lo dice nelle risposte registrate
 
 
 def vera(nome, t):
     n = next((v for k, v in NOMI.items() if nome.split() and nome.split()[-1] == k or f" {k} " in f" {nome} "), None)
     if n and ("cutaway" in t or "sliced exactly in half" in t) and n not in ("piramide", "motore"):      # questi due sono gia' disegni aperti
         n += "-dentro"
+    if n and "the classic, most typical" in t and (VERE / f"{n}-rifatta.jpg").exists():      # il secondo tentativo
+        n += "-rifatta"
     return n if n and (VERE / f"{n}.jpg").exists() else None
+
+
+# I posti veri, disegnati da Bonsai sul Mac coi testi di Fondali.testo e il nome inglese scritto a mano (nota: non quello scelto dall'app in quel giro). Si prende quello che somiglia al testo chiesto: tipo di suolo e parole. Nessuno che somiglia = nessun disegno, e il posto lo fa il motore.
+POSTI = [("spazio", ("space", "nebula", "stars")), ("dentro-il-corpo", ("blood vessel", "artery", "vein")), ("fondale-marino", ("seabed",)), ("temporale-mare", ("stormy", "storm", "thunderclouds?")), ("cucina", ("kitchen",)), ("laboratorio", ("laboratory", "laboratories")), ("officina", ("workshop", "garage", "factory", "engine room")),
+         ("prato-fiorito", ("flower", "meadow", "garden")), ("montagna-neve", ("snow", "glacier", "ice field")), ("citta-antica", ("ancient roman", "roman city", "ancient city")), ("bosco", ("forest", "woodland")), ("deserto-cava", ("quarry",)), ("deserto", ("desert", "dunes"))]
+
+
+def posto(t):
+    n = t.split(",")[0]
+    k = next((k for k, w in POSTI if re.search(r'\b(?:' + '|'.join(w) + r')s?\b', n.lower())), "fondale-marino" if "seabed" in t else None)
+    return VERE / "posti" / f"{k}.jpg" if k else None
 
 
 def cornice(n, cosa, fondo, lato=512):
@@ -62,7 +76,7 @@ def disegna(fuori, testo):
     nome = (t.split("single ", 1)[-1] if "single " in t else t.removeprefix("a ")).split(",")[0].split(" seen from")[0].split(" sliced exactly")[0]
     if v := vera(nome, t):
         i, m = cornice(v, VERE / f"{v}.jpg", (255, 255, 255)), cornice(v, VERE / f"{v}.m.png", 0)
-        if fondo != (255, 255, 255):
+        if fondo != (255, 255, 255) or min(i.getpixel((m.getbbox()[0], m.getbbox()[1]))) < 235:      # un disegno su grigio, tagliato stretto: il grigio non e' della cosa
             i = Image.composite(i, Image.new("RGB", i.size, fondo), m)
         x = PngInfo()
         x.add_text("figura", v)
@@ -112,6 +126,31 @@ def sagoma(foto, fuori):
     json.dump({"w": i.width, "h": i.height, "grande": list(Image.open(foto).size)}, open(fuori + ".json", "w"))
 
 
+def fondale(testo, fuori):
+    """Un posto FINTO, con scritto sopra che e' finto: serve a provare la strada (misure, distanze, scena), non a giudicare come viene.
+    FONDALE=immagine.jpg nell'ambiente: quella al suo posto (un disegno vero fatto prima dal nostro disegnatore). La mappa delle distanze resta finta."""
+    t, (W, H) = testo.lower(), (448, 672)
+    cielo, terra = next(((np.array(a), np.array(b)) for k, a, b in (("seabed", (30, 120, 170), (190, 176, 130)), ("water", (120, 190, 235), (24, 92, 140)), ("tiled", (232, 226, 214), (176, 190, 196)), ("wooden", (236, 220, 196), (160, 112, 70)),
+        ("sand", (250, 196, 130), (212, 160, 96)), ("snow", (150, 196, 235), (232, 240, 248)), ("grass", (130, 196, 245), (96, 150, 66)), ("space", (30, 22, 70), (90, 50, 130))) if k in t), (np.array((130, 180, 230)), np.array((120, 104, 90))))
+    y, x = np.mgrid[0:H, 0:W]; v, u = y / H, x / W; o = 0.45 + 0.02 * np.sin(u * 7)
+    p = np.where((v < o)[..., None], cielo * (0.62 + 0.45 * v / 0.45 + 0.12 * u)[..., None], terra * (1.05 - 0.55 * (v - 0.45) + 0.05 * np.sin(x / 9 + y / 5))[..., None])
+    i = Image.fromarray(np.clip(p, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(i)
+    for k in range(4): d.polygon([(k * 130 - 60, 300), (k * 130 + 40, 235 - 12 * (k % 2)), (k * 130 + 150, 300)], fill=tuple(int(c * 0.7) for c in cielo))
+    d.text((12, 12), "FONDALE FINTO", fill=(255, 255, 255))
+    if os.environ.get("FONDALE"):
+        i = Image.open(os.environ["FONDALE"]).convert("RGB").resize((W, H), Image.LANCZOS)
+    vero = os.environ.get("FONDALI") == "veri"
+    if vero:      # la distanza non c'e': l'orizzonte lo trova l'app dai colori, come quando il Profondimetro non risponde
+        f = posto(testo)
+        if not f:
+            print("niente", file=sys.stderr)
+            return
+        i = Image.open(f).convert("RGB")
+        open(fuori + ".nome", "w").write(f.stem)
+    i.save(fuori + ".jpg", quality=88); open(fuori + ".rgb", "wb").write(i.resize((96, 144), Image.BOX).tobytes())
+    if not vero: Image.fromarray(np.clip(np.where(v < o, 4, 4 + 251 * (v - 0.45) / 0.55), 0, 255).astype(np.uint8)).resize((224, 336)).save(fuori + ".png")
+
+
 def riquadro(s, b): return tuple(round(max(0, min(1, float(x))) * s[k % 2]) for k, x in enumerate(b))
 
 
@@ -131,3 +170,5 @@ elif a[0] == "taglia":
 elif a[0] == "pezzo":
     i = Image.open(a[1]).convert("RGB"); b = [float(x) for x in a[2:6]]
     i = i.crop(riquadro(i.size, (b[0] - .03, b[1] - .03, b[2] + .03, b[3] + .03))); i.thumbnail((320, 320)); i.save(a[6], "JPEG", quality=85)
+elif a[0] == "fondale":
+    fondale(a[1], a[2])

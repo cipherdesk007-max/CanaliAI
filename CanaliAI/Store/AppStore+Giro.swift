@@ -148,6 +148,7 @@ extension AppStore {
             }
             await disegnaMancanti(&l, cartella: cartella, team: squadra)      // le cose nominate che la figura non sa mostrare (AppStore+Creati.swift)
             await riempiBuchi(&l, id: p.id, cartella: cartella, team: squadra)      // quello che manca lo scrive nel laboratorio (AppStore+Componenti.swift)
+            await mettiPosti(&l, cartella: cartella, team: squadra)      // dove succede ogni atto, col fondale disegnato (AppStore+Fondali.swift)
             // due immagini di fila non sono mai uguali
             if let s = l.scena { await g.ultimaMano(&l); if l.scena != s { try cartella.salva(l) } }
             // come vuoi le figure: per ultimo, quando ci sono tutte
@@ -203,6 +204,7 @@ extension AppStore {
                     if let s = l.scena { l.scena = Compilatore(g.catalogo, controllo: g.controllo).diversa(s, da: Array(altri)).scena; try cartella.salva(l) }
                     await disegnaMancanti(&l, cartella: cartella, team: team)
                     await riempiBuchi(&l, id: p.id, cartella: cartella, team: team)
+                    await mettiPosti(&l, cartella: cartella, team: team)
                     p.giro = true
                     applica(l, a: &p)
                 } catch ErroreGiro.nonSo(let s) { togliGiro(p.id); fuoriCatalogo(&p, s) } catch { togliGiro(p.id); throw error }

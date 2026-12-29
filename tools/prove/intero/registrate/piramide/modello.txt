@@ -109,20 +109,44 @@ Le rampe vengono tolte e la piramide brilla al sole. | 12
 Ci lavorano circa 20000 operai per circa 20 anni. | 15
 Così, blocco dopo blocco, le slitte e le rampe hanno alzato la piramide di Cheope. | 10
 
-=== Controllore | 40f7bbb819a7ce9a | Domanda del video: Come e' stata costruita la piramide di Cheope? F2) La piramide di Cheop
-F2) SI
-F3) SI
-F4) SI
-F5) SI
-F6) SI
-F7) SI
-F8) SI
-F9) SI
-F10) SI
-F11) SI
-F12) SI
-F13) SI
-F14) SI
+=== Controllore | c547c55ba6fef343 | Domanda del video: Come e' stata costruita la piramide di Cheope? Frase: La piramide di Ch
+SI
+
+=== Controllore | eae0887900d10ebd | Domanda del video: Come e' stata costruita la piramide di Cheope? Frase: Ogni blocco pesa
+SI
+
+=== Controllore | 03fe8ba4cc9050a1 | Domanda del video: Come e' stata costruita la piramide di Cheope? Frase: Prima gli operai
+SI
+
+=== Controllore | a89ff3b517ec7826 | Domanda del video: Come e' stata costruita la piramide di Cheope? Frase: Poi tagliano la p
+SI
+
+=== Controllore | e8a7fae700f28c35 | Domanda del video: Come e' stata costruita la piramide di Cheope? Frase: Il granito delle
+SI
+
+=== Controllore | 11a6006f80d52608 | Domanda del video: Come e' stata costruita la piramide di Cheope? Frase: Gli operai carica
+SI
+
+=== Controllore | 590896afc6dc762d | Domanda del video: Come e' stata costruita la piramide di Cheope? Frase: La sabbia viene b
+SI
+
+=== Controllore | f0cb9ee307e22b4c | Domanda del video: Come e' stata costruita la piramide di Cheope? Frase: Per salire si usa
+SI
+
+=== Controllore | 15bc566d78151d05 | Domanda del video: Come e' stata costruita la piramide di Cheope? Frase: Quando la piramid
+SI
+
+=== Controllore | dd1f315f41dc5086 | Domanda del video: Come e' stata costruita la piramide di Cheope? Frase: Alla fine i grado
+SI
+
+=== Controllore | a5fc2444f3548f7a | Domanda del video: Come e' stata costruita la piramide di Cheope? Frase: Le rampe vengono
+SI
+
+=== Controllore | cebc678c63363f90 | Domanda del video: Come e' stata costruita la piramide di Cheope? Frase: Ci lavorano circa
+SI
+
+=== Controllore | af4a1fb8208e8619 | Domanda del video: Come e' stata costruita la piramide di Cheope? Frase: Così, blocco dopo
+SI
 
 === Immagini | 77175af3b5edda58 | Un video spiega: "Come e' stata costruita la piramide di Cheope?" Sullo schermo c'e' gia':
 6 | slitte
@@ -278,22 +302,7 @@ NO
 []
 
 === Occhio | da28ca5260641d05 | What is shown in this image? Answer only with the English name of the thing, one or two wo
-chisel
-
-=== Occhio | 45ad98e02161b2fc | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
-1. scalpello
-2. SI
-3. SI
-4. NO
-
-=== Occhio | c43bf790dc60d1a2 | Oltre a scalpelli, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'ombra
-NO
-
-=== Occhio | 6a493608aa6fab44 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
-NO
-
-=== Occhio | 229965af83a5992c | Questa foto mostra scalpelli. Trova queste sue parti: blocchi. Salta quelle che non si ved
-[]
+hammer
 
 === Occhio | 621312f2503aa9ed | What is shown in this image? Answer only with the English name of the thing, one or two wo
 sled
@@ -312,3 +321,28 @@ NO
 
 === Occhio | 6b51439681018fca | Questa foto mostra uno slitte. Trova queste sue parti: blocchi. Salta quelle che non si ve
 []
+
+=== Scenografo | c087e3231476cfbb | Un video spiega: "Come e' stata costruita la piramide di Cheope?" E' diviso in 7 pezzi: A1
+A1 | terra | giorno | roccia | limestone quarry with large blocks | una cava di pietra con grandi blocchi
+A2 | terra | giorno | roccia | limestone quarry with large blocks | una cava di pietra con grandi blocchi
+A3 | acqua | giorno | sabbia | riverbank with boats and sand | una riva di fiume con barche e sabbia
+A4 | terra | giorno | sabbia | desert sand with wet tracks | un deserto di sabbia con tracce bagnate
+A5 | terra | giorno | sabbia | desert sand with long ramps | un deserto di sabbia con lunghe rampe
+A6 | terra | giorno | roccia | limestone pyramid with smooth steps | una piramide di calcare con gradini lisci
+A7 | terra | giorno | sabbia | desert sand with ancient ruins | un deserto di sabbia con rovine antiche
+COSA: piramide di Cheope = Cheops pyramid
+
+=== Occhio | fbd1da57eb0da87f | Che cosa si vede in questa immagine? Rispondi solo col nome della cosa in italiano, una o
+martello
+
+=== Occhio | da28ca5260641d05 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+metal cap
+
+=== Occhio | fbd1da57eb0da87f | Che cosa si vede in questa immagine? Rispondi solo col nome della cosa in italiano, una o
+tappo di metallo
+
+=== Riparatore | b4093a4b040350e4 | creato_barche = un barche - creato_barche.insieme (un barche): allinea, assorbe, cade, for
+I16) slitte | schema.p2 | propaga | prima: slitte sopra rampe, insieme | dopo: slitte sopra rampe, insieme | medio
+
+=== Riparatore | c34f954c612c8f2b | creato_barche = un barche - creato_barche.insieme (un barche): allinea, assorbe, cade, for
+I16) slitte | schema.p2 | propaga | prima: prima: slitte sopra rampe, insieme | dopo: slitte sopra rampe, insieme | medio

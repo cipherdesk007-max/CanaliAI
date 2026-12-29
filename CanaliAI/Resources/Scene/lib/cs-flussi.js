@@ -74,7 +74,7 @@ export function flussi(ctx, g) {
     if (/_dentro$/.test(ctx.nome || '') && v?.mare !== 'sotto') return; // lo spaccato si guarda da vicino: la riga del mare gli passerebbe sopra
     const T = box('insieme'), ts = T.getSize(V()), tc = T.getCenter(V()), f = Math.abs(Math.sin(a)) * ts.x + Math.abs(Math.cos(a)) * ts.z, alto = Math.min(1.2, Math.max(0.6, 0.5 * ts.y)), riga = -0.08 * ts.y;
     const [y, velo] = e === 'galleggia' ? [riga, v?.mare ? 1 : smoothstep(0, 0.3, k)] : e === 'solleva' && v?.mare === 'sotto' ? [alto + riga, 1] : v?.mare === 'sotto' ? [9, 1] : [riga, 1];
-    mare.visible = true; uA.uTi.value = colAcqua; uA.uT.value = t; uA.uK.value = velo; uA.uFo.value = v?.mare === 'sotto' && e !== 'solleva' ? 1 : 0; mare.rotation.y = a; mare.position.set(tc.x + Math.sin(a) * (f / 2 + 0.2), c0 + (y === 9 ? 5 : y), tc.z + Math.cos(a) * (f / 2 + 0.2));
+    mare.visible = true; uA.uTi.value = colAcqua; uA.uT.value = t; uA.uK.value = velo * (v?.immerso ? 0.6 : 1); mare.scale.setScalar(v?.mare === 'sotto' ? 1.7 : 1); uA.uFo.value = v?.mare === 'sotto' && e !== 'solleva' ? 1 : 0; mare.rotation.y = a; mare.position.set(tc.x + Math.sin(a) * (f / 2 + 0.2), c0 + (y === 9 ? 5 : y), tc.z + Math.cos(a) * (f / 2 + 0.2));
   };
   return (S, box, t, az = 0, v = null, c0 = 0) => {
     mare.visible = false; acqua(S, box, t, az * Math.PI / 180, v, c0);

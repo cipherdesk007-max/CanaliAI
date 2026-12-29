@@ -70,11 +70,32 @@ enum RitaglioPulito {
             out.chiusi += Double(g.count) / prima
         }
 
+        // 5. una cosa colorata sul bianco: il chiaro senza colore che si vede fra le sue stecche, o in una striscia lungo il bordo, e' il fondo con la sua ombra, non lei.
+        // Vale solo se lei di chiaro senza colore non ne ha quasi (un metallo, una vela, un'ala restano come sono)
+        if bianco {
+            func piano(_ i: Int) -> Bool { let x = i % w, y = i / w; return x > 0 && y > 0 && x < w - 1 && y < h - 1 && abs(luce[i + 1] - luce[i - 1]) + abs(luce[i + w] - luce[i - w]) < 0.055 }
+            let ora = m, dentro = Double(max(1, ora.reduce(0) { $0 + ($1 ? 1 : 0) }))
+            let veli = gruppi { ora[$0] && luce[$0] > 0.84 && luce[$0] < 1.03 && scarto[$0] < 9 && piano($0) }
+            let suoi = Double(ora.indices.reduce(0) { $0 + (ora[$1] && luce[$1] > 0.6 && scarto[$1] < 14 ? 1 : 0) } - veli.reduce(0) { $0 + $1.count })
+            if suoi < 0.1 * dentro {
+                for g in veli where Double(g.count) > 0.01 * dentro { for i in g { m[i] = false } }
+                // dal bordo verso dentro, finche' e' chiaro e senza colore
+                var fila = m.indices.filter { i in guard m[i] else { return false }; var f = false; vicini(i) { if !m[$0] { f = true } }; return f }
+                for _ in 0..<max(4, min(w, h) / 40) { var poi: [Int] = []; for i in fila where m[i] && luce[i] > 0.62 && scarto[i] < 12 { m[i] = false; vicini(i) { if m[$0] { poi.append($0) } } }; fila = poi }
+            }
+            // l'ombra azzurrina del cielo, attaccata di lato in basso a una cosa che azzurra non e'
+            func azzurra(_ i: Int) -> Bool { luce[i] > 0.45 && luce[i] < 0.97 && scarto[i] > 9 && scarto[i] < 34 && liscia[i * 3 + 2] > liscia[i * 3 + 1] + 4 && liscia[i * 3 + 1] > liscia[i * 3] + 4 }
+            let adesso = m, blu = gruppi { adesso[$0] && azzurra($0) }, tutte = Double(blu.reduce(0) { $0 + $1.count })
+            if tutte < 0.05 * dentro {
+                for g in blu where Double(g.count) > 0.003 * dentro && inFondo(g) && g.contains(where: { i in var f = false; vicini(i) { if !adesso[$0] { f = true } }; return f }) { for i in g { m[i] = false } }
+            }
+        }
+
         // le briciole allargherebbero la cornice del ritaglio
         let pezzi = gruppi({ m[$0] }), grosso = pezzi.map(\.count).max() ?? 0
         for g in pezzi where g.count * 60 < grosso { for i in g { m[i] = false } }
 
-        // 5. il bordo si vede? Si guarda quanto cambia l'immagine li' attorno
+        // 6. il bordo si vede? Si guarda quanto cambia l'immagine li' attorno
         var giro = 0, deboli = 0
         for i in 0..<n where m[i] && i % 2 == 0 {
             let x = i % w, y = i / w

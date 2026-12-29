@@ -107,19 +107,20 @@ NO
 []
 
 === Occhio | 9c4fe1959f84d871 | What is shown in this image? Answer only with the English name of the thing, one or two wo
-hail
+white ball
 
-=== Occhio | c0a93bc6417cf026 | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
-1. grandine
-2. SI
-3. SI
-4. NO
+=== Scenografo | 81ee624cd3571197 | Un video spiega: "Come nasce un fulmine?" E' diviso in 4 pezzi: A1: Come nasce un fulmine?
+A1 | cielo | giorno | nessuna | clear blue sky | cielo azzurro
+A2 | cielo | giorno | nessuna | clear blue sky | cielo azzurro
+A3 | cielo | giorno | nessuna | clear blue sky | cielo azzurro
+A4 | terra | giorno | erba | green grassy field | campo erboso
+COSA: fulmine = lightning
 
-=== Occhio | b3e0d86ae4469fcc | Oltre a un grandine, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'omb
-NO
+=== Occhio | a03a122ccf4f9823 | Che cosa si vede in questa immagine? Rispondi solo col nome della cosa in italiano, una o
+palla bianca
 
-=== Occhio | 5cb19430b91b93e8 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
-NO
+=== Occhio | 9c4fe1959f84d871 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+white ball
 
-=== Occhio | e3690358fb2ef9b9 | Questa foto mostra un grandine. Trova queste sue parti: corpo. Salta quelle che non si ved
-[]
+=== Occhio | a03a122ccf4f9823 | Che cosa si vede in questa immagine? Rispondi solo col nome della cosa in italiano, una o
+palla bianca

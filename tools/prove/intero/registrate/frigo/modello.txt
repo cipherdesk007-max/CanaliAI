@@ -347,3 +347,10 @@ NO
 
 === Occhio | f71f46291044ffe1 | Describe in at most 15 words what is visible in this picture: only shapes, colours and ope
 A single clean object with a clear shape.
+
+=== Scenografo | 1562f4c4209a981b | Un video spiega: "Come fa un frigorifero a raffreddare?" E' diviso in 4 pezzi: A1: Come fa
+A1 | stanza | giorno | legno | wooden attic with round windows | una soffitta di legno
+A2 | stanza | giorno | metallo | metal kitchen with stainless steel fridge | una cucina in metallo con frigorifero in acciaio
+A3 | stanza | giorno | metallo | metal kitchen with stainless steel fridge | una cucina in metallo con frigorifero in acciaio
+A4 | stanza | giorno | metallo | metal kitchen with stainless steel fridge | una cucina in metallo con frigorifero in acciaio
+COSA: frigorifero = refrigerator

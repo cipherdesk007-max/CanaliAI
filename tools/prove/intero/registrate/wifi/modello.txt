@@ -256,3 +256,9 @@ NO
 
 === Occhio | 0f3bf416552414a0 | Questa foto mostra un mattone. Trova queste sue parti: corpo. Salta quelle che non si vedo
 []
+
+=== Scenografo | 04b97c17f8330f3b | Un video spiega: "Perché il wi-fi passa attraverso i muri?" E' diviso in 3 pezzi: A1: Perc
+A1 | stanza | giorno | legno | wooden room with open walls | una stanza di legno con muri aperti
+A2 | stanza | giorno | legno | wooden room with thick walls | una stanza di legno con muri spessi
+A3 | stanza | giorno | metallo | metal room with steel walls | una stanza di metallo con muri in acciaio
+COSA: wi-fi = wireless

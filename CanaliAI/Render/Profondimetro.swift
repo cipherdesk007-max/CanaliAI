@@ -24,14 +24,24 @@ enum Profondimetro {
         return mappe
     }
 
-    private static func tutte(_ figure: [Scontorno], _ u: URL) -> [Data?] {
+    /// Lo stesso per un'immagine intera, senza sagoma: un fondale (Agents/Giro/Fondali.swift).
+    static func intere(_ jpeg: [Data]) async -> [Fondali.Distanza?] {
+        let niente = [Fondali.Distanza?](repeating: nil, count: jpeg.count)
+        guard jpeg.contains(where: { !$0.isEmpty }), let u = modello, (try? await MLXEngine.shared.cediSeNonFermato()) != nil else { return niente }
+        let mappe = await Task.detached(priority: .userInitiated) { ognuna(jpeg, u, intera) }.value
+        await MLXEngine.shared.fine3D()
+        return mappe
+    }
+
+    private static func tutte(_ figure: [Scontorno], _ u: URL) -> [Data?] { ognuna(figure, u, mappa) }
+    private static func ognuna<T, R>(_ figure: [T], _ u: URL, _ mappa: (T, MLModel) -> R?) -> [R?] {
         let inizio = Date(), c = MLModelConfiguration()
         c.computeUnits = .cpuAndNeuralEngine
         let m: MLModel
         do { m = try MLModel(contentsOf: u, configuration: c) } catch { AppStore.diary("Profondita': il modello non si apre (\(error.localizedDescription))"); return figure.map { _ in nil } }
         let aperto = Date()
         let mappe = figure.map { f in autoreleasepool { mappa(f, m) } }
-        AppStore.diary("Profondita': \(mappe.filter { $0 != nil }.count) figure su \(figure.count), aperto in \(Int(aperto.timeIntervalSince(inizio) * 1000)) ms, misurate in \(Int(Date().timeIntervalSince(aperto) * 1000)) ms")
+        AppStore.diary("Profondita': \(mappe.filter { $0 != nil }.count) immagini su \(figure.count), aperto in \(Int(aperto.timeIntervalSince(inizio) * 1000)) ms, misurate in \(Int(Date().timeIntervalSince(aperto) * 1000)) ms")
         return mappe
     }
 
@@ -41,6 +51,13 @@ enum Profondimetro {
               let d = (try? m.prediction(from: e))?.featureValue(for: "depth")?.imageBufferValue, let stima = legge(d, q),
               let g = MappaProfondita.pulita(stima, sagoma.map { Float($0) / 255 }, q.w, q.h) else { return nil }
         return png(g, q.w, q.h)
+    }
+
+    private static func intera(_ d: Data, _ m: MLModel) -> Fondali.Distanza? {
+        guard let i = immagine(d), let q = MappaProfondita.posto(i.width, i.height), let b = quadro(i, nil, q), let e = try? MLDictionaryFeatureProvider(dictionary: ["image": MLFeatureValue(pixelBuffer: b)]),
+              let z = (try? m.prediction(from: e))?.featureValue(for: "depth")?.imageBufferValue, let stima = legge(z, q),
+              let g = MappaProfondita.intera(stima, q.w, q.h), let p = png(g, q.w, q.h) else { return nil }
+        return .init(png: p, grigi: g, w: q.w, h: q.h)
     }
 
     private static func immagine(_ d: Data) -> CGImage? { CGImageSourceCreateWithData(d as CFData, nil).flatMap { CGImageSourceCreateImageAtIndex($0, 0, nil) } }
@@ -57,7 +74,7 @@ enum Profondimetro {
     }
 
     /// La figura al suo posto, su bianco pulito: ombre e aloni del fondo il modello li prenderebbe per un pavimento.
-    private static func quadro(_ i: CGImage, _ sagoma: [UInt8], _ q: (x: Int, y: Int, w: Int, h: Int)) -> CVPixelBuffer? {
+    private static func quadro(_ i: CGImage, _ sagoma: [UInt8]?, _ q: (x: Int, y: Int, w: Int, h: Int)) -> CVPixelBuffer? {
         var nuovo: CVPixelBuffer?
         let W = MappaProfondita.larga, H = MappaProfondita.alta
         guard CVPixelBufferCreate(nil, W, H, kCVPixelFormatType_32BGRA, [kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any]()] as CFDictionary, &nuovo) == kCVReturnSuccess, let b = nuovo else { return nil }
@@ -69,6 +86,7 @@ enum Profondimetro {
         c.fill(CGRect(x: 0, y: 0, width: W, height: H))
         c.interpolationQuality = .high
         c.draw(i, in: CGRect(x: q.x, y: H - q.y - q.h, width: q.w, height: q.h))     // CoreGraphics conta dal basso
+        guard let sagoma else { return b }
         for y in 0..<q.h {
             let r = (base + (y + q.y) * passo).assumingMemoryBound(to: UInt8.self)
             for x in 0..<q.w { let a = Int(sagoma[y * q.w + x]); for k in 0..<3 { let j = (x + q.x) * 4 + k; r[j] = UInt8((Int(r[j]) * a + 255 * (255 - a)) / 255) } }

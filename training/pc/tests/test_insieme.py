@@ -216,6 +216,11 @@ class Insieme(Base):
         for x in (scena(dati=grosso + "<"), scena(dati="A" * 3_200_001), scena(dati="parola " * 4000), {"atti": [{"testo": grosso}]}, {"altro": {"creati": grosso}}):
             with self.assertRaises(P.NonValido):
                 atti._json(x)
+        posto = lambda x: {"posti": {"P1": {"immagine": "data:image/jpeg;base64," + x}}}  # noqa: E731     i posti disegnati (Posto.swift)
+        atti._json(posto("AbC+" * 90_000))
+        for x in (posto("AbC+" * 100_000), posto("parola " * 4000)):
+            with self.assertRaises(P.NonValido):
+                atti._json(x)
         foto = lambda k, x: {"spec": {"shots": [{"reale": [{k: x}]}]}}  # noqa: E731     foto vere dei video lunghi: src, maschera e fotogrammi
         for k, x in (("src", "data:image/jpeg;base64," + grosso), ("maschera", "data:image/jpeg;base64," + grosso), ("foto", ["data:image/jpeg;base64," + grosso] * 3)):
             atti._json(foto(k, x))

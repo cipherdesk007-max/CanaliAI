@@ -13,19 +13,23 @@ struct CartellaGiro: Sendable {
     func leggi<T: Decodable>(_ t: T.Type, _ n: String) -> T? { (try? Data(contentsOf: file(n))).flatMap { try? JSONDecoder().decode(t, from: $0) } }
     func togli(_ n: String) { try? FileManager.default.removeItem(at: file(n)) }
 
-    /// Un oggetto 3D pesa tre megabyte e sta sia fra i creati del lavoro sia nella sua scena: nel file del lavoro si scrive una volta sola, e qui torna al suo posto. scena.json resta intera: e' quella che si disegna.
+    /// Un oggetto 3D pesa tre megabyte e sta sia fra i creati del lavoro sia nella sua scena (lo stesso i fondali dei posti): nel file del lavoro si scrive una volta sola, e qui torna al suo posto. scena.json resta intera: e' quella che si disegna.
     var lavoro: Giro.Lavoro? {
         guard var l = leggi(Giro.Lavoro.self, "lavoro.json") else { return nil }
         if let s = l.scena, s.creati == nil, let C = l.creati {
             let u = Set(s.soggetti.values.map(\.costruttore)), c = C.filter { u.contains($0.key) }
             if !c.isEmpty { l.scena?.creati = c }
         }
+        if l.posti != nil { l.scena = l.scena?.con(l.posti) }
         return l
     }
     func salva(_ l: Giro.Lavoro) throws {
+        // chi ha riscritto la scena puo' aver perso i posti: si rimettono qui, per tutti
         var x = l
+        let intera = l.scena?.con(l.posti)
         if let s = l.scena, let c = s.creati, let C = l.creati, case let u = Set(s.soggetti.values.map(\.costruttore)), c == C.filter({ u.contains($0.key) }) { x.scena?.creati = nil }
-        try scrivi(x, "lavoro.json"); if let s = l.scena { try scrivi(s, "scena.json") }
+        if l.posti != nil { x.scena = x.scena?.senzaPosti }
+        try scrivi(x, "lavoro.json"); if let s = intera { try scrivi(s, "scena.json") }
     }
 
     /// Impronta di un contenuto (FNV-1a a 64 bit): dice se un pezzo gia' fatto vale ancora. Non serve alla sicurezza.

@@ -25,6 +25,8 @@ function flusso(K, c, nome, forza = () => 1) {
   return (u, t) => L.forEach((m, i) => { const x = (t * 0.34 + i / n) % 1, e = Math.min(1, x * 9, (1 - x) * 9) * c01((u - x) * 14 + 0.5) * forza(x); m.visible = e > 0.03; if (!m.visible) return; c.getPoint(x, m.position); if (onde) m.quaternion.setFromUnitVectors(giu3, c.getTangent(x)); else m.position.add(V(0.16 * Math.sin(i * 2.4), 0.16 * Math.cos(i * 3.7), 0)); m.scale.setScalar(e); });
 }
 /** Due o tre cose della stessa frase nella stessa scena, messe come dice la frase. Riusa le figure gia' fatte; i nomi non si scrivono. */
+/** Quanto puo' ancora scendere la cosa di sopra prima di toccare davvero quella di sotto: le scatole si toccano molto prima delle sagome. Solo fra disegni. */
+function cala(C, B) { const c = C.q.dati.profilo, b = B.q.dati.profilo; if (!c || !b) return 0; let m = 1e9; for (let i = 0; i < 60; i++) { const g = b.giu[i], x = (((i + 0.5) / 60 - 0.5) * B.w) / C.w + 0.5, u = c.su[Math.floor(x * 60)]; if (g !== null && u !== null && u !== undefined) m = Math.min(m, g * B.h + (1 - u) * C.h); } return m > 1e8 ? 0 : Math.max(0, m); }
 const INSIEME = {
   onde(K, p) { const s = 1, A = K.metti(p.da, -0.72 * s, 1.12, -0.3, 2.4, 2.1), Z = K.metti(p.a, 0.72 * s, -1.12, -0.1, 2.4, 2.1), c = new THREE.CatmullRomCurve3([V(-0.45 * s, 0.75, 0.9), V(0.02, 0.05, 1.05), V(0.5 * s, -0.75, 0.9)]), F = flusso(K, c, p.cosa);
     return { box: RIQ, fai(k, t) { A.vivo(t); Z.vivo(t); A.acceso(0); F(fase(k, 0.02, 0.6) * 1.1, t); Z.acceso(0); Z.position.y = Z.y0 + 0.05 * Math.sin(t * 5) * fase(k, 0.55, 0.75); } }; },
@@ -34,7 +36,7 @@ const INSIEME = {
   rimbalza(K, p) { const s = 1, A = p.da && K.metti(p.da, -0.85 * s, 1.35, -0.3, 2.1, 1.75), M = K.metti(p.porta, 0.5 * s, A ? -1.1 : -0.7, -0.2, 2.8, 2.2), x1 = 0.35 * s, y1 = M.y0 + 0.35, va = new THREE.CatmullRomCurve3([V(-1.0 * s, 1.35, 1.0), V(-0.35 * s, (1.35 + y1) / 2, 1.0), V(x1, y1, 1.0)]), torna = new THREE.CatmullRomCurve3([V(x1, y1, 1.0), V(0.95 * s, (1.6 + y1) / 2, 1.0), V(1.35 * s, 1.75, 1.0)]), F = flusso(K, va, p.cosa, () => 1.1), G = flusso(K, torna, p.cosa, () => 0.9);
     return { box: RIQ, fai(k, t) { A?.vivo(t); M.vivo(t, 0.2); A?.acceso(0); M.acceso(0); F(fase(k, 0.02, 0.4) * 1.1, t); G(fase(k, 0.4, 0.8) * 1.1, t); } }; },
   sopra(K, p) { // una cosa poggiata su un'altra: si muovono insieme
-    const s = K.s, C = K.metti(p.a, 0, -0.95, -0.2, 3.5, 2.3), B = K.metti(p.da, 0, 0.95, 0.1, 2.0, 1.7), y1 = C.position.y + C.y1 + C.h / 2 + B.h / 2 - B.y1 - 0.12;
+    const s = K.s, C = K.metti(p.a, 0, -0.95, -0.2, 3.5, 2.3), B = K.metti(p.da, 0, 0.95, 0.1, 2.0, 1.7), y1 = C.position.y + C.y1 + C.h / 2 + B.h / 2 - B.y1 - 0.12 - cala(C, B);
     const su = /^(?:ramp|salit|pendi|scivol)/i.test(p.a) ? C.q.dati.sale : 0;
     if (su) { /* sale davvero lungo la rampa */ const an = su * Math.atan2(C.h, C.w), ny = Math.cos(an) * B.h * 0.5, nx = -Math.sin(an) * B.h * 0.5; return { box: RIQ, fai(k) { const e = lerp(0.12, 0.86, fase(k, 0.05, 0.95)) - 0.5; C.vivo(0, 0); B.vivo(0, 0); C.acceso(0); B.acceso(0); B.rotation.z = an; B.position.set(su * e * C.w + nx, C.position.y + C.y1 + e * C.h + ny, 0.5); } }; }
     return { box: RIQ, el: 6, fai(k, t) { const e = sali(c01(k / 0.3)), x = lerp(-0.22, 0.22, fase(k, 0.3, 1)) * s; C.vivo(0, 0); B.vivo(0, 0); C.acceso(0); B.acceso(0); C.position.x = x; B.position.set(x, lerp(y1 + 0.9, y1, e) + 0.02 * Math.sin(t * 7) * e, 0.1); } }; },

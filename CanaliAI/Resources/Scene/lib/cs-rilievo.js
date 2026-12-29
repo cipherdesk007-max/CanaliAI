@@ -84,11 +84,11 @@ export function rilievo(Z, A, W, H, P) {
   return { pos, nor, uv, aux, idx, tagli: salti.length, contorno: cont.length, velo: veli };
 }
 /** Attorno al soggetto il colore dello sfondo entrava nei bordi come un filo bianco: fuori dalla sagoma si allarga il colore di dentro. `px` = punti RGBA, `ms` = sagoma RGBA della stessa misura. */
-export function allargaColore(px, ms, w, h, giri = 14) {
+export function allargaColore(px, ms, w, h, giri = 14, orlo = Math.max(1, Math.round(Math.max(w, h) / 300))) {
   let fronte = []; const pieno = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) pieno[i] = ms[i * 4] > 225 ? 1 : 0;
   const cerca = (i, f) => { const x = i % w; if (x) f(i - 1); if (x < w - 1) f(i + 1); if (i >= w) f(i - w); if (i < w * (h - 1)) f(i + w); };
   // il filo piu' esterno e' gia' mezzo sfondo: si rifa' anche quello
-  for (let g = Math.max(1, Math.round(Math.max(w, h) / 300)); g > 0; g--) { const via = []; for (let i = 0; i < w * h; i++) if (pieno[i]) { let t = false; cerca(i, (j) => { t ||= !pieno[j]; }); if (t) via.push(i); } for (const i of via) pieno[i] = 0; }
+  for (let g = orlo; g > 0; g--) { const via = []; for (let i = 0; i < w * h; i++) if (pieno[i]) { let t = false; cerca(i, (j) => { t ||= !pieno[j]; }); if (t) via.push(i); } for (const i of via) pieno[i] = 0; }
   for (let i = 0; i < w * h; i++) if (!pieno[i]) { let t = false; cerca(i, (j) => { t ||= pieno[j] === 1; }); if (t) fronte.push(i); }
   for (let g = 0; g < giri && fronte.length; g++) { const poi = [], fatto = []; for (const i of fronte) { let r = 0, v = 0, b = 0, c = 0; cerca(i, (j) => { if (pieno[j] === 1) { r += px[j * 4]; v += px[j * 4 + 1]; b += px[j * 4 + 2]; c++; } }); if (c) { px[i * 4] = r / c; px[i * 4 + 1] = v / c; px[i * 4 + 2] = b / c; fatto.push(i); } } for (const i of fatto) pieno[i] = 1; for (const i of fatto) cerca(i, (j) => { if (!pieno[j]) { pieno[j] = 2; poi.push(j); } }); for (const j of poi) pieno[j] = 0; fronte = poi; }
 }

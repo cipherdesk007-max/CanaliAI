@@ -1,4 +1,4 @@
-=== Chat | 8abe6150a8896191 | Conversazione finora: Assistente: Ciao! Sono l'AI di YT Manager AI, gira tutta sul tuo tel
+=== Chat | dbea620e8924116a | Conversazione finora: Assistente: Ciao! Sono l'AI di YT Manager AI, gira tutta sul tuo tel
 ```json
 {"capito": "Vuole un video corto", "action": {"name": "crea_short", "topic": "Come fa un frigorifero a raffreddare?", "channel": null}, "reply": "Va bene, lo faccio."}
 ```

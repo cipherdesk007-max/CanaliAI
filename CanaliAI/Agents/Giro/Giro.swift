@@ -83,6 +83,8 @@ struct Giro: Sendable {
         var mie: [String]? = nil, passo: Double? = nil
         /// L'esempio indicato dalla persona: "fanne uno come quello del finestrino".
         var esempio: String? = nil
+        /// Dove succede ogni atto, coi fondali disegnati (Fondali.swift). Fa fede questo: la scena ne porta una copia.
+        var posti: PostiVideo? = nil
         /// Soggetto scolpito -> che cosa ci vede l'AI che guarda le immagini, senza sapere che cosa doveva essere. "si" in testa = lo riconosce.
         var creatiGuardati: [String: String]? = nil
         /// La figura dove si vede intero, per farla guardare.

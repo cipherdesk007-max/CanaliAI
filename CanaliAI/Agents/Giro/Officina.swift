@@ -92,7 +92,7 @@ struct Officina: Sendable {
         for m in s.immagini {
             try Task.checkCancellation()
             // la figura dipende da tutto l'atto fino a quel punto
-            let atto = s.atti.first { $0.immagini.contains { $0.id == m.id } }!, k = CartellaGiro.impronta(try Scena.scrittore.encode(atto), try Scena.scrittore.encode(s.aspetto), try Scena.scrittore.encode(s.soggetti), Data(s.catalogo.utf8))
+            let atto = s.atti.first { $0.immagini.contains { $0.id == m.id } }!, k = CartellaGiro.impronta(try Scena.scrittore.encode(atto), try Scena.scrittore.encode(s.aspetto), try Scena.scrittore.encode(s.soggetti), Data(s.catalogo.utf8), try atto.posto.flatMap { s.posti?[$0] }.map { try Scena.scrittore.encode($0) } ?? Data())
             if f.impronte[m.id] == k, cartella.c_e(m.id + ".jpg") { continue }
             let r = try await p.ferma(m.id, lato: 540)
             guard r.ok, let j = r.jpeg.flatMap({ Data(base64Encoded: $0) }), !j.isEmpty else { throw ErroreGiro.nonRiuscito("Il motore 3D non e' riuscito a fare la figura: \(s.nome(m.id)).") }

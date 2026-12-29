@@ -41,6 +41,10 @@ func provaUnione() async {
         ok("ritaglio: un buco in una cosa piena si chiude", quanti(eb.maschera, 70..<90, 60..<80) == 400 && eb.guasto == nil, "\(quanti(eb.maschera, 70..<90, 60..<80))")
         let c = quadro(fondo: 160, oggetto: (180, 60, 60), ombra: false, manico: true) { _, _, d, _ in d }, ec = RitaglioPulito.pulisci(c.0, c.1, w, h)
         ok("ritaglio: il buco vero, un manico, resta aperto", quanti(ec.maschera, 62..<98, 52..<64) == 0 && ec.guasto == nil && ec.chiusi == 0)
+        // la sagoma ha preso anche il chiaro fra le stecche: su una cosa colorata va via, su una grigia no
+        func stecche(_ o: (Double, Double, Double)) -> ([UInt8], [UInt8]) { var q = quadro(fondo: 252, oggetto: o, ombra: false) { _, _, d, _ in d }; for y in 50..<66 { for x in 60..<100 { for k in 0..<3 { q.0[(y * w + x) * 3 + k] = 232 } } }; return q }
+        let st = stecche((160, 100, 50)), es = RitaglioPulito.pulisci(st.0, st.1, w, h), sg = stecche((205, 206, 207)), eg2 = RitaglioPulito.pulisci(sg.0, sg.1, w, h)
+        ok("ritaglio: il fondo che si vede fra le stecche va via, un riflesso sul metallo resta", quanti(es.maschera, 64..<96, 53..<63) == 0 && quanti(es.maschera, 42..<118, 70..<118) == 76 * 48 && quanti(eg2.maschera, 64..<96, 53..<63) == 320, "\(quanti(es.maschera, 64..<96, 53..<63)) \(quanti(es.maschera, 42..<118, 70..<118)) \(quanti(eg2.maschera, 64..<96, 53..<63))")
         let d = quadro(fondo: 250, oggetto: (247, 247, 247), ombra: false) { _, _, d, _ in d }, ed = RitaglioPulito.pulisci(d.0, d.1, w, h)
         ok("ritaglio: bianco sul bianco, il bordo non si vede e si dice", ed.guasto != nil, "\(ed.guasto as Any)")
         let g = quadro(fondo: 160, oggetto: (247, 247, 247), ombra: true) { _, _, d, o in d || o }, eg = RitaglioPulito.pulisci(g.0, g.1, w, h)
