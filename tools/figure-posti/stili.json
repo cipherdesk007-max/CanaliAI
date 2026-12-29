@@ -203,6 +203,108 @@
    }
   ]
  },
+ "e": {
+  "stile": "Modern 3D animated movie look, exact real structure and complete anatomy with gently rounded edges, smooth painted materials, true natural colors, bright and vivid, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background",
+  "figure": [
+   {
+    "id": "1-locomotiva",
+    "testo": "A single steam locomotive, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: smokestack, boiler, driving wheels. Modern 3D animated movie look, exact real structure and complete anatomy with gently rounded edges, smooth painted materials, true natural colors, bright and vivid, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+   },
+   {
+    "id": "2-ape",
+    "testo": "A single honey bee, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: wings, antennae, striped abdomen. Modern 3D animated movie look, exact real structure and complete anatomy with gently rounded edges, smooth painted materials, true natural colors, bright and vivid, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+   },
+   {
+    "id": "3-colosseo",
+    "testo": "A single colosseum, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: arches, outer wall. Modern 3D animated movie look, exact real structure and complete anatomy with gently rounded edges, smooth painted materials, true natural colors, bright and vivid, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+   },
+   {
+    "id": "4-cuore",
+    "testo": "A single human heart, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: aorta, coronary arteries. Modern 3D animated movie look, exact real structure and complete anatomy with gently rounded edges, smooth painted materials, true natural colors, bright and vivid, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+   },
+   {
+    "id": "5-vulcano",
+    "testo": "Detailed textbook cutaway illustration of a single volcano, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. Inside: magma chamber, main vent, crater. Modern 3D animated movie look, exact real structure and complete anatomy with gently rounded edges, smooth painted materials, true natural colors, bright and vivid, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+   },
+   {
+    "id": "6-violino",
+    "testo": "A single violin, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: strings, bridge, scroll. Modern 3D animated movie look, exact real structure and complete anatomy with gently rounded edges, smooth painted materials, true natural colors, bright and vivid, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+   },
+   {
+    "id": "7-frigorifero",
+    "testo": "A single refrigerator, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: door, handle. Modern 3D animated movie look, exact real structure and complete anatomy with gently rounded edges, smooth painted materials, true natural colors, bright and vivid, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+   },
+   {
+    "id": "8-girasole",
+    "testo": "A single sunflower, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: petals, seed head, leaves. Modern 3D animated movie look, exact real structure and complete anatomy with gently rounded edges, smooth painted materials, true natural colors, bright and vivid, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+   }
+  ],
+  "posti": [
+   {
+    "id": "p1-cava",
+    "testo": "Wide view of a vast deserted desert stone quarry, low camera, golden sunset light, horizon slightly above the middle. Foreground: open flat clear sand across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, exact real structure and complete anatomy with gently rounded edges, smooth painted materials, true natural colors, bright and vivid, vivid saturated colors, vertical composition."
+   },
+   {
+    "id": "p2-cucina",
+    "testo": "Wide view of an empty spacious home kitchen, low camera, bright daylight through a window. Foreground: wide empty tiled floor across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, exact real structure and complete anatomy with gently rounded edges, smooth painted materials, true natural colors, bright and vivid, vivid saturated colors, vertical composition."
+   },
+   {
+    "id": "p3-barriera",
+    "testo": "Wide view of a vast deserted coral reef seabed, low camera, bright daylight. Foreground: open flat sand seabed across the lower third of the picture, clear blue water above. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, exact real structure and complete anatomy with gently rounded edges, smooth painted materials, true natural colors, bright and vivid, vivid saturated colors, vertical composition."
+   }
+  ]
+ },
+ "f": {
+  "stile": "3D animated documentary render, accurate real shape with every part in place, soft rounded edges, smooth clean satin surfaces, bright saturated true-to-life colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background",
+  "figure": [
+   {
+    "id": "1-locomotiva",
+    "testo": "A single steam locomotive, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: smokestack, boiler, driving wheels. 3D animated documentary render, accurate real shape with every part in place, soft rounded edges, smooth clean satin surfaces, bright saturated true-to-life colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+   },
+   {
+    "id": "2-ape",
+    "testo": "A single honey bee, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: wings, antennae, striped abdomen. 3D animated documentary render, accurate real shape with every part in place, soft rounded edges, smooth clean satin surfaces, bright saturated true-to-life colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+   },
+   {
+    "id": "3-colosseo",
+    "testo": "A single colosseum, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: arches, outer wall. 3D animated documentary render, accurate real shape with every part in place, soft rounded edges, smooth clean satin surfaces, bright saturated true-to-life colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+   },
+   {
+    "id": "4-cuore",
+    "testo": "A single human heart, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: aorta, coronary arteries. 3D animated documentary render, accurate real shape with every part in place, soft rounded edges, smooth clean satin surfaces, bright saturated true-to-life colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+   },
+   {
+    "id": "5-vulcano",
+    "testo": "Detailed textbook cutaway illustration of a single volcano, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. Inside: magma chamber, main vent, crater. 3D animated documentary render, accurate real shape with every part in place, soft rounded edges, smooth clean satin surfaces, bright saturated true-to-life colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+   },
+   {
+    "id": "6-violino",
+    "testo": "A single violin, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: strings, bridge, scroll. 3D animated documentary render, accurate real shape with every part in place, soft rounded edges, smooth clean satin surfaces, bright saturated true-to-life colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+   },
+   {
+    "id": "7-frigorifero",
+    "testo": "A single refrigerator, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: door, handle. 3D animated documentary render, accurate real shape with every part in place, soft rounded edges, smooth clean satin surfaces, bright saturated true-to-life colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+   },
+   {
+    "id": "8-girasole",
+    "testo": "A single sunflower, the entire object centered and fully visible with empty margin on every side, slight three-quarter view. Clearly visible: petals, seed head, leaves. 3D animated documentary render, accurate real shape with every part in place, soft rounded edges, smooth clean satin surfaces, bright saturated true-to-life colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+   }
+  ],
+  "posti": [
+   {
+    "id": "p1-cava",
+    "testo": "Wide view of a vast deserted desert stone quarry, low camera, golden sunset light, horizon slightly above the middle. Foreground: open flat clear sand across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. 3D animated documentary render, accurate real shape with every part in place, soft rounded edges, smooth clean satin surfaces, bright saturated true-to-life colors, vivid saturated colors, vertical composition."
+   },
+   {
+    "id": "p2-cucina",
+    "testo": "Wide view of an empty spacious home kitchen, low camera, bright daylight through a window. Foreground: wide empty tiled floor across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. 3D animated documentary render, accurate real shape with every part in place, soft rounded edges, smooth clean satin surfaces, bright saturated true-to-life colors, vivid saturated colors, vertical composition."
+   },
+   {
+    "id": "p3-barriera",
+    "testo": "Wide view of a vast deserted coral reef seabed, low camera, bright daylight. Foreground: open flat sand seabed across the lower third of the picture, clear blue water above. Middle and far distance: rich crisp detail in clear air. 3D animated documentary render, accurate real shape with every part in place, soft rounded edges, smooth clean satin surfaces, bright saturated true-to-life colors, vivid saturated colors, vertical composition."
+   }
+  ]
+ },
  "d": {
   "stile": "High quality collectible toy model, simplified rounded shapes, smooth matte plastic, bright solid colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background",
   "figure": [

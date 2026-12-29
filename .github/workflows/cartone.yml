@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 100
     strategy:
       fail-fast: false
-      matrix: {che: ["oggi", "a c", "b d"]}
+      matrix: {che: ["e", "f"]}
     name: ${{ matrix.che }}
     steps:
       - uses: actions/checkout@v4
