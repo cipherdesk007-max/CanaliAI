@@ -119,7 +119,7 @@ def dom(q, st=None): return (f'Conversazione finora:\n{testo(st)}\n' if st else 
 def leggi(o):
     try: d = json.loads(re.search(r'\{.*\}', o, re.S)[0]); return d if isinstance(d.get('reply'), str) and isinstance(d.get('action'), dict) and isinstance(d.get('capito'), str) and list(d) == ['capito', 'action', 'reply'] else None
     except Exception: return None
-def chat(_):
+def chat(n):
     fuori = [x['q'] for f in ('esame_si_no.json', 'esame_si_no_prova.json') for x in (lambda d: d if isinstance(d, list) else sum((v for v in d.values() if isinstance(v, list)), []))(json.load(open(f))) if isinstance(x, dict) and 'q' in x] + json.load(open('dati/v2/gara_fuori.json')) + re.findall(r'^\s+"([^"]+)" ->', ISTR, re.M)
     chiedi = lambda che, come, n, st=None: ask((M.NOTO, f"Una persona scrive all'assistente di un'app che crea video per YouTube." + (f"\nPrima si sono detti:\n{testo(st)}" if st else '') + f"\nScrivi {n} messaggi diversi fra loro in cui la persona vuole proprio questo: {che}.\nI messaggi sono {come}. Argomenti sempre diversi e concreti. Un messaggio per riga, senza numeri né virgolette. Niente nomi di persone vere."), 40 * n, 0.9, len(che))
     G_ = [(f'az#{a}#{k}', a, d, FRETTA[k], 5, None) for a, d in AZ.items() for k in ((0, 1, 2) if a in ('crea_short', 'rispondi', 'impara', 'idea') else (0, 1))]
@@ -131,7 +131,7 @@ def chat(_):
         for l in R[g[0]].split('\n'):
             q = re.sub(r'^\s*(?:\d+[.)]|[-*•])\s*', '', l).strip(' "'); n = len(q.split())
             if 1 <= n <= 35 and tot.get(g[0], 0) < g[4] and not any(q.lower() == e.lower() or S.content(q) and G.jaccard(S.content(q), S.content(e)) > 0.5 for e in fuori + [x[1] for x in Q]): Q.append((g, q)); tot[g[0]] = tot.get(g[0], 0) + 1
-    print(len(Q), 'richieste', flush=True); random.Random(5).shuffle(Q)
+    print(len(Q), 'richieste', flush=True); random.Random(5).shuffle(Q); Q = Q[:n]
     ST = list(STATO_MIO.values()) + [STATI['C']]
     def one(x):
         g, q = x; t = g[0].split('#')[0]; st = STATO_MIO['S1'] if g[5] else ST[len(q) % 3 % (2 if t != 'az' else 3)]
