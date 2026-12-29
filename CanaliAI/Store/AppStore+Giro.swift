@@ -183,6 +183,8 @@ extension AppStore {
         busy = "Preparo il tuo testo"
         var p = VideoProject(channelId: canale.id, topic: nome), fatto = false
         defer { busy = nil; chat.chiudi(scheda, ok: fatto, nota: fatto ? nil : createFailure, progetto: fatto ? p.id : nil) }
+        RitmoVivo.apri(p.id)   // il diario del calore, come per gli Short scritti dall'AI: se no il tempo di figure e posti non si legge da nessuna parte
+        defer { RitmoVivo.chiudi(riuscito: fatto, nuovo: fatto ? p.id : nil, scritto: fatto) }
         p.kind = .short; p.format = .vertical; p.youtubeTitle = nome; p.seed = Int.random(in: 1...9999)
         let team = self.team, frasi = TestoTuo.frasi(corpo)
         do {
