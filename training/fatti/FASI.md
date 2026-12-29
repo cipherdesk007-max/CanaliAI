@@ -40,3 +40,11 @@ Due letture con metri diversi: la mia ne teneva 16 su 25, quella separata 5 su 3
 Nel dubbio, no. Un errore della fonte conta come errore. Le prime due righe pesano di piu': un copione falso non si corregge, si toglie.
 Riletti con questo metro i miei 16: ne restano 7 (timpani, stelle lente, muco, Atacama, cenere, brezza, carne). Con i 5 della T4, tolto il doppione sulla carne: 11 su 300.
 `metro.py` controlla da solo i punti 1 e 4: sui copioni gia' letti segna 31 dei 53 bocciati e 5 degli 11 buoni, che vengono riscritti, non buttati.
+
+## Primo passo della 2.0: solo Riparatore e Controllore (scritto il 29/12, prima dei dati e dell'addestramento)
+Perche' solo questi due: sono gli unici passi dell'uso dell'app dove la base sbaglia abbastanza da poter dimostrare un miglioramento (Riparatore 28 su 41, Controllore 77 su 86). Chat e porta non entrano: niente da dimostrare, e i casi delicati si tengono nel codice dell'app.
+- **Dati**: Riparatore 100, Controllore 120 false e 80 vere, un decimo da parte su domande diverse. Tutti dal maestro aperto; via le false assurde. Prima di addestrare si leggono TUTTE le riparazioni e almeno 50 righe del Controllore: al massimo 2 errori su 50.
+- **Esame**: P6b, gia' congelato. **Esce solo se** il Riparatore migliora per tutti e due i lettori alla cieca (p < 0,05), il Controllore non approva piu' false della base e approva al massimo 2 vere in meno, gli altri criteri "non peggio" di P6 reggono, e l'esame da 280 non si perde. Altrimenti resta l'AI di oggi e si scrive com'e' andata.
+- **Probabilita' di dimostrarlo**, simulata, un lettore solo: se corregge il 60% degli errori della base e ne guasta il 2%, 71%; se ne corregge il 40%, 28%.
+- Chi fa i dati ha letto le risposte della base su P6b il 29/12: nessun caso di quell'esame puo' entrare o ispirare i dati.
+- Quaderno: `../colab/YT-Manager-AI-2.0-passo1.ipynb`. Spento; senza dati approvati si ferma da solo. **Mai provato su una T4.**

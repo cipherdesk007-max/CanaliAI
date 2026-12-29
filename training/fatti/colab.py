@@ -1,4 +1,4 @@
-"""Quello che fa il quaderno Colab, una parola per cella:  python colab.py prepara | genera | addestra | zip
+"""Quello che fa il quaderno Colab, una parola per cella:  python colab.py prepara | genera | addestra | passo1 | zip
 Salva ogni tre minuti nella cartella scelta (Google Drive se l'utente ha detto si', se no solo nello zip). Riparte sempre da dove era. Non chiede password e non tiene sveglia la sessione."""
 import hashlib, json, os, re, shutil, subprocess as sp, sys, threading, time, urllib.request, zipfile
 from pathlib import Path
@@ -98,6 +98,25 @@ def addestra():
     if not all((d / f'{n}.jsonl').exists() for n in ('train', 'dev')): return dice('Mancano i dati approvati nella cartella', d)
     sp.run([sys.executable, 'controlla_esami.py', str(d / 'train.jsonl'), str(d / 'dev.jsonl')], check=True)
     r = con_salvataggi([sys.executable, 'allena2.py', '--model', BASE, '--dati', str(d), '--out', str(L / 'addestramento'), '--minuti', os.environ.get('MINUTI', '200')]); dice({0: 'addestramento finito', 3: 'tempo finito: la prossima volta riparte da qui'}.get(r, f'errore {r}'))
+def passo1():
+    """Primo passo della 2.0: solo Riparatore e Controllore. I dati letti e approvati stanno nel progetto (dati/v2/passo1), qui non serve il maestro."""
+    copia(S / 'passo1', L / 'passo1'); d = QUI / 'dati/v2/passo1'
+    if os.environ.get('AVVIA') != 'si': return dice('Addestramento spento.')
+    if not all((d / f'{n}.jsonl').exists() for n in ('train', 'dev')): return dice('I dati del primo passo non sono ancora stati letti e approvati: per ora non c\'e\' niente da fare.')
+    sp.run([sys.executable, 'controlla_esami.py', str(d / 'train.jsonl'), str(d / 'dev.jsonl')], check=True); stop = threading.Event()
+    def ogni1():
+        while not stop.wait(180):
+            try: copia(L / 'passo1', S / 'passo1')
+            except Exception as e: dice('salvataggio non riuscito, riprovo fra poco:', e)
+    t = threading.Thread(target=ogni1, daemon=True); t.start()
+    try: r = sp.run([sys.executable, 'allena2.py', '--model', BASE, '--dati', str(d), '--out', str(L / 'passo1'), '--minuti', os.environ.get('MINUTI', '200')], env=amb).returncode
+    finally: stop.set(); t.join(); copia(L / 'passo1', S / 'passo1')
+    if r not in (0, 3): sys.exit(f'Errore {r}: mandami una foto di questa scritta.')
+    f = S / 'passo1-da-mandare.zip'
+    with zipfile.ZipFile(f'{f}.t', 'w', zipfile.ZIP_DEFLATED) as z:
+        for x in sorted((S / 'passo1').rglob('*')):
+            if x.is_file() and x.name != 'ripresa.pt' and not x.name.endswith('.copia'): z.write(x, x.relative_to(S))
+    os.replace(f'{f}.t', f); dice('addestramento finito: scarica lo zip' if r == 0 else 'tempo finito: riapri e premi di nuovo Esegui tutto, riparte dallo stesso passo')
 def zip_():
     salva(); f = S / 'da-mandare.zip'
     with zipfile.ZipFile(f'{f}.t', 'w', zipfile.ZIP_DEFLATED) as z:
@@ -106,4 +125,4 @@ def zip_():
                 if x.is_file() and x.name != 'ripresa.pt' and not x.name.endswith('.copia'): z.write(x, x.relative_to(S))
         for x in ('server.log', 'build.log', 'cmake.log'): (L / x).exists() and z.write(L / x, x)
     os.replace(f'{f}.t', f); dice('pronto', f, f'{f.stat().st_size / 1e6:.1f} MB')
-if __name__ == '__main__': {'prepara': prepara, 'genera': genera, 'addestra': addestra, 'zip': zip_}[sys.argv[1]]()
+if __name__ == '__main__': {'prepara': prepara, 'genera': genera, 'addestra': addestra, 'passo1': passo1, 'zip': zip_}[sys.argv[1]]()
