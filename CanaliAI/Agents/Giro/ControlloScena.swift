@@ -12,7 +12,7 @@ struct ControlloScena {
     /// Uno Short finisce quando la spiegazione e' finita: qui c'e' solo il tetto di sicurezza.
     static let atti = 3...9
     /// Gli stessi numeri stanno in contratto/*.schema.json: oltre, la pagina rifiuta tutto.
-    static let soggetti = 4, frasi = 24
+    static let soggetti = 8, frasi = 24
 
     // MARK: parole
 

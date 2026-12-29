@@ -7,8 +7,8 @@ func proveLimiti(_ base: Scena, _ cat: Catalogo, _ k: ControlloScena) throws {
     ok("limiti: la scena di partenza passa", passa(base))
     for t in ["La Luna", "Vulcani", "Eco"] { var s = base; s.domanda = t; s.risposta = "Ecco."; ok("limiti: argomento corto \(t)", passa(s)) }
     var tanti = base
-    while tanti.soggetti.count < 5 { tanti.soggetti["x\(tanti.soggetti.count)"] = tanti.soggetti.values.first! }
-    ok("limiti: cinque soggetti fermati qui", !passa(tanti) && k.controlla(tanti).contains { $0.codice == "troppi_soggetti" && $0.blocca })
+    while tanti.soggetti.count < 9 { tanti.soggetti["x\(tanti.soggetti.count)"] = tanti.soggetti.values.first! }
+    ok("limiti: nove soggetti fermati qui", !passa(tanti) && k.controlla(tanti).contains { $0.codice == "troppi_soggetti" && $0.blocca })
     let lungo = "https://esempio.it/pagina?" + String(repeating: "a", count: 400), l2 = "https://esempio.it/" + String(repeating: "b", count: 400)
     ok("limiti: indirizzo lungo", SchedaFatto.corto(lungo) == "https://esempio.it/pagina" && SchedaFatto.corto(l2) == "https://esempio.it" && SchedaFatto.corto("https://a.it/x?y=1") == "https://a.it/x?y=1")
     for n in [3, 6, 12, 18, 19, 24, 27] {

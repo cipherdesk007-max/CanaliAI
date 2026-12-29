@@ -4,6 +4,7 @@ import Foundation
 setvbuf(stdout, nil, _IONBF, 0)
 var no = 0, si = 0
 func ok(_ n: String, _ b: Bool, _ che: @autoclosure () -> String = "") { if b { si += 1 } else { no += 1; print(" NO  \(n) \(che())") } }
+func mostraOK(_ n: String, _ b: Bool, _ che: String) { ok(n, b, che) }
 let K = URL(fileURLWithPath: CommandLine.arguments[1])
 extension Giro.Lavoro {
     /// Fatti provati, niente immagini semplici ne' soggetti ancora da guardare: gli stessi motivi di Pubblicazione.motivi.
@@ -14,6 +15,8 @@ let catalogo = try! JSONDecoder().decode(Catalogo.self, from: file("catalogo.ese
 let schemi = URL(fileURLWithPath: CommandLine.arguments[2])
 let controllo = ControlloScena(catalogo: catalogo, schemaScena: try! SchemaJSON.leggi(Data(contentsOf: schemi.appendingPathComponent("scena.schema.json"))), schemaTempi: try! SchemaJSON.leggi(Data(contentsOf: schemi.appendingPathComponent("tempi.schema.json"))))
 
+// "mancanti" da solo: per chi corregge la lettura delle frasi
+if CommandLine.arguments.contains("mancanti") { await provaPuntate(); provaInsieme(); try await provaMancanti(); await provaSchema(); await provaMisto(); print("KO \(no), riuscite \(si)"); exit(no == 0 ? 0 : 1) }
 provaContratto()
 provaRighe()
 provaTempi()
@@ -38,6 +41,7 @@ do {   // la stessa figura non torna mai uguale: cambiano lato e distanza, non p
 }
 await provaCreato(); await provaGenerata(); await provaRiferimenti(); await provaUnione()
 await provaGiro()
+await provaPuntate(); provaInsieme(); try await provaMancanti()
 await provaMiglioria()
 await provaTreShort()
 await provaTestoTuo()

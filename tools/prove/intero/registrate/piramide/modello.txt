@@ -1,0 +1,314 @@
+=== Fonti | 6f8e68286eeb8333 | Domanda: Come e' stata costruita la piramide di Cheope? Quale fenomeno, processo o proprie
+VOCI: Piramide di Cheope; Tecniche di costruzione delle piramidi egizie; Antico Egitto
+CERCA: costruzione piramide Cheope
+TITLES: Great Pyramid of Giza; Egyptian pyramid construction techniques; Ancient Egypt
+SEARCH: pyramid construction ramps
+
+=== Fonti | b735ceae74cd930e | Domanda: Come e' stata costruita la piramide di Cheope? Voci di enciclopedia: [1] Piramide
+1, 2
+
+=== Fonti | fd9e734f14eefadf | Domanda: Come e' stata costruita la piramide di Cheope? Paragrafi: [1] (Piramide di Cheope
+2, 3, 4, 5
+
+=== Fonti | 5d5d367a681c2311 | Domanda: Come e' stata costruita la piramide di Cheope? Frasi: [1] La piramide è fatta di
+9, 7
+
+=== Fonti | 72ab939d6a6e39c8 | Domanda: Come e' stata costruita la piramide di Cheope? Testo: La piramide è fatta di circ
+SI
+
+=== Immagini | 04327e33bfd79cc7 | La domanda di un video e': "Come e' stata costruita la piramide di Cheope?" In questa doma
+1
+
+=== Scultore | d120a16add0e81fd | Un video risponde alla domanda: "Come e' stata costruita la piramide di Cheope?" Quale cos
+piramide
+
+=== Scultore | 77b3604d5a3159d1 | Che cos'e': piramide? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'alt
+1
+
+=== Scultore | a8f1c13d4ff05ca5 | Un video spiega: "Come e' stata costruita la piramide di Cheope?" La figura e' una cosa so
+CAPIRE: che la piramide e' fatta di tanti blocchi messi uno sopra l'altro
+PARTI: blocchi, base, punta, corridoio
+PARTI IN INGLESE: stone blocks, base, tip, corridor
+
+=== Scultore | e8f35902dba91c49 | A video explains: "Come e' stata costruita la piramide di Cheope?" The picture shows one t
+NAME: pyramid
+COLOUR: light yellow limestone
+
+=== Scultore | 8cecb1d4b0a9447d | A video explains: "Come e' stata costruita la piramide di Cheope?" The picture shows one p
+1. stone blocks | light yellow limestone | all over the sides
+2. base | light yellow limestone | at the bottom
+3. tip | light yellow limestone | at the top
+4. corridor | dark stone | in the middle
+
+=== Scultore | 1770f310d93f72b3 | The stone blocks of a pyramid (all over the sides): is it on the outside, or hidden inside
+OUTSIDE
+
+=== Scultore | 4367ee0cec5d6546 | The base of a pyramid (at the bottom): is it on the outside, or hidden inside? Answer OUTS
+OUTSIDE
+
+=== Scultore | 839ce162eeb91d60 | The tip of a pyramid (at the top): is it on the outside, or hidden inside? Answer OUTSIDE
+OUTSIDE
+
+=== Occhio | 24e25087db688e41 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+pyramid
+
+=== Occhio | 24bc1e652c664871 | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. piramide
+2. SI
+3. SI
+4. NO
+
+=== Occhio | 9dd6e9c61786d739 | Oltre a un piramide, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'omb
+NO
+
+=== Occhio | 9c11dc84a3146018 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | 771b0bea53b0eb0c | Questa foto mostra un piramide. Trova queste sue parti: blocchi, base, punta. Salta quelle
+```json
+[
+	{"bbox_2d": [420, 140, 580, 330], "label": "punta"},
+	{"bbox_2d": [50, 660, 950, 850], "label": "base"},
+	{"bbox_2d": [350, 460, 590, 760], "label": "corridoio"}
+]
+```
+
+=== Occhio | d869737b6db8f7f2 | Sono 3 ritagli della stessa foto di un piramide, in ordine. Per ognuno scrivi SI se fa ved
+1. SI
+2. SI
+3. SI
+
+=== Porta | 945e4547ba208cca | Frasi della fonte: [1] Fu costruita circa 4500 anni fa come tomba del faraone Cheope. [2]
+10, 2
+
+=== Porta | b05aee1627087776 | Frase della fonte: Per portare i blocchi in alto si usavano rampe di terra e mattoni. Seco
+SI
+
+=== Spiegatore | 47b781fea10f62b0 | Domanda: Come e' stata costruita la piramide di Cheope? Frasi della fonte: [1] Fu costruit
+RISPOSTA: Gli egizi hanno trascinato i blocchi su slitte di legno e li hanno portati in alto con delle rampe.
+1. Gli operai spianano la roccia per avere una base piatta. [4]
+2. Tagliano i blocchi di pietra nella cava vicina. [6]
+3. Trascinano i blocchi su slitte di legno, bagnando la sabbia. [8]
+4. Portano i blocchi in alto con rampe di terra e mattoni. [10]
+5. Le rampe crescono insieme alla piramide. [11]
+6. Coprono i gradoni con lastre di calcare bianco. [13]
+
+=== Autore | 846e47b3f810c93e | Domanda: Come e' stata costruita la piramide di Cheope? Frasi della fonte: [1] Fu costruit
+Come è stata costruita la piramide di Cheope? | 0
+La piramide di Cheope è fatta di circa 2,3 milioni di blocchi di pietra. | 2
+Ogni blocco pesa in media 2,5 tonnellate, più di un'automobile. | 3
+Prima gli operai spianano la roccia del terreno, e la base diventa piatta. | 4
+Poi tagliano la pietra nella cava con scalpelli di rame e martelli. | 6
+Il granito delle stanze interne arriva da lontano, con le barche lungo il Nilo. | 7
+Gli operai caricano i blocchi su slitte di legno e li trascinano sulla sabbia. | 8
+La sabbia viene bagnata, perché così diventa più dura e la slitta scivola meglio. | 9
+Per salire si usano delle rampe di terra e mattoni. | 10
+Quando la piramide cresce, le rampe diventano più lunghe e più alte. | 11
+Alla fine i gradoni vengono coperti con lastre di calcare bianco e liscio. | 13
+Le rampe vengono tolte e la piramide brilla al sole. | 12
+Ci lavorano circa 20000 operai per circa 20 anni. | 15
+Così, blocco dopo blocco, le slitte e le rampe hanno alzato la piramide di Cheope. | 10
+
+=== Controllore | 40f7bbb819a7ce9a | Domanda del video: Come e' stata costruita la piramide di Cheope? F2) La piramide di Cheop
+F2) SI
+F3) SI
+F4) SI
+F5) SI
+F6) SI
+F7) SI
+F8) SI
+F9) SI
+F10) SI
+F11) SI
+F12) SI
+F13) SI
+F14) SI
+
+=== Immagini | 77175af3b5edda58 | Un video spiega: "Come e' stata costruita la piramide di Cheope?" Sullo schermo c'e' gia':
+6 | slitte
+8 | rampe
+5 | barche
+4 | scalpelli
+
+=== Scultore | ce6f8c18358ec621 | "blocchi" e' una cosa che esiste davvero e ha una forma, oppure un concetto astratto? Risp
+COSA
+
+=== Scultore | 41e5c0627434cea8 | Che cos'e': blocchi? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altr
+1
+
+=== Scultore | c875e2ecb4fae92b | Che cos'e': slitte? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altra
+1
+
+=== Scultore | 8c3f149de0b87fc7 | Che cos'e': rampe? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altra
+1
+
+=== Scultore | 9b2f1ab811fb0ecb | Che cos'e': barche? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altra
+1
+
+=== Scultore | 779bf8ed4f41e20b | Che cos'e': scalpelli? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'al
+1
+
+=== Scultore | 4d4de7d881abb5ce | Un video spiega: "Come e' stata costruita la piramide di Cheope?" Mentre si vede la figura
+CAPIRE: che la piramide e' fatta di tanti blocchi messi uno sopra l'altro
+PARTI: blocchi, base, punta, corridoio
+PARTI IN INGLESE: stone blocks, base, tip, corridor
+
+=== Scultore | b783a342d5859eba | A video explains: "Come e' stata costruita la piramide di Cheope?" The narrator says: "La
+NAME: stone block
+COLOUR: natural colours
+
+=== Scultore | c15eb10db8676539 | A video explains: "Come e' stata costruita la piramide di Cheope?" The picture shows one s
+1. main body | natural | the whole shape
+
+=== Scultore | a6c31f147f658a9a | The stone blocks of a stone block (the whole shape): is it on the outside, or hidden insid
+OUTSIDE
+
+=== Scultore | 557aba5d4e6b5319 | Un video spiega: "Come e' stata costruita la piramide di Cheope?" Mentre si vede la figura
+CAPIRE: che la piramide e' fatta di tanti blocchi messi uno sopra l'altro
+PARTI: blocchi, base, punta, corridoio
+PARTI IN INGLESE: stone blocks, base, tip, corridor
+
+=== Scultore | c1dba176341fe830 | A video explains: "Come e' stata costruita la piramide di Cheope?" The narrator says: "Gli
+NAME: sled
+COLOUR: natural colours
+
+=== Scultore | 6716dea6656a2ec9 | A video explains: "Come e' stata costruita la piramide di Cheope?" The picture shows one s
+1. main body | natural | the whole shape
+
+=== Scultore | 6693d97e6d5ae3ac | The stone blocks of a sled (the whole shape): is it on the outside, or hidden inside? Answ
+OUTSIDE
+
+=== Scultore | 6e32be91e8eb2a5a | Un video spiega: "Come e' stata costruita la piramide di Cheope?" Mentre si vede la figura
+CAPIRE: che la piramide e' fatta di tanti blocchi messi uno sopra l'altro
+PARTI: blocchi, base, punta, corridoio
+PARTI IN INGLESE: stone blocks, base, tip, corridor
+
+=== Scultore | 5ae70a9afe303e31 | A video explains: "Come e' stata costruita la piramide di Cheope?" The narrator says: "Per
+NAME: ramp
+COLOUR: natural colours
+
+=== Scultore | 9cf1d0de1adfb62b | A video explains: "Come e' stata costruita la piramide di Cheope?" The picture shows one r
+1. main body | natural | the whole shape
+
+=== Scultore | f39854e4bda66ec2 | The stone blocks of a ramp (the whole shape): is it on the outside, or hidden inside? Answ
+OUTSIDE
+
+=== Scultore | 31ec8a1b65552bbe | Un video spiega: "Come e' stata costruita la piramide di Cheope?" Mentre si vede la figura
+CAPIRE: che la piramide e' fatta di tanti blocchi messi uno sopra l'altro
+PARTI: blocchi, base, punta, corridoio
+PARTI IN INGLESE: stone blocks, base, tip, corridor
+
+=== Scultore | fab728f375c87a23 | A video explains: "Come e' stata costruita la piramide di Cheope?" The narrator says: "Il
+NAME: boat
+COLOUR: natural colours
+
+=== Scultore | 1959a28c04404b81 | A video explains: "Come e' stata costruita la piramide di Cheope?" The picture shows one b
+1. main body | natural | the whole shape
+
+=== Scultore | 081286b7a9389d74 | The stone blocks of a boat (the whole shape): is it on the outside, or hidden inside? Answ
+OUTSIDE
+
+=== Scultore | 7dca50497f63bba2 | Un video spiega: "Come e' stata costruita la piramide di Cheope?" Mentre si vede la figura
+CAPIRE: che la piramide e' fatta di tanti blocchi messi uno sopra l'altro
+PARTI: blocchi, base, punta, corridoio
+PARTI IN INGLESE: stone blocks, base, tip, corridor
+
+=== Scultore | 391512c93905b391 | A video explains: "Come e' stata costruita la piramide di Cheope?" The narrator says: "Poi
+NAME: chisel
+COLOUR: natural colours
+
+=== Scultore | aac3530c2a13add9 | A video explains: "Come e' stata costruita la piramide di Cheope?" The picture shows one c
+1. main body | natural | the whole shape
+
+=== Scultore | 56661075f4b61354 | The stone blocks of a chisel (the whole shape): is it on the outside, or hidden inside? An
+OUTSIDE
+
+=== Occhio | da9b3ff64f04861d | What is shown in this image? Answer only with the English name of the thing, one or two wo
+stone block
+
+=== Occhio | fd667acbb2a8aa55 | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. blocco
+2. SI
+3. SI
+4. NO
+
+=== Occhio | de7d7651774834c1 | Oltre a blocchi, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'ombra?
+NO
+
+=== Occhio | 5e37d12191ed32cc | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | 2f748433cc5550dd | Questa foto mostra blocchi. Trova 4 sue parti che si vedono bene, mai la cosa intera. Nomi
+[]
+
+=== Occhio | fe178158084342bb | What is shown in this image? Answer only with the English name of the thing, one or two wo
+ramp
+
+=== Occhio | 256c4875f18c8ec7 | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. rampa
+2. SI
+3. SI
+4. NO
+
+=== Occhio | 45a20f6f0dc23ae9 | Oltre a un rampe, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'ombra?
+NO
+
+=== Occhio | 3ced2ddc1b638a4e | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | b33bcbc4e17ddf5b | Questa foto mostra un rampe. Trova queste sue parti: blocchi. Salta quelle che non si vedo
+[]
+
+=== Occhio | 6ee33a41d3e68a25 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+boat
+
+=== Occhio | 57b9cdcd1f57391f | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. barca
+2. SI
+3. SI
+4. NO
+
+=== Occhio | 3a792e722959b753 | Oltre a un barche, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'ombra
+NO
+
+=== Occhio | 4cb98f5b42a41b24 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | 2036074ba2bb3f11 | Questa foto mostra un barche. Trova queste sue parti: blocchi. Salta quelle che non si ved
+[]
+
+=== Occhio | da28ca5260641d05 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+chisel
+
+=== Occhio | 45ad98e02161b2fc | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. scalpello
+2. SI
+3. SI
+4. NO
+
+=== Occhio | c43bf790dc60d1a2 | Oltre a scalpelli, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'ombra
+NO
+
+=== Occhio | 6a493608aa6fab44 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | 229965af83a5992c | Questa foto mostra scalpelli. Trova queste sue parti: blocchi. Salta quelle che non si ved
+[]
+
+=== Occhio | 621312f2503aa9ed | What is shown in this image? Answer only with the English name of the thing, one or two wo
+sled
+
+=== Occhio | b935337f5837904c | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. slitta
+2. SI
+3. SI
+4. NO
+
+=== Occhio | 3333bf5656037e84 | Oltre a uno slitte, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'ombr
+NO
+
+=== Occhio | 5e197ce8b31bb3bc | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | 6b51439681018fca | Questa foto mostra uno slitte. Trova queste sue parti: blocchi. Salta quelle che non si ve
+[]

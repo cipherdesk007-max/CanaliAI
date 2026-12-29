@@ -125,6 +125,25 @@ extension Giro {
         }
     }
 
+    /// L'ultima strada: la stessa figura, guardata e basta. Un evento che i conti non vedono succedere non deve fermare il video.
+    static func semplice(_ s: Scena, _ id: String, _ comp: Compilatore, giro: Int) -> Scena? {
+        guard let f = s.frasi.first(where: { $0.immagini.contains { $0.id == id } }), let m = f.immagini.first(where: { $0.id == id }) else { return nil }
+        let nome = String(m.parte.prefix { $0 != "." }), q = s.soggetti[nome].flatMap { comp.catalogo.parte($0, "insieme") }
+        let prove: [(String, String, String)] = [("avvicina", "medio", "entra"), ("sorvola", "intero", "scorre"), ("avvicina", "intero", "entra"), ("allontana", "medio", "esce")]
+        if q != nil {
+            for k in prove.indices {
+                let (e, piano, mossa) = prove[(k + giro) % prove.count]
+                guard q?.eventi[e] != nil, comp.piani(s, id).contains(piano) else { continue }
+                if case .success(let x) = comp.cambia(s, id, { $0.parte = nome + ".insieme"; $0.evento = e; $0.argomenti = [:]; $0.insieme = []; $0.etichette = []; $0.misura = nil; $0.vista.piano = piano; $0.vista.mossa = mossa }), x != s { return x }
+            }
+        }
+        // la frase ha un'altra immagine: basta quella
+        guard f.immagini.count > 1 else { return nil }
+        var x = s
+        for a in x.atti.indices { for i in x.atti[a].frasi.indices where x.atti[a].frasi[i].id == f.id { x.atti[a].frasi[i].immagini.removeAll { $0.id == id } } }
+        return try? comp.verificata(x).get()
+    }
+
     static let riparatoreSystem = """
     Correggi le immagini di un video 3D gia' scritto. Per ogni immagine scrivi una riga sola, col suo numero davanti:
     I3) parola | nome.parte | evento argomento=valore | prima: ... | dopo: ... | piano

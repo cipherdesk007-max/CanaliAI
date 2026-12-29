@@ -1,0 +1,4 @@
+=== Chat | 321d44853d895aa5 | Conversazione finora: Assistente: Ciao! Sono l'AI di YT Manager AI, gira tutta sul tuo tel
+```json
+{"capito": "Vuole un video corto", "action": {"name": "crea_short", "topic": "Come fa un'ape a volare?", "channel": null}, "reply": "Va bene, lo faccio."}
+```

@@ -60,8 +60,8 @@ final class Conta: @unchecked Sendable { private let l = NSLock(); private(set) 
 var F = FiguraGenerata(chiedi: chiedi, disegna: { testi, _ in try testi.map { d in
     let t = appoggio(); defer { butta(t) }
     try py(["disegna", t + ".png", d]); guard let i = legge(t + ".png") else { throw CocoaError(.fileReadNoSuchFile) }
-    let nome = d.range(of: #"(?<=single )[^,]+"#, options: .regularExpression).map { String(d[$0]) } ?? "?"
-    E[i] = (d.contains("cutaway") ? "spaccato di " : "") + nome; disegnate.piu(nome); R.scrivi("[Pittore] \(d)"); return i
+    let nome = d.range(of: #"(?<=single )[^,]+?(?= seen from|,)|(?<=^A )[^,]+?(?= sliced)"#, options: .regularExpression).map { String(d[$0]) } ?? "?"
+    E[i] = (d.contains("cutaway") || d.contains(" sliced ") ? "spaccato di " : "") + nome; disegnate.piu(nome); R.scrivi("[Pittore] \(d)"); return i
 } }, foto: foto, log: { R.scrivi("[Scultore] \($0)") })
 F.inglese = { cosa in let nome = cosa.prefix(1).uppercased() + cosa.dropFirst(); return await archivi.prendi(Archivi.soggetti([nome])).flatMap { Archivi.leggiSoggetti($0)[nome]?.inglese } }
 F.tenute = CreatiInProva(cartella: dove.appendingPathComponent("creati", isDirectory: true), rete: "prova")
@@ -76,7 +76,8 @@ F.riferimenti = { nomi in
 let figura = F
 @Sendable func creaSoggetti(_ creati: [String: SoggettoCreato], fonti: [String], esclusi: [String]) async throws -> [String: SoggettoCreato] {
     var C = Creatore(catalogo: fisso.senza(esclusi).con(creati), chiedi: chiedi, foto: { await foto.crea($0, parti: $1) }, log: { R.scrivi("[Scultore] \($0)") })
-    C.disegna = { cose in try await figura.crea(cose.map { .init(cosa: $0) }, domanda: q, seme: 7) }
+    var F = figura; F.coppie = true; F.vedere = detta.figure; let D = F
+    C.disegna = { cose in try await D.crea(cose.map { .init(cosa: $0) }, domanda: q, seme: 7) }
     let e = try await C.crea(q, fonti: fonti)
     for n in e.note { R.scrivi("[Scultore] \(n)") }
     return creati.merging(e.creati) { a, _ in a }
@@ -144,6 +145,7 @@ do {
     if let s = l.scena { l.scena = Compilatore(cat, controllo: g.controllo).diversa(s, da: []).scena; try cartella.salva(l) }
     if !g.frasiDaDisegnare(l).isEmpty { l = try await g.conFigure(l, figura, libreria: nil, riservati: 0); try cartella.salva(l); cat = fisso.senza(l.esclusi).con(l.creati); g = giro(cat) }
     if !(l.senzaImmagine ?? []).isEmpty { l = try await g.conFoto(l) { await foto.crea($0, parti: []) }; try cartella.salva(l); cat = fisso.senza(l.esclusi).con(l.creati); g = giro(cat) }
+    if let s = l.scena { await g.ultimaMano(&l); if l.scena != s { try cartella.salva(l) } }
     guard let s0 = l.scena else { rotto("il giro non ha scritto nessuna scena") }
     dico("scritte \(s0.frasi.count) frasi, \(s0.immagini.count) immagini in \(s0.atti.count) atti; figure disegnate: \(disegnate.n.joined(separator: ", ")); dubbi: \(l.dubbi?.count ?? 0)")
     for f in s0.frasi { R.scrivi("[frase] \(f.id) \(f.testo)" + (l.dubbi?[f.id].map { "  DUBBIO: \($0)" } ?? "")) }
@@ -153,7 +155,7 @@ do {
     let s = scheda.scena
     for m in s.immagini where (legge(cartella.file(m.id + ".jpg").path)?.count ?? 0) < 1500 { rotto("la figura \(m.id) manca o e' vuota") }
     dico("scheda: \(s.immagini.count) figure ferme, difetti: \(scheda.difetti.isEmpty ? "nessuno" : scheda.difetti.map { "\($0.dove) \($0.codice)" }.joined(separator: ", "))")
-    guard scheda.difetti.isEmpty else { rotto("nella scheda restano difetti dopo la riparazione") }
+    guard scheda.difetti.isEmpty || AMB["FOGLIO"] == "1" else { rotto("nella scheda restano difetti dopo la riparazione") }
     // 5. la voce finta: ogni frase dura quanto ci vuole a dirla, con le parole a tempo. Conti come voceGiro. L'audio vero lo suona prova.py su questi istanti
     func voce(_ svelta: Double) -> CartellaGiro.Voce {
         var t = 0.0, F: [CartellaGiro.Voce.Frase] = []
@@ -182,6 +184,21 @@ do {
     let vetrina = PaginaNodo(p: ponte, scrivi: R.scrivi); guard try await vetrina.carica(D.scena, D.tempi).ok else { rotto("la pagina non ricarica la scena") }
     var prove: [Int] = []
     for x in atti { let f = x.da + Atti.diProva(AttoVideo(n: x.n, da: x.da, a: x.a, passo: passo)) * passo; prove.append(f); _ = try ponte.fai("foto", [Double(f) / 30, dove.appendingPathComponent("telefono-\(x.n).png").path]); _ = try ponte.fai("foto", [Double(f) / 30, dove.appendingPathComponent("telefono-\(x.n)-senza.png").path, false]) }
+    // per il foglio: un fotogramma a meta' di ogni frase, che cosa c'e' in quel momento, quanto e' grande, e quali scritte stanno su un blocco senza una forma loro (foglio.py)
+    let conti = try JSONSerialization.jsonObject(with: ponte.fai("conti", [NSNull()])) as? [String: Any], mie = Dictionary((conti?["immagini"] as? [[String: Any]] ?? []).map { ($0["id"] as? String ?? "", $0) }) { a, _ in a }
+    var foglio: [[String: Any]] = []
+    for f in tempi.frasi {
+        let meta = (f.inizio + f.fine) / 2
+        // un'immagine col taglio a inizio frase si vede da li' (0.12 prima, come in scena.js), anche se il suo evento parte dopo
+        func visibile(_ i: LineaScena.Immagine) -> Double { s.immagini.first(where: { $0.id == i.id })?.taglio == "frase" ? min(i.da ?? 0, (tempi.frasi.first(where: { $0.id == i.frase })?.inizio ?? 0) - 0.12) : i.da ?? 0 }
+        guard let i = D.linea.immagini.last(where: { visibile($0) <= meta + 0.001 }) ?? D.linea.immagini.first, let m = s.immagini.first(where: { $0.id == i.id }) else { rotto("a meta' della frase \(f.id) non c'e' nessuna immagine") }
+        _ = try ponte.fai("foto", [meta, dove.appendingPathComponent("frase-\(f.id).png").path])
+        _ = try ponte.fai("foto", [meta, dove.appendingPathComponent("frase-\(f.id)-senza.png").path, false])
+        let passo = m.parte.hasPrefix(SchemaVideo.nome + ".") ? s.creati?[SoggettoCreato.chiaveSchema]?.schema?.passi.first { SchemaVideo.nome + "." + $0.id == m.parte } : nil
+        let parole = (passo?.nomi ?? []).filter { n in !n.contains(where: \.isNumber) && cat.oggetti?.quale(n, fra: passo!.nomi) == nil }
+        foglio.append(["id": f.id, "testo": s.frasi.first { $0.id == f.id }?.testo ?? "", "meta": meta, "immagine": i.id, "parte": m.parte, "evento": m.evento, "copertura": mie[i.id]?["copertura"] ?? 0.0, "grande": mie[i.id]?["copertura_ok"] ?? false, "parole": parole, "difetti": scheda.difetti.filter { d in D.linea.immagini.contains { $0.id == d.dove && $0.frase == f.id } }.map(\.messaggio)])
+    }
+    try JSONSerialization.data(withJSONObject: foglio, options: [.prettyPrinted, .sortedKeys]).write(to: dove.appendingPathComponent("foglio.json"))
     let fine = try JSONSerialization.jsonObject(with: ponte.fai("fine")) as? [String: Any] ?? [:], errori = (fine["log"] as? [String] ?? []) + (fine["log404"] as? [String] ?? [])
     guard errori.isEmpty else { rotto("la pagina 3D ha scritto errori: \(errori.prefix(3).joined(separator: " | "))") }
     try D.scena.write(to: dove.appendingPathComponent("scena.json")); try D.tempi.write(to: dove.appendingPathComponent("tempi.json"))

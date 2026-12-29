@@ -1,0 +1,92 @@
+{
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=Compressor&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=Refrigerator&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=bread&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=door&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=pipe&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&exchars=260&exintro=1&exlimit=20&explaintext=1&format=json&formatversion=2&generator=search&gsrlimit=6&gsrsearch=frigorifero gas compressore calore&ppprop=disambiguation&prop=extracts|pageprops|description&utf8=1" : {
+    "corpo" : "{\"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Frigorifero\", \"pageid\": 1000, \"extract\": \"Il frigorifero è un mobile chiuso che tiene freddi i cibi.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Frigorifero\", \"description\": \"elettrodomestico\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Refrigerator\"}], \"index\": 1}, {\"ns\": 0, \"title\": \"Compressore\", \"pageid\": 1001, \"extract\": \"Il compressore è una macchina che schiaccia un gas.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Compressore\", \"description\": \"macchina che comprime gas\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Compressor\"}], \"index\": 2}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&exchars=260&exintro=1&exlimit=20&explaintext=1&format=json&formatversion=2&generator=search&gsrlimit=6&gsrsearch=frigorifero raffreddare&ppprop=disambiguation&prop=extracts|pageprops|description&utf8=1" : {
+    "corpo" : "{\"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Frigorifero\", \"pageid\": 1000, \"extract\": \"Il frigorifero è un mobile chiuso che tiene freddi i cibi.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Frigorifero\", \"description\": \"elettrodomestico\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Refrigerator\"}], \"index\": 1}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&exchars=260&exintro=1&exlimit=20&explaintext=1&format=json&formatversion=2&ppprop=disambiguation&prop=extracts|pageprops|description&redirects=1&titles=Frigorifero|Compressore|Frigorifero|Raffreddara|Raffreddare&utf8=1" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Frigorifero\", \"pageid\": 1000, \"extract\": \"Il frigorifero è un mobile chiuso che tiene freddi i cibi.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Frigorifero\", \"description\": \"elettrodomestico\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Refrigerator\"}]}, {\"ns\": 0, \"title\": \"Compressore\", \"pageid\": 1001, \"extract\": \"Il compressore è una macchina che schiaccia un gas.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Compressore\", \"description\": \"macchina che comprime gas\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Compressor\"}]}, {\"ns\": 0, \"title\": \"Frigorifero\", \"pageid\": 1000, \"extract\": \"Il frigorifero è un mobile chiuso che tiene freddi i cibi.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Frigorifero\", \"description\": \"elettrodomestico\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Refrigerator\"}]}, {\"title\": \"Raffreddara\", \"missing\": true, \"ns\": 0}, {\"title\": \"Raffreddare\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&explaintext=1&format=json&formatversion=2&inprop=url&prop=extracts|info&titles=Compressore&utf8=1" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Compressore\", \"pageid\": 1001, \"extract\": \"Il compressore è una macchina che schiaccia un gas.\\n\\n== Uso ==\\nQuando un gas viene schiacciato la sua temperatura sale, perciò il compressore si scalda.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Compressore\", \"description\": \"macchina che comprime gas\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Compressor\"}]}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&explaintext=1&format=json&formatversion=2&inprop=url&prop=extracts|info&titles=Frigorifero&utf8=1" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Frigorifero\", \"pageid\": 1000, \"extract\": \"Il frigorifero è un mobile chiuso che tiene freddi i cibi.\\n\\n== Funzionamento ==\\nUn gas gira in un tubo chiuso fra l'interno e il retro del frigorifero. Dietro, in basso, il compressore schiaccia il gas, che perciò si scalda. Nella griglia sul retro il gas cede il calore all'aria della cucina. Poi il gas si allarga e diventa freddissimo, quindi assorbe il calore dei cibi. Quando la porta resta aperta entra aria calda, perciò il compressore lavora di più.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Frigorifero\", \"description\": \"elettrodomestico\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Refrigerator\"}]}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Cibi" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Cibi\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Compressore" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Compressore\", \"pageid\": 1001, \"extract\": \"Il compressore è una macchina che schiaccia un gas.\\n\\n== Uso ==\\nQuando un gas viene schiacciato la sua temperatura sale, perciò il compressore si scalda.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Compressore\", \"description\": \"macchina che comprime gas\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Compressor\"}]}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Frigorifero" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Frigorifero\", \"pageid\": 1000, \"extract\": \"Il frigorifero è un mobile chiuso che tiene freddi i cibi.\\n\\n== Funzionamento ==\\nUn gas gira in un tubo chiuso fra l'interno e il retro del frigorifero. Dietro, in basso, il compressore schiaccia il gas, che perciò si scalda. Nella griglia sul retro il gas cede il calore all'aria della cucina. Poi il gas si allarga e diventa freddissimo, quindi assorbe il calore dei cibi. Quando la porta resta aperta entra aria calda, perciò il compressore lavora di più.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Frigorifero\", \"description\": \"elettrodomestico\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Refrigerator\"}]}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Porta" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Porta\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Tubo" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Tubo\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  }
+}

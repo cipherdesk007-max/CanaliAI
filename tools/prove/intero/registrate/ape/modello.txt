@@ -1,0 +1,152 @@
+=== Fonti | f995c3ade6c7b1ee | Domanda: Come fa un'ape a volare? Quale fenomeno, processo o proprietà lo spiega? Scrivi i
+VOCI: Ape; Volo degli insetti
+CERCA: ape ali volo
+TITLES: Bee; Insect flight
+SEARCH: ape ali volo
+
+=== Fonti | a1b11a20ba8c1919 | Domanda: Come fa un'ape a volare? Voci di enciclopedia: [1] Ape: L'ape è un insetto con qu
+1, 2
+
+=== Fonti | e7244d511c53692a | Domanda: Come fa un'ape a volare? Paragrafi: [1] (Ape) L'ape è un insetto con quattro ali
+2, 3
+
+=== Fonti | 078801e0947d7fbd | Domanda: Come fa un'ape a volare? Frasi: [1] L'ape è un insetto con quattro ali sottili e
+3
+
+=== Fonti | 601d120f1928cc21 | Domanda: Come fa un'ape a volare? Testo: L'ape è un insetto con quattro ali sottili e il c
+SI
+
+=== Immagini | bf3c6b3cc635c4cc | La domanda di un video e': "Come fa un'ape a volare?" In questa domanda, "ape" e': 1 = una
+1
+
+=== Scultore | f00101ae500421c4 | Un video risponde alla domanda: "Come fa un'ape a volare?" Quale cosa concreta, che si puo
+ape
+
+=== Scultore | 1b11c783d360a8e2 | Che cos'e': ape? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altra co
+1
+
+=== Scultore | 7ffca838477d9ca0 | Un video spiega: "Come fa un'ape a volare?" La figura e' una cosa sola: ape. Scrivi tre ri
+CAPIRE: com'e' fatta e che cosa le succede
+PARTI: ali, zampe, torace
+PARTI IN INGLESE: wings, legs, thorax
+
+=== Scultore | 8eb41a56be23edff | A video explains: "Come fa un'ape a volare?" The picture shows one thing, in Italian: "ape
+NAME: bee
+COLOUR: yellow and black fur
+
+=== Scultore | f9bd41f32542806a | A video explains: "Come fa un'ape a volare?" The picture shows one bee. For each part writ
+1. wings | yellow and black fur | thin, on the back
+2. legs | yellow and black fur | six, below the body
+3. thorax | yellow and black fur | the middle of the body
+
+=== Scultore | d6da1dfdad1b68c4 | The wings of a bee (thin, on the back): is it on the outside, or hidden inside? Answer OUT
+OUTSIDE
+
+=== Scultore | 3dbf292ce13a86e9 | The legs of a bee (six, below the body): is it on the outside, or hidden inside? Answer OU
+OUTSIDE
+
+=== Scultore | a12bcec7f9aad76e | The thorax of a bee (the middle of the body): is it on the outside, or hidden inside? Answ
+OUTSIDE
+
+=== Occhio | 016bb4dcfe021049 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+bee
+
+=== Occhio | 974dfc6ec996e541 | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. ape
+2. SI
+3. SI
+4. NO
+
+=== Occhio | 89e68c72a5dd6497 | Oltre a un'ape, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'ombra? R
+NO
+
+=== Occhio | 95f0a2032bebf0d0 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | 7c7e2d389d4ca7bc | Questa foto mostra un'ape. Trova queste sue parti: ali, zampe, torace. Salta quelle che no
+```json
+[{"bbox_2d": [0, 0, 900, 420], "label": "ali"}, {"bbox_2d": [0, 480, 950, 1000], "label": "zampe"}, {"bbox_2d": [380, 200, 700, 620], "label": "torace"}]
+```
+
+=== Occhio | 0e38e3eeb01c1f3a | Sono 3 ritagli della stessa foto di un'ape, in ordine. Per ognuno scrivi SI se fa vedere s
+1. SI
+2. SI
+3. SI
+
+=== Porta | d1a3ab67be7ea593 | Frasi della fonte: [1] L'ape è un insetto con quattro ali sottili e il corpo coperto di pe
+3
+
+=== Porta | 0b07fbaa91f45f3a | Frase della fonte: A ogni colpo le ali si girano e spingono l'aria verso il basso, perciò
+SI
+
+=== Spiegatore | 65bb6edcd8f1dd9e | Domanda: Come fa un'ape a volare? Frasi della fonte: [1] L'ape è un insetto con quattro al
+RISPOSTA: L'ape vola perché le ali spingono l'aria verso il basso.
+1. Le ali battono circa 230 volte al secondo. [2]
+2. A ogni colpo spingono l'aria in basso e l'ape sale. [3]
+3. I muscoli del torace muovono le ali. [4]
+
+=== Autore | 033c8d9c9adc66ec | Domanda: Come fa un'ape a volare? Frasi della fonte: [1] L'ape è un insetto con quattro al
+Come fa un'ape a volare? | 0
+Le ali dell'ape battono circa 230 volte al secondo. | 2
+A ogni colpo le ali si girano e spingono l'aria verso il basso. | 3
+Così l'ape sale, anche se le ali sono piccole. | 3
+Dentro il torace i muscoli tirano e lasciano andare, e muovono le ali. | 4
+Mentre vola sui fiori, il polline si attacca ai peli del corpo. | 5
+Poi l'ape porta il polline sulle zampe di dietro fino all'alveare. | 6
+
+=== Autore | 69c7af20d7ce7650 | Domanda: Come fa un'ape a volare? Frasi della fonte: [1] L'ape è un insetto con quattro al
+Come fa un'ape a volare? | 0
+Le ali dell'ape battono circa 230 volte al secondo. | 2
+A ogni colpo le ali si girano e spingono l'aria verso il basso. | 3
+Così l'ape sale, anche se le ali sono piccole. | 3
+Dentro il torace i muscoli tirano e lasciano andare, e muovono le ali. | 4
+Mentre vola sui fiori, il polline si attacca ai peli del corpo. | 5
+Poi l'ape porta il polline sulle zampe di dietro fino all'alveare. | 6
+
+=== Controllore | cb23356db51297b0 | Domanda del video: Come fa un'ape a volare? F3) A ogni colpo le ali si girano e spingono l
+F3) SI
+F4) SI
+F5) SI
+F7) SI
+
+=== Immagini | 9f7ced5d55464170 | Domanda del video: Come fa un'ape a volare? F5) Dentro il torace i muscoli tirano e lascia
+
+
+=== Immagini | 934c11125d23783c | Un video spiega: "Come fa un'ape a volare?" Sullo schermo c'e' gia': un'ape. In queste fra
+1 | fiori
+
+=== Scultore | fc0085867783a5b7 | Che cos'e': fiori? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altra
+1
+
+=== Scultore | a6c8d9dac74adc89 | Un video spiega: "Come fa un'ape a volare?" Mentre si vede la figura, la voce dice: "Mentr
+CAPIRE: com'e' fatta
+PARTI: corpo
+PARTI IN INGLESE: main body
+
+=== Scultore | 70883c63a662a9ee | A video explains: "Come fa un'ape a volare?" The narrator says: "Mentre vola sui fiori, il
+NAME: flower
+COLOUR: natural colours
+
+=== Scultore | e4e6f86ca32998f2 | A video explains: "Come fa un'ape a volare?" The picture shows one flower. For each part w
+1. main body | natural | the whole shape
+
+=== Scultore | 10608bc3f7c0ce3b | The main body of a flower (the whole shape): is it on the outside, or hidden inside? Answe
+OUTSIDE
+
+=== Occhio | 06f58320d54e640c | What is shown in this image? Answer only with the English name of the thing, one or two wo
+flower
+
+=== Occhio | 41804bda36fcd39b | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. fiore
+2. SI
+3. SI
+4. NO
+
+=== Occhio | 7309385e274b992f | Oltre a fiori, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'ombra? Ri
+NO
+
+=== Occhio | dbbeca9f52bdc2a1 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | 9a744d6fc3047b90 | Questa foto mostra fiori. Trova queste sue parti: corpo. Salta quelle che non si vedono. N
+[]

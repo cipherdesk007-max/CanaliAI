@@ -39,17 +39,20 @@ struct SoggettoCreato: Codable, Hashable, Sendable {
     /// Come l'ho fatto, per la scheda e per la chat.
     var comeFatto: String { via == .macchie ? (generata ? "con un oggetto 3D inventato dall'AI" : "con un oggetto 3D ricavato da una foto") : via != .foto ? "scolpendolo pezzo per pezzo" : generata ? "con una figura disegnata dall'AI" : foto?.propria == true ? "dalla tua foto" : "da una foto libera" }
 
-    static let maxCreati = 3
+    /// La figura, il suo spaccato e le cose nominate dalle frasi.
+    static let maxCreati = 7, maxFigure = 6
     /// Il nome nel catalogo di quel video: creato_ape.
     var chiave: String { Self.chiave(nome) }
     static func chiave(_ nome: String) -> String { "creato_" + String(Scultura.id(nome).prefix(30)) }
 
+    /// Salire, scendere, galleggiare, essere premuta; riempirsi, svuotarsi, essere attraversata (cs-flussi.js, stesso elenco). Li mette PuntaParti, che guarda di chi parla la frase: "la temperatura sale" non fa salire la figura.
+    static let flussi = (insieme: ["solleva", "cade", "galleggia", "spinge", "allinea", "scorre", "orbita", "gonfia", "stringe"], parte: ["riempie", "svuota", "scorre", "spinge"])
     /// Quello che ogni parte sa fare dipende dalla forma, non dal nome. Stesso elenco di eventiDi in cs-creato.js: una prova li confronta.
     func eventi(_ parte: String) -> [String] {
         if via == .schema { return schema?.passi.first { $0.id == parte }.map { [$0.azione.evento] } ?? [] }
         if via == .disegno { return disegni?[parte] == nil ? [] : [DisegnoVideo.evento] }
         if via == .macchie { return parte == "insieme" ? Self.eventiMacchie.insieme : Self.eventiMacchie.parte }
-        if via == .foto { return parte == "insieme" ? ["propaga", "libera", "assorbe", "ricopre", "scalda"] : ["accende", "scalda", "libera", "assorbe", "propaga", "ricopre"] }
+        if via == .foto { return parte == "insieme" ? ["propaga", "libera", "assorbe", "ricopre", "scalda", "raffredda", "forma"] + Self.flussi.insieme : ["accende", "scalda", "libera", "assorbe", "propaga", "ricopre"] + Self.flussi.parte }
         let R = righe ?? []
         let molli = Scultura.fuse(R)
         if parte == "insieme" { return (molli.isEmpty ? ["separa"] : []) + (R.contains { $0.dove == "dentro" } ? ["seziona"] : []) + ["libera", "assorbe", "propaga"] }
@@ -222,7 +225,10 @@ struct Creatore: Sendable {
     }
     /// La cosa che la domanda nomina per prima, dopo un articolo: "Perché gli orsi vanno in letargo?" -> orsi. Alla domanda aperta il modello ha risposto "orologio" per gli orsi e "tavolo" per le squadre di calcio.
     static func nominata(_ domanda: String) -> String? {
-        let t = domanda.replacingOccurrences(of: "’", with: "'"), re = try! NSRegularExpression(pattern: #"(?i)(?<![\p{L}'])(?:(?:il|lo|la|i|gli|le|un|uno|una)\s+|(?:l|un)')(\p{L}{3,})"#)
+        let intera = domanda.replacingOccurrences(of: "’", with: "'")
+        // "come hanno fatto gli etruschi a scavare le tombe": si guarda la cosa fatta, non chi l'ha fatta
+        let opera = intera.range(of: #"(?i)\b(?:costru|innalz|alza|erig|scolp|scav|fabbric|invent|dipin)\p{L}*\s+(?=(?:il|lo|la|i|gli|le|un|uno|una)\s|l'|un')"#, options: .regularExpression)
+        let t = opera.map { String(intera[$0.upperBound...]) } ?? intera, re = try! NSRegularExpression(pattern: #"(?i)(?<![\p{L}'])(?:(?:il|lo|la|i|gli|le|un|uno|una)\s+|(?:l|un)')(\p{L}{3,})"#)
         return re.matches(in: t, range: NSRange(t.startIndex..., in: t)).lazy.compactMap { Range($0.range(at: 1), in: t).map { String(t[$0]).lowercased() } }.first { !vuote.contains($0) && !Soggetti.vuote.contains(Scultura.piatto($0)) }
     }
     /// "orsi" e "orso", "api" e "ape": cambia solo la desinenza.
@@ -231,7 +237,7 @@ struct Creatore: Sendable {
         return n >= 2 && n >= min(x.count, y.count) - 1 && max(x.count, y.count) - n <= 2
     }
     static func singolarePrompt(_ n: String) -> String { "Scrivi al singolare, senza articolo: \(n)" }
-    private static let vuote: Set = ["motivo", "modo", "cosa", "video", "domanda", "risposta", "nessuno", "nessuna", "niente", "persona", "persone", "uomo", "donna", "bambino", "bambini", "gente", "energia", "tempo", "scienza", "concetto", "idea", "fenomeno", "processo", "emozione", "non", "nulla"]
+    private static let vuote: Set = ["egizi", "egiziani", "romani", "greci", "maya", "aztechi", "inca", "vichinghi", "sumeri", "antichi", "uomini", "donne", "scienziati", "astronauti", "contadini", "operai", "costruttori", "motivo", "modo", "cosa", "video", "domanda", "risposta", "nessuno", "nessuna", "niente", "persona", "persone", "uomo", "donna", "bambino", "bambini", "gente", "energia", "tempo", "scienza", "concetto", "idea", "fenomeno", "processo", "emozione", "non", "nulla"]
     /// Una o due cose, ripulite. Una parola che non e' una cosa ("motivo", "modo") non vale.
     static func leggiSoggetti(_ raw: String, domanda: String) -> [String] {
         var out: [String] = []
@@ -266,7 +272,7 @@ struct Creatore: Sendable {
         func daCreare(_ cosa: String) async throws -> Bool {
             // un pezzo pronto vale sempre piu' di uno creato: insieme nello stesso video vanno d'accordo
             if cose == nil, !catalogo.adatti(cosa).isEmpty { await log("\(cosa): c'e' gia' nel catalogo"); return false }
-            if cose == nil, let s = libreria?.cerca(cosa) { out.creati[s.chiave] = s; await log("\(cosa): preso dalla tua libreria"); return false }
+            if cose == nil, let s = libreria?.cerca(cosa) { out.creati[s.chiave] = s; if let k = SoggettoCreato.chiaveDentro(s.nome), let x = libreria?.prendi(chiave: k) { out.creati[k] = x }; await log("\(cosa): preso dalla tua libreria"); return false }
             if cose == nil, let no = try await Self.nonSiCrea(cosa, chiedi) { await log(no); out.falliti.append(cosa); out.perche = out.perche ?? no; return false }
             return true
         }
@@ -279,7 +285,7 @@ struct Creatore: Sendable {
         }
         for cosa in lista where !(riserva.contains(cosa) && !out.creati.isEmpty) {
             if let v = viste[cosa] { if !v { continue } } else { guard try await daCreare(cosa) else { continue } }
-            if let s = disegnate[cosa] { out.creati[s.chiave] = s; await log("\(cosa): creato apposta, disegnato dall'AI"); continue }
+            if let s = disegnate[cosa] { out.creati[s.chiave] = s; if let x = disegnate[cosa + SoggettoCreato.nomeDentro] { out.creati[x.chiave] = x }; await log("\(cosa): creato apposta, disegnato dall'AI"); continue }
             let raw = try await chiedi("Scultore", Scultura.famigliaSystem, Scultura.famigliaPrompt(cosa), .init(tetto: 8, temperatura: 0.1)), f = Scultura.leggiFamiglia(raw)
             let vie: [SoggettoCreato.Via] = via.map { [$0] } ?? Self.daSole
             var fatto: SoggettoCreato?
@@ -335,7 +341,9 @@ struct LibreriaCreati: Sendable {
     /// Quelli nominati da una domanda: si uniscono al catalogo prima ancora di accendere il modello.
     func nominati(_ domanda: String) -> [String: SoggettoCreato] {
         let w = ScriptParser.content(domanda), intera = " " + Scultura.piatto(domanda) + " "
-        return Dictionary(schede.lazy.filter { s in guard let n = s.parole.first else { return false }; return n.contains(" ") ? intera.contains(" \(n) ") : w.contains { Catalogo.nomina(n, $0) } }.compactMap(intero).prefix(SoggettoCreato.maxCreati).map { ($0.chiave, $0) }) { a, _ in a }
+        let suoi = Dictionary(schede.lazy.filter { s in guard let n = s.parole.first else { return false }; return n.contains(" ") ? intera.contains(" \(n) ") : w.contains { Catalogo.nomina(n, $0) } }.compactMap(intero).prefix(SoggettoCreato.maxCreati).map { ($0.chiave, $0) }) { a, _ in a }
+        // chi ha anche lo spaccato lo porta con se'
+        return suoi.values.sorted { $0.chiave < $1.chiave }.reduce(into: suoi) { d, s in if d.count < SoggettoCreato.maxCreati, let k = SoggettoCreato.chiaveDentro(s.nome), let x = prendi(chiave: k) { d[k] = x } }
     }
     /// Quante volte da questo disegno si e' provato a fare il 3D senza riuscirci: ogni volta sono minuti e calore. Dopo due basta, finche' non si rifa' il disegno o non cambia la rete.
     static let tentativi3D = 2

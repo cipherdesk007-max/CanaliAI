@@ -1,0 +1,125 @@
+=== Fonti | 573c83917575825e | Domanda: Come nasce un fulmine? Quale fenomeno, processo o proprietà lo spiega? Scrivi i t
+VOCI: Fulmine; Temporale
+CERCA: fulmine nuvola carica elettrica
+TITLES: Lightning; Thunderstorm
+SEARCH: fulmine nuvola carica elettrica
+
+=== Fonti | 83a401cdea435a96 | Domanda: Come nasce un fulmine? Voci di enciclopedia: [1] Fulmine: Il fulmine è una grande
+1, 2
+
+=== Fonti | 8e863e1153aaf98f | Domanda: Come nasce un fulmine? Paragrafi: [1] (Fulmine) Il fulmine è una grande scarica e
+2, 3
+
+=== Fonti | 8f9a00adec1c632b | Domanda: Come nasce un fulmine? Frasi: [1] Il fulmine è una grande scarica elettrica che s
+5
+
+=== Fonti | 2942c1718e06f48c | Domanda: Come nasce un fulmine? Testo: Il fulmine è una grande scarica elettrica che si fo
+SI
+
+=== Spiegatore | 5445c30bb6a2e876 | Domanda: Come nasce un fulmine? Frasi della fonte: [1] Il fulmine è una grande scarica ele
+RISPOSTA: Il fulmine nasce quando nella nuvola si accumula troppa carica elettrica.
+1. Nella nuvola ghiaccio e grandine si scontrano. [3]
+2. La parte bassa della nuvola si riempie di carica. [4]
+3. L'aria non la ferma più e la scarica scende al suolo. [5]
+4. L'aria caldissima si allarga e si sente il tuono. [7]
+
+=== Autore | e7a43b43cec1285f | Domanda: Come nasce un fulmine? Frasi della fonte: [1] Il fulmine è una grande scarica ele
+Come nasce un fulmine? | 0
+Dentro la nuvola il vento spinge in alto i cristalli di ghiaccio, e la grandine cade. | 2
+Il ghiaccio e la grandine si scontrano, e si caricano di elettricità. | 3
+La parte bassa della nuvola si riempie di carica negativa. | 4
+Quando la carica è troppa, una scarica scende dalla nuvola verso il suolo. | 5
+Il fulmine scalda l'aria fino a circa 30000 gradi. | 6
+L'aria caldissima si allarga di colpo, e si sente il tuono. | 7
+
+=== Autore | b783112bda00e072 | Domanda: Come nasce un fulmine? Frasi della fonte: [1] Il fulmine è una grande scarica ele
+Come nasce un fulmine? | 0
+Dentro la nuvola il vento spinge in alto i cristalli di ghiaccio, e la grandine cade. | 2
+Il ghiaccio e la grandine si scontrano, e si caricano di elettricità. | 3
+La parte bassa della nuvola si riempie di carica negativa. | 4
+Quando la carica è troppa, una scarica scende dalla nuvola verso il suolo. | 5
+Il fulmine scalda l'aria fino a circa 30000 gradi. | 6
+L'aria caldissima si allarga di colpo, e si sente il tuono. | 7
+
+=== Controllore | eeaa2be09a4a9a64 | Domanda del video: Come nasce un fulmine? F2) Dentro la nuvola il vento spinge in alto i c
+F2) SI
+F3) SI
+F5) SI
+F7) SI
+F8) SI
+
+=== Immagini | e67d691014ae01bf | Un video spiega: "Come nasce un fulmine?" Sullo schermo c'e' gia': una nuvola sopra il mar
+1 | grandine
+1 | ghiaccio
+
+=== Scultore | b0e367a9efcf6695 | Che cos'e': ghiaccio? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'alt
+1
+
+=== Scultore | 1cb7cff0d18aba78 | Che cos'e': grandine? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'alt
+1
+
+=== Scultore | 73e7d606abb8cfb0 | Un video spiega: "Come nasce un fulmine?" Mentre si vede la figura, la voce dice: "Il ghia
+CAPIRE: com'e' fatta
+PARTI: corpo
+PARTI IN INGLESE: main body
+
+=== Scultore | 96cc0f2f58fbeed1 | A video explains: "Come nasce un fulmine?" The narrator says: "Il ghiaccio e la grandine s
+NAME: ice
+COLOUR: natural colours
+
+=== Scultore | c0edbd85d4bafc08 | A video explains: "Come nasce un fulmine?" The picture shows one ice. For each part write
+1. main body | natural | the whole shape
+
+=== Scultore | 9b689c5de33e9233 | The main body of a ice (the whole shape): is it on the outside, or hidden inside? Answer O
+OUTSIDE
+
+=== Scultore | 1b30dcc171338b6a | Un video spiega: "Come nasce un fulmine?" Mentre si vede la figura, la voce dice: "Il ghia
+CAPIRE: com'e' fatta
+PARTI: corpo
+PARTI IN INGLESE: main body
+
+=== Scultore | ead5392409da0568 | A video explains: "Come nasce un fulmine?" The narrator says: "Il ghiaccio e la grandine s
+NAME: hail
+COLOUR: natural colours
+
+=== Scultore | 40d047ec4172facd | A video explains: "Come nasce un fulmine?" The picture shows one hail. For each part write
+1. main body | natural | the whole shape
+
+=== Scultore | 747990503adb5f58 | The main body of a hail (the whole shape): is it on the outside, or hidden inside? Answer
+OUTSIDE
+
+=== Occhio | dc4c12c7d9415896 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+ice
+
+=== Occhio | a7cc3231afd9c3bc | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. ghiaccio
+2. SI
+3. SI
+4. NO
+
+=== Occhio | bfd8befa40a03c82 | Oltre a un ghiaccio, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'omb
+NO
+
+=== Occhio | dc12c21dedc95d77 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | 21b2fd41a3672875 | Questa foto mostra un ghiaccio. Trova queste sue parti: corpo. Salta quelle che non si ved
+[]
+
+=== Occhio | 9c4fe1959f84d871 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+hail
+
+=== Occhio | c0a93bc6417cf026 | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+1. grandine
+2. SI
+3. SI
+4. NO
+
+=== Occhio | b3e0d86ae4469fcc | Oltre a un grandine, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'omb
+NO
+
+=== Occhio | 5cb19430b91b93e8 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | e3690358fb2ef9b9 | Questa foto mostra un grandine. Trova queste sue parti: corpo. Salta quelle che non si ved
+[]

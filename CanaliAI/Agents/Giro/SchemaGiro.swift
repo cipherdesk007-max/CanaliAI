@@ -33,6 +33,8 @@ extension Giro {
             // "un virus informatico" porta il nome di una cosa del catalogo ma e' un'altra: lo si chiede solo quando il nome ha accanto un aggettivo che la scheda non conosce
             guard let nome = Self.conAggettivo(domanda, catalogo.costruttori[c]?.parole ?? []), let r = try? await chiedi("Immagini", Self.formaSystem, Self.stessoPrompt(nome, catalogo.costruttori[c]?.dice ?? c), .init(tetto: 6, temperatura: 0)), Self.leggiForma(r) == true else { return false }
         }
+        // "Perche' cadde Pompei?" non nomina il vulcano, ma il racconto si': c'e' una cosa da far vedere
+        if catalogo.scelti(domanda).isEmpty, let c = protagonisti(frasi).first { await log("Immagini", "il racconto parla di \(catalogo.costruttori[c]?.dice ?? c): si fa vedere, non serve uno schema"); return false }
         var raw = ""
         do { raw = try await chiedi("Immagini", Self.formaSystem, Self.formaPrompt(domanda), .init(tetto: 6, temperatura: 0)) } catch where !(error is CancellationError) && !Task.isCancelled {}
         let si = Self.leggiForma(raw) ?? (!frasi.isEmpty && frasi.filter { LettoreSchema($0).proposte().contains { ![.mostra, .fa].contains($0.passo.azione) } }.count * 2 >= frasi.count)
@@ -40,12 +42,25 @@ extension Giro {
         return si
     }
 
+    /// I soggetti del catalogo che il racconto nomina per nome in almeno due frasi, e che almeno una volta fanno qualcosa che sappiamo mostrare ("il vulcano continua a esplodere").
+    /// "Il pane costa 3 euro, poi il pane costa 4" nomina il pane, ma del pane non succede niente: l'inflazione resta uno schema.
+    func protagonisti(_ frasi: [String]) -> [String] {
+        guard frasi.count >= 2 else { return [] }
+        let nomi = frasi.map { LettoreSchema($0).nomi }
+        return catalogo.scelti(frasi.joined(separator: " ")).filter { n in
+            guard let c = catalogo.costruttori[n], c.soloSeChiesto != true else { return false }
+            let P = c.parole.map { ScriptParser.fold($0) }.filter { !Catalogo.vaghe.contains($0) }
+            let dove = frasi.indices.filter { i in nomi[i].contains { x in x.prep.isEmpty && P.contains { Catalogo.nomina($0, x.testa) } } }
+            return dove.count >= 2 && dove.contains { i in c.parti.values.contains { q in q.eventi.keys.contains { catalogo.spiega(evento: $0) && catalogo.detto($0, in: frasi[i], di: q) } } }
+        }
+    }
+
     static let schemaSystem = "Scegli il disegno che mostra quello che dice ogni frase. Rispondi solo con righe come: F2 1"
     /// Per ogni frase il passo da disegnare, nil = non nomina niente. Il modello sceglie solo un numero fra quelli che il codice ha letto nella frase.
     func scegliPassi(_ l: Lavoro, _ frasi: [FraseDetta], fra date: [[LettoreSchema.Proposta]]? = nil) async throws -> [LettoreSchema.Proposta?] {
         // "l'ansia cala": le colonne che scendono dicono piu' di una freccia. Il legame semplice si offre solo dove il disegno puo' sbagliare verso (misurato: il 4B lo preferiva)
         let sicure: Set<SchemaVideo.Azione> = [.collega, .cresce, .cala, .divide, .ordina, .confronta, .decide, .ripete, .aspetta, .riempie, .rompe, .spinge, .colpisce, .attira, .attacca, .stacca, .copre, .allarga, .stringe, .scalda, .raffredda, .vibra, .gira, .svanisce, .nasce]
-        let tutte = date ?? frasi.map { f in let p = LettoreSchema(f.testo).proposte(); return p.first.map { sicure.contains($0.passo.azione) } == true ? p.filter { $0.passo.azione != .fa } : p }
+        let tutte = date ?? frasi.map { f in let P = LettoreSchema(f.testo).proposte(), b = P.filter { ![.fa, .mostra].contains($0.passo.azione) && conForma($0.passo) }, p = b.isEmpty ? P : b      /* prima i disegni di cose, poi le lastre con un nome */; return p.first.map { sicure.contains($0.passo.azione) } == true ? p.filter { $0.passo.azione != .fa } : p }
         var scelte = tutte.map(\.first)
         let dubbie = tutte.indices.filter { tutte[$0].count > 1 }
         guard !dubbie.isEmpty else { return scelte }

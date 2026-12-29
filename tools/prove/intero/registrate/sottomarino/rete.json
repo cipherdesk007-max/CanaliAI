@@ -11,6 +11,12 @@
     "stato" : "200",
     "tipo" : "application/json"
   },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=submarine&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
   "https://it.wikipedia.org/w/api.php?action=query&exchars=260&exintro=1&exlimit=20&explaintext=1&format=json&formatversion=2&generator=search&gsrlimit=6&gsrsearch=sottomarino casse zavorra&ppprop=disambiguation&prop=extracts|pageprops|description&utf8=1" : {
     "corpo" : "{\"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Sottomarino\", \"pageid\": 1000, \"extract\": \"Il sottomarino è una nave capace di navigare sia in superficie sia sotto l'acqua. Lo scafo resistente è un cilindro d'acciaio che sopporta la pressione del mare e protegge l'equipaggio.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Sottomarino\", \"description\": \"nave che naviga sott'acqua\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Submarine\"}], \"index\": 1}, {\"ns\": 0, \"title\": \"Cassa di zavorra\", \"pageid\": 1001, \"extract\": \"Una cassa di zavorra è un serbatoio che si riempie d'acqua per rendere più pesante una nave o un sottomarino.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Cassa_di_zavorra\", \"description\": \"serbatoio di acqua o aria\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Ballast tank\"}], \"index\": 2}]}}",
     "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
@@ -53,14 +59,56 @@
     "stato" : "200",
     "tipo" : "application/json"
   },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Alto" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Alto\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
   "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Bombola" : {
     "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Bombola\", \"missing\": true, \"ns\": 0}]}}",
     "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
     "stato" : "200",
     "tipo" : "application/json"
   },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Casse" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Casse\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Elica" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Elica\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Poppa" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Poppa\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Sfoghi" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Sfoghi\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
   "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Sottomarino" : {
     "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Sottomarino\", \"pageid\": 1000, \"extract\": \"Il sottomarino è una nave capace di navigare sia in superficie sia sotto l'acqua. Lo scafo resistente è un cilindro d'acciaio che sopporta la pressione del mare e protegge l'equipaggio.\\n\\n== Principio di funzionamento ==\\nUn sottomarino galleggia o affonda perché cambia il proprio peso. Attorno allo scafo ci sono le casse di zavorra, grandi serbatoi che si possono riempire di acqua o di aria. In superficie le casse di zavorra sono piene d'aria e il sottomarino galleggia, perché pesa meno dell'acqua che sposta.\\nPer immergersi si aprono gli sfoghi in alto: l'aria esce e l'acqua di mare entra dal basso. Così il sottomarino diventa più pesante dell'acqua che sposta e scende. Per riemergere l'aria compressa delle bombole spinge fuori l'acqua dalle casse di zavorra, quindi il sottomarino torna leggero e sale.\\n\\n== Assetto e movimento ==\\nQuando il peso è uguale alla spinta dell'acqua, il sottomarino resta fermo alla stessa profondità. Piccole casse di assetto spostano l'acqua verso prua o verso poppa per tenere lo scafo orizzontale. L'elica a poppa spinge l'acqua indietro e fa avanzare il sottomarino. I timoni orizzontali sono ali corte che guidano il sottomarino verso l'alto o verso il basso mentre avanza.\\n\\n== Resistenza alla pressione ==\\nA 300 metri di profondità l'acqua preme con circa 30 chilogrammi su ogni centimetro quadrato dello scafo. La forma rotonda distribuisce la pressione in modo uguale, perciò lo scafo d'acciaio non si schiaccia.\\n\\n== Vita a bordo ==\\nL'ossigeno per respirare si ricava dall'acqua di mare con la corrente elettrica. Alcuni filtri chimici tolgono l'anidride carbonica dall'aria. Sott'acqua la luce arriva solo per pochi metri, perciò il sottomarino si orienta col sonar, che manda un suono e ascolta l'eco.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Sottomarino\", \"description\": \"nave che naviga sott'acqua\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Submarine\"}]}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Spinta" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Spinta\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Timoni" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Timoni\", \"missing\": true, \"ns\": 0}]}}",
     "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
     "stato" : "200",
     "tipo" : "application/json"

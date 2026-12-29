@@ -6,7 +6,8 @@
 #   RIALLINEA=1 prova.sh          istruzioni cambiate apposta: le risposte registrate prendono la chiave nuova, in ordine. Poi si rileggono
 #   APP=cartella                  la chat gia' compilata (tools/prove/chat/app.sh);  TIENI=cartella   programmi e video restano li'
 #   BOZZA=programma              le risposte che mancano le da' un programma ({chi, istruzioni, chiesto} in entrata) e restano registrate: per scrivere un caso nuovo
-# Finti: le risposte del modello e le pagine web (registrate), chi disegna le figure e chi le ritaglia, la voce, il telefono attaccato al Mac. Il resto e' il codice dell'app, della pagina 3D e del Mac.
+#   BELLO=1 prova.sh              rossa anche se il foglio (foglio.py: un fotogramma a meta' di ogni frase) ha frasi brutte;  FOGLIO=1   fa il foglio anche se la scheda ha difetti
+# Finti: le risposte del modello e le pagine web (registrate), chi disegna le figure e chi le ritaglia (figure/ sono disegni veri fatti prima dal nostro modello, le altre sono di prova), la voce, il telefono attaccato al Mac. Il resto e' il codice dell'app, della pagina 3D e del Mac.
 set -e
 cd "$(dirname "$0")/../../.."; I=tools/prove/intero
 export CHROME=${CHROME:-/opt/pw-browsers/chromium-1243/real/chrome-linux64/chrome} PLAYWRIGHT=${PLAYWRIGHT:-/opt/node-tools/node_modules/playwright} SCENA=$(cd "${SCENA:-CanaliAI/Resources/Scene}" && pwd)
@@ -21,7 +22,9 @@ O=$(cd "$O" && pwd)
 export HTTPS_PROXY=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 http_proxy=http://127.0.0.1:9 NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost
 [ "$LUNGA" != 1 ] || export ATTESA_MAC=${ATTESA_MAC:-7200}
 export INTERO=$PWD/$I SCENA_APP=$SCENA; mkdir -p "$O/bin"
-bash tools/prove/chat/app.sh "${APP:=$O/app}" 2>&1 | grep -E 'error:' || true
+# se l'app non si compila si dice perche': andando avanti si leggerebbe solo "no such module App". Il percorso e' intero: compila.sh lavora in un'altra cartella
+mkdir -p "${APP:=$O/app}"; APP=$(cd "$APP" && pwd)
+bash tools/prove/chat/app.sh "$APP" > "$O/app.txt" 2>&1 || { grep -E 'error:' -A3 "$O/app.txt" || tail -5 "$O/app.txt"; echo "NO    PROVA INTERA: l'app non si compila"; exit 1; }
 bash $I/compila.sh "$O/bin" "$APP" > "$O/compila.txt" 2>&1 || { grep -E 'error:' -A3 "$O/compila.txt"; echo "NO    PROVA INTERA: non si compila"; exit 1; }
 # il Chrome del Mac: su Linux gli stessi comandi, ma disegna Mesa (senza scheda grafica e' molto piu' svelto) dentro uno schermo finto
 export CHROME_MAC=$CHROME; schermo=()

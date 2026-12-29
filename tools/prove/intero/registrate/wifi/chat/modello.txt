@@ -1,0 +1,4 @@
+=== Chat | ec950d3108a2fffa | Conversazione finora: Assistente: Ciao! Sono l'AI di YT Manager AI, gira tutta sul tuo tel
+```json
+{"capito": "Vuole un video corto", "action": {"name": "crea_short", "topic": "Perché il wi-fi passa attraverso i muri?", "channel": null}, "reply": "Va bene, lo faccio."}
+```

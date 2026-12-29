@@ -3,7 +3,7 @@
 # La usano chat/prova.sh, link/prova.sh e manager/chat.sh: tutte.sh la compila una volta sola (APP=cartella). SWC = il comando swiftc.
 set -e
 cd "$(dirname "$0")/../../.."; O=$1; F=tools/prove/chat/finti; A=CanaliAI; S="${SWC:-swiftc} -swift-version 5"
-[ -f "$O/libApp.a" ] && exit 0
+[ -f "$O/libApp.a" ] && [ -f "$O/App.swiftmodule" ] && exit 0      # la libreria senza il suo modulo (cartella pulita a meta') non serve a nessuno: si rifa'
 # Su Mac Foundation importa il vero Combine: con un modulo finto dello stesso nome si crea un giro (e -module-alias non basta).
 # Quindi i finti hanno nomi nostri, e nelle copie dei sorgenti si cambiano solo gli import.
 mkdir -p $O/src

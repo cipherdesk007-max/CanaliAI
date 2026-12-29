@@ -1,0 +1,104 @@
+{
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=boat&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=chisel&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=pyramid&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=ramp&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=sled&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=stone block&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&exchars=260&exintro=1&exlimit=20&explaintext=1&format=json&formatversion=2&generator=search&gsrlimit=6&gsrsearch=costruita piramide cheope&ppprop=disambiguation&prop=extracts|pageprops|description&utf8=1" : {
+    "corpo" : "{\"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Piramide di Cheope\", \"pageid\": 1000, \"extract\": \"La piramide di Cheope è la più grande delle piramidi di Giza, in Egitto. Fu costruita circa 4500 anni fa come tomba del faraone Cheope.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Piramide_di_Cheope\", \"description\": \"piramide egizia a Giza\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Great Pyramid of Giza\"}], \"index\": 1}, {\"ns\": 0, \"title\": \"Tecniche di costruzione delle piramidi egizie\", \"pageid\": 1001, \"extract\": \"Le tecniche di costruzione delle piramidi egizie sono i metodi usati per tagliare, spostare e alzare i blocchi.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Tecniche_di_costruzione_delle_piramidi_egizie\", \"description\": \"metodi di costruzione\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Egyptian pyramid construction techniques\"}], \"index\": 2}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&exchars=260&exintro=1&exlimit=20&explaintext=1&format=json&formatversion=2&generator=search&gsrlimit=6&gsrsearch=costruzione piramide cheope&ppprop=disambiguation&prop=extracts|pageprops|description&utf8=1" : {
+    "corpo" : "{\"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Piramide di Cheope\", \"pageid\": 1000, \"extract\": \"La piramide di Cheope è la più grande delle piramidi di Giza, in Egitto. Fu costruita circa 4500 anni fa come tomba del faraone Cheope.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Piramide_di_Cheope\", \"description\": \"piramide egizia a Giza\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Great Pyramid of Giza\"}], \"index\": 1}, {\"ns\": 0, \"title\": \"Tecniche di costruzione delle piramidi egizie\", \"pageid\": 1001, \"extract\": \"Le tecniche di costruzione delle piramidi egizie sono i metodi usati per tagliare, spostare e alzare i blocchi.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Tecniche_di_costruzione_delle_piramidi_egizie\", \"description\": \"metodi di costruzione\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Egyptian pyramid construction techniques\"}], \"index\": 2}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&exchars=260&exintro=1&exlimit=20&explaintext=1&format=json&formatversion=2&ppprop=disambiguation&prop=extracts|pageprops|description&redirects=1&titles=Piramide di Cheope|Tecniche di costruzione delle piramidi egizie|Antico Egitto|Costruita|Piramida|Piramide|Cheopa|Cheope&utf8=1" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Piramide di Cheope\", \"pageid\": 1000, \"extract\": \"La piramide di Cheope è la più grande delle piramidi di Giza, in Egitto. Fu costruita circa 4500 anni fa come tomba del faraone Cheope.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Piramide_di_Cheope\", \"description\": \"piramide egizia a Giza\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Great Pyramid of Giza\"}]}, {\"ns\": 0, \"title\": \"Tecniche di costruzione delle piramidi egizie\", \"pageid\": 1001, \"extract\": \"Le tecniche di costruzione delle piramidi egizie sono i metodi usati per tagliare, spostare e alzare i blocchi.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Tecniche_di_costruzione_delle_piramidi_egizie\", \"description\": \"metodi di costruzione\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Egyptian pyramid construction techniques\"}]}, {\"title\": \"Antico Egitto\", \"missing\": true, \"ns\": 0}, {\"title\": \"Costruita\", \"missing\": true, \"ns\": 0}, {\"title\": \"Piramida\", \"missing\": true, \"ns\": 0}, {\"title\": \"Piramide\", \"missing\": true, \"ns\": 0}, {\"title\": \"Cheopa\", \"missing\": true, \"ns\": 0}, {\"title\": \"Cheope\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&explaintext=1&format=json&formatversion=2&inprop=url&prop=extracts|info&titles=Piramide di Cheope&utf8=1" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Piramide di Cheope\", \"pageid\": 1000, \"extract\": \"La piramide di Cheope è la più grande delle piramidi di Giza, in Egitto. Fu costruita circa 4500 anni fa come tomba del faraone Cheope.\\n\\n== Costruzione ==\\nLa piramide è fatta di circa 2,3 milioni di blocchi di pietra. Un blocco pesa in media 2,5 tonnellate. Gli operai spianarono la roccia del terreno, perciò la base della piramide è quasi perfettamente piatta.\\nQuasi tutti i blocchi venivano da una cava vicina. Gli operai tagliavano la pietra calcarea con scalpelli di rame e martelli di pietra. Il granito delle stanze interne arrivava da Assuan con le barche lungo il Nilo.\\nGli operai trascinavano i blocchi su slitte di legno. Bagnavano la sabbia davanti alla slitta, perché la sabbia bagnata è più dura e la slitta scivola meglio.\\nPer portare i blocchi in alto si usavano rampe di terra e mattoni. Man mano che la piramide cresceva, le rampe diventavano più lunghe e più alte. Alla fine le rampe furono tolte.\\n\\n== Rivestimento ==\\nGli operai coprirono i gradoni con lastre di calcare bianco e liscio, perciò la piramide brillava al sole. Quasi tutto il rivestimento fu portato via nel Medioevo.\\n\\n== Operai ==\\nAlla piramide lavorarono circa 20000 operai per circa 20 anni. Gli operai erano pagati con pane e birra e abitavano in un villaggio vicino al cantiere.\\n\\n== Interno ==\\nDentro la piramide un corridoio in salita porta alla camera del re. La camera del re è fatta di blocchi di granito.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Piramide_di_Cheope\", \"description\": \"piramide egizia a Giza\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Great Pyramid of Giza\"}]}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&explaintext=1&format=json&formatversion=2&inprop=url&prop=extracts|info&titles=Tecniche di costruzione delle piramidi egizie&utf8=1" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Tecniche di costruzione delle piramidi egizie\", \"pageid\": 1001, \"extract\": \"Le tecniche di costruzione delle piramidi egizie sono i metodi usati per tagliare, spostare e alzare i blocchi.\\n\\n== Rampe ==\\nLe rampe salivano verso la cima, perciò gli operai potevano trascinare i blocchi invece di sollevarli.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Tecniche_di_costruzione_delle_piramidi_egizie\", \"description\": \"metodi di costruzione\", \"pageprops\": {\"wikibase_item\": \"Q9001\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Egyptian pyramid construction techniques\"}]}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Barche" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Barche\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Blocchi" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Blocchi\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Piramide" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Piramide\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Rampe" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Rampe\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Scalpelli" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Scalpelli\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Slitte" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Slitte\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  }
+}

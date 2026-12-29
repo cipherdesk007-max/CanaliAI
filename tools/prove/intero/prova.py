@@ -176,3 +176,8 @@ if not r.wasSuccessful():
     esci("il telefono finto o il programma del Mac non partono:\n" + (r.errors + r.failures)[0][1][-1500:])
 dico("atti uniti con la voce")
 controlla()
+# il foglio: le frasi brutte si dicono sempre, e fermano la prova solo con BELLO=1. Si giudicano con gli occhi, e una scena da rifare non vuol dire che la strada e' rotta
+f = subprocess.run([sys.executable, Path(__file__).with_name("foglio.py"), D], capture_output=True, text=True)
+print("".join(f"      {r}\n" for r in (f.stdout + f.stderr).splitlines()), end="", flush=True)
+if f.returncode and (os.environ.get("BELLO") == "1" or "foglio: " not in f.stdout):
+    esci("il foglio ha frasi brutte")
