@@ -2,7 +2,7 @@
   python filone.py PORTA quesiti|temi|porta|passi|chat|conta|monta      POSTI = richieste insieme; ORE = tempo massimo del passo
 Riparte da dove era: ogni tema finito e' una riga in CART/temi.jsonl."""
 import concurrent.futures as cf, json, os, random, re, sys, threading, time
-import dati_v2 as D, fonti_scelte as FS
+import dati_v2 as D, fonti_scelte as FS, metro
 if not os.path.isdir(D.M.CART): os.makedirs(D.M.CART)
 M, N, K, p1, G, S, SI = D.M, D.N, D.K, D.p1, D.G, D.S, D.SI_; ask, J, W, kw = M.ask, M.J, M.W, D.kw; CART = M.CART
 META = dict(autore=300, spiegatore=150, autore_bis=100, controllore_no=120, controllore_si=80, riparatore=100, porta_si=40, porta_no=40, chat=120)
@@ -77,6 +77,7 @@ def copione(t, r, giri):
         for z in range(3):   # com'e' uscito, poi al massimo due riparazioni
             L = [f for f, _ in F]; tutti_ = N.difetti_frasi(F, t, cat)[0]; d = [x for x in tutti_ if not x.startswith(("l'ultima frase non risponde", 'la spiegazione non e'))] + [f'parola inesistente: {w}' for w in D.ignote(L, t)]; no, inu, com = {}, [], ''
             if not d and len(L) - 2 > passi_ + 2: d = [f'il testo ripete: la spiegazione ha {passi_} passi e le frasi in mezzo sono {len(L) - 2}. Una frase per passo, senza ridire']   # api regine: otto frasi per dire "pappa reale"
+            if not d: d = metro.difetti(t['id'], F, [f[1] for f in t['facts']])   # prudenza, assoluti, parole difficili
             if not d:
                 com, c = D.completa(t, L)   # severo: ferma anche qualche testo buono. Un appello provato il 29/12 salvava 2 buoni ma faceva passare 2 deboli su 4: tolto
                 if not c: d = ['chi legge non ha la risposta intera. ' + com.strip()[:120]] + [y for y in tutti_ if y.startswith('la spiegazione non e')][:2]

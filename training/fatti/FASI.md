@@ -28,3 +28,15 @@ La gratuita di Colab puo' fermarsi quando vuole: le ore si contano come ore di s
 
 ## Prima prova sulla T4 (29/12)
 Un'ora di lavoro: 494 voci guardate, 129 temi, 37 copioni accettati (qui circa 3 l'ora). La lettura uno per uno e' in corso; la soglia di 12 buoni l'ora chiede che ne reggano almeno 12 su 37, tolti anche gli uguali agli esami e quelli nati da un brano gia' usato.
+
+## Metro unico per dire "buono" (29/12 sera)
+Due letture con metri diversi: la mia ne teneva 16 su 25, quella separata 5 su 37 ("nel dubbio no"). Vale la seconda. Un copione e' buono solo se si risponde SI a tutte:
+1. ogni frase dice quello che dice la fonte, con la stessa prudenza ("si ipotizza" non diventa certo) e senza assoluti aggiunti (sempre, solo, esclusivamente, perfettamente);
+2. la domanda ha la risposta intera, nell'ordine giusto, e niente che parli d'altro;
+3. nessuna idea ridetta nel corpo (la frase finale puo' riassumere);
+4. le parole che la gente non conosce sono spiegate, o non ci sono;
+5. italiano naturale da dire a voce, frasi legate;
+6. una persona qualunque lo ascolterebbe volentieri.
+Nel dubbio, no. Un errore della fonte conta come errore. Le prime due righe pesano di piu': un copione falso non si corregge, si toglie.
+Riletti con questo metro i miei 16: ne restano 7 (timpani, stelle lente, muco, Atacama, cenere, brezza, carne). Con i 5 della T4, tolto il doppione sulla carne: 11 su 300.
+`metro.py` controlla da solo i punti 1 e 4: sui copioni gia' letti segna 31 dei 53 bocciati e 5 degli 11 buoni, che vengono riscritti, non buttati.

@@ -78,4 +78,5 @@ if __name__ == '__main__':
         t = time.time(); R[n] = f(); json.dump(R, open(out + '.t', 'w'), ensure_ascii=False, indent=0); os.replace(out + '.t', out); print('PASSO', n, round(time.time() - t), 's', flush=True)
     T = L('p6_temi.json')[:q]
     passo('passi', lambda: passi(go, L('p6_passi.json')[:q])); passo('porta', lambda: porta(go, L('p6_porta_temi.json')[:q])); passo('chat', lambda: chat(p1.motore_bs(go, 4) if hasattr(p1, 'motore_bs') else go, L('p6_chat.json')[:q]))
+    if os.environ.get('SOLO_APP'): sys.exit()   # solo l'uso dell'app: controllore, riparatore, porta, chat
     passo('testi', lambda: scrivi(go, T)); passo('copioni', lambda: controlla(go, T, R['testi']))

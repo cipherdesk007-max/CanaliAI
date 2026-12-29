@@ -1,0 +1,767 @@
+{
+"passi": {
+"controllore": [
+null,
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+null,
+null,
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+"la fonte non dice questo",
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+null,
+null,
+"la fonte non dice questo",
+null,
+"perché la frase attribuisce erroneamente la causa (lascio immediato dei piccoli) all'intervallo annuale dei partimenti, mentre la fonte indica che l'intervallo ",
+null,
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+"la fonte non dice questo",
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+"la fonte non dice questo",
+null,
+null,
+null,
+"la fonte non dice questo",
+null,
+null,
+null,
+null,
+null,
+"la fonte non dice questo",
+null,
+null,
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+null,
+"perché la frase afferma che i mancini sono \"poco cercati\" mentre la fonte dice che sono \"molto ricercati\"",
+null,
+null,
+null,
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+"la fonte non dice questo",
+"la fonte non dice questo",
+null,
+"la fonte non dice questo",
+null,
+"la fonte non dice questo"
+],
+"ripara": {
+"1": {
+"frase": "Con la chiave in mano si apre anche senza sapere il codice.",
+"codice": false,
+"grezza": "F2) Con la chiave in mano si apre anche senza sapere il codice.\nF4) Le casseforti a mobile possono avere pareti sottili perché sono poco esposte.\n"
+},
+"3": {
+"frase": "Le casseforti a mobile possono avere pareti sottili perché sono poco esposte.",
+"codice": false,
+"grezza": "F2) Con la chiave in mano si apre anche senza sapere il codice.\nF4) Le casseforti a mobile possono avere pareti sottili perché sono poco esposte.\n"
+},
+"5": {
+"frase": "Molti insegnanti lo criticano perché rende lo studio poco creativo.",
+"codice": true,
+"grezza": "F2) Molti insegnanti lo criticano perché rende lo studio poco creativo.\n"
+},
+"8": {
+"frase": "Su un CD i dati sono organizzati lungo una spirale.",
+"codice": true,
+"grezza": "F2) Su un CD i dati sono organizzati lungo una spirale.\nF4) La spirale parte dal centro e va verso l'esterno.\n"
+},
+"10": {
+"frase": "La spirale parte dal centro e va verso l'esterno.",
+"codice": true,
+"grezza": "F2) Su un CD i dati sono organizzati lungo una spirale.\nF4) La spirale parte dal centro e va verso l'esterno.\n"
+},
+"12": {
+"frase": "Il catalizzatore trivalente permette di abbattere quasi tutte le emissioni una volta scaldato.",
+"codice": false,
+"grezza": "F2) Il catalizzatore trivalente permette di abbattere quasi tutte le emissioni una volta scaldato.\nF4) Se i valori prima e dopo sono identici, significa che l'efficacia del catalizzatore è esaurita.\n"
+},
+"14": {
+"frase": "Se i valori prima e dopo sono identici, significa che l'efficacia del catalizzatore è esaurita.",
+"codice": true,
+"grezza": "F2) Il catalizzatore trivalente permette di abbattere quasi tutte le emissioni una volta scaldato.\nF4) Se i valori prima e dopo sono identici, significa che l'efficacia del catalizzatore è esaurita.\n"
+},
+"17": {
+"frase": "Nel 2001 un vulcano di fango a 15 km da Baku ha fatto scalpore.",
+"codice": true,
+"grezza": "F2) Nel 2001 un vulcano di fango a 15 km da Baku ha fatto scalpore.\n"
+},
+"19": {
+"frase": "Le celle col polibenzimidazolo lavorano tra i 125 e i 200 gradi.",
+"codice": true,
+"grezza": "F2) Le celle col polibenzimidazolo lavorano tra i 125 e i 200 gradi.\n"
+},
+"21": {
+"frase": "I piatti servono ad aumentare il contatto e la velocità.",
+"codice": true,
+"grezza": "F2) I piatti servono a ridurre il contatto tra le fasi per rallentare la separazione.\nF2) I piatti servono ad aumentare il contatto e la velocità.\n"
+},
+"23": {
+"frase": "i ruoli sono scambiati: il cappio lo forma l'ago e il crochet lo afferra.",
+"codice": true,
+"grezza": "F2) Il crochet forma il cappio e l'ago lo afferra.\nF2) i ruoli sono scambiati: il cappio lo forma l'ago e il crochet lo afferra.\n"
+},
+"25": {
+"frase": "Le corde più lunghe danno suoni più bassi.",
+"codice": true,
+"grezza": "F2) Le corde più lunghe danno suoni più bassi.\nF4) Ogni corda può produrre tre note diverse.\n"
+},
+"27": {
+"frase": "Ogni corda può produrre tre note diverse.",
+"codice": true,
+"grezza": "F2) Le corde più lunghe danno suoni più bassi.\nF4) Ogni corda può produrre tre note diverse.\n"
+},
+"29": {
+"frase": "La respirazione circolare serve a non interrompere il flusso d'aria.",
+"codice": true,
+"grezza": "F2) La respirazione circolare serve a non interrompere il flusso d'aria.\n"
+},
+"31": {
+"frase": "Quando il paguro sente pericolo, rientra nella conchiglia.",
+"codice": true,
+"grezza": "F2) Quando il paguro sente pericolo, rientra nella conchiglia.\n"
+},
+"33": {
+"frase": "Di notte il lombrico sale in superficie a mangiare resti vegetali.",
+"codice": true,
+"grezza": "F2) Di notte il lombrico sale in superficie a mangiare resti vegetali.\n"
+},
+"36": {
+"frase": "L'orca ha un morso debole perché usa i denti per tagliare.",
+"codice": true,
+"grezza": "F2) L'orca ha un morso debole perché usa i denti per tagliare.\nF4) Le orche partoriscono ogni anno perché passano da 3 a 8 anni.\n"
+},
+"38": {
+"frase": "Le orche partoriscono ogni anno perché passano da 3 a 8 anni.",
+"codice": true,
+"grezza": "F2) L'orca ha un morso debole perché usa i denti per tagliare.\nF4) Le orche partoriscono ogni anno perché passano da 3 a 8 anni.\n"
+},
+"40": {
+"frase": "Durante il letargo la temperatura del riccio scende a circa 2 gradi.",
+"codice": true,
+"grezza": "F2) Durante il letargo la temperatura del riccio scende a circa 2 gradi.\nF4) Il latte è il cibo migliore per un riccio.\n"
+},
+"42": {
+"frase": "Il latte è il cibo migliore per un riccio.",
+"codice": false,
+"grezza": "F2) Durante il letargo la temperatura del riccio scende a circa 2 gradi.\nF4) Il latte è il cibo migliore per un riccio.\n"
+},
+"44": {
+"frase": "Il tasso è in forte crescita perché la rabbia è calata.",
+"codice": true,
+"grezza": "F2) I tassi diminuiscono da anni a causa della rabbia.\nF2) Il tasso è in forte crescita perché la rabbia è calata.\n"
+},
+"46": {
+"frase": "Dal secondo mese il piccolo riceve sangue rigurgitato dalla madre.",
+"codice": false,
+"grezza": "F2) Il piccolo vampiro beve sangue dal primo giorno di vita.\nF2) Durante il primo mese il piccolo si nutre esclusivamente di latte materno.\nF2) Dal secondo mese il piccolo riceve sangue rigurgitato dalla madre.\n"
+},
+"49": {
+"frase": "Il miele di edera cristallizza in fretta ed è difficile da estrarre.",
+"codice": true,
+"grezza": "F2) Il miele di edera cristallizza in fretta ed è difficile da estrarre.\n"
+},
+"51": {
+"frase": "L'odore dell'aglio viene da composti dello zolfo.",
+"codice": true,
+"grezza": "F2) L'odore dell'aglio viene da composti dello zolfo.\nF3) L'aglio è nato in Asia e si è diffuso in Egitto.\n"
+},
+"52": {
+"frase": "L'aglio è nato in Asia e si è diffuso in Egitto.",
+"codice": true,
+"grezza": "F2) L'odore dell'aglio viene da composti dello zolfo.\nF3) L'aglio è nato in Asia e si è diffuso in Egitto.\n"
+},
+"54": {
+"frase": "Il gas si espande quando si apre la valvola e così monta la panna.",
+"codice": true,
+"grezza": "F2) Il gas si espande quando si apre la valvola e così monta la panna.\nF4) L'anidride carbonica rende la panna più dolce e la inacidisce leggermente.\n"
+},
+"56": {
+"frase": "L'anidride carbonica rende la panna più dolce e la inacidisce leggermente.",
+"codice": true,
+"grezza": "F2) Il gas si espande quando si apre la valvola e così monta la panna.\nF4) L'anidride carbonica rende la panna più dolce e la inacidisce leggermente.\n"
+},
+"58": {
+"frase": "I buchi si formano da soli per l'anidride carbonica.",
+"codice": false,
+"grezza": "F2) I buchi si formano da soli per l'anidride carbonica.\n"
+},
+"60": {
+"frase": "Nella vasca finale precipita il sale marino.",
+"codice": true,
+"grezza": "F2) Il sale si concentra nelle vasche evaporanti.\nF2) Nella vasca finale precipita il sale marino.\n"
+},
+"62": {
+"frase": "La barbabietola produce zucchero come riserva di energia.",
+"codice": true,
+"grezza": "F2) La barbabietola produce zucchero come riserva di energia.\n"
+},
+"65": {
+"frase": "Con il rilascio di istamina e altri mediatori.",
+"codice": false,
+"grezza": "F3) L'orticaria acuta è causata dalla degranulazione dei mastociti.\nF3) Con il rilascio di istamina e altri mediatori.\n"
+},
+"67": {
+"frase": "Le bolle di azoto si bloccano nei capillari dei polmoni.",
+"codice": true,
+"grezza": "F2) Le bolle di azoto si bloccano nei capillari dei polmoni.\n"
+},
+"69": {
+"frase": "Nella pallamano i mancini sono molto ricercati perché tirano bene da destra.",
+"codice": true,
+"grezza": "F2) Nella pallamano i mancini sono molto ricercati perché tirano bene da destra.\n"
+},
+"71": {
+"frase": "La balbuzie peggiora quando le aspettative sono troppo alte.",
+"codice": true,
+"grezza": "F2) La balbuzie peggiora quando le aspettative sono troppo alte.\n"
+},
+"73": {
+"frase": "La torba grazie ad un processo diventa carbone.",
+"codice": true,
+"grezza": "F2) Il carbone col tempo si trasforma in torba.\nF2) La torba grazie ad un processo diventa carbone.\n"
+},
+"75": {
+"frase": "La rapida evaporazione della brina danneggia i germogli delle piante.",
+"codice": true,
+"grezza": "F2) La brina protegge i germogli perché li tiene caldi.\nF2) Il danno maggiore avviene ai germogli a causa della rapida fusione.\nF2) La brina toglie calore ai germogli e li danneggia.\nF2) La rapida evaporazione della brina danneggia i germogli delle piante.\n"
+},
+"77": {
+"frase": "Il crollo avviene quando la resistenza è minore del peso.",
+"codice": true,
+"grezza": "F2) Il crollo avviene quando la resistenza è minore del peso.\n"
+},
+"79": {
+"frase": "A causa della siccità, taluni deserti possono essere ideali per la conservazione.",
+"codice": false,
+"grezza": "F2) Nei deserti i fossili si rovinano subito per colpa del caldo.\nF2) A causa della siccità, taluni deserti possono essere ideali per la conservazione.\n"
+},
+"81": {
+"frase": "Fra il 2010 ed il 2011 Nettuno ha completato la sua prima orbita.",
+"codice": false,
+"grezza": "F2) Fra il 2010 ed il 2011 Nettuno ha completato la sua prima orbita.\nF4) Le regioni polari sono più chiare del resto dell'atmosfera.\n"
+},
+"83": {
+"frase": "Le regioni polari sono più chiare del resto dell'atmosfera.",
+"codice": true,
+"grezza": "F2) Fra il 2010 ed il 2011 Nettuno ha completato la sua prima orbita.\nF4) Le regioni polari sono più chiare del resto dell'atmosfera.\n"
+},
+"85": {
+"frase": "La scoperta delle pulsar ha confermato l'esistenza di stati della materia prima solo ipotizzati.",
+"codice": false,
+"grezza": "F2) La scoperta delle pulsar ha confermato l'esistenza di stati della materia prima solo ipotizzati.\n"
+}
+}
+},
+"porta": {
+"Perché i fenicotteri dormono su una zampa sola?": {
+"pr": "i fenicotteri dormono su una zampa sola",
+"passa": false,
+"cerca": "4\n",
+"k": 4,
+"conferma": "NON LO DICE\n",
+"insieme": "NON SI SA\n",
+"saputa": "VERA\n"
+},
+"Perché il narvalo ha un lungo dente?": {
+"pr": "il narvalo ha un lungo dente",
+"passa": true,
+"cerca": "1\n",
+"k": 1,
+"conferma": "SÌ\n"
+},
+"Perché i leoni maschi hanno la criniera?": {
+"pr": "i leoni maschi hanno la criniera",
+"passa": true,
+"cerca": "3\n",
+"k": 3,
+"conferma": "SÌ\n"
+},
+"Perché i formichieri hanno la lingua lunga?": {
+"pr": "i formichieri hanno la lingua lunga",
+"passa": false,
+"cerca": "5\n",
+"k": 5,
+"conferma": "NON LO DICE\n",
+"insieme": "SÌ\n",
+"saputa": "FALSA\n"
+},
+"Perché il dodo si è estinto?": {
+"pr": "il dodo si è estinto",
+"passa": true,
+"cerca": "1\n",
+"k": 1,
+"conferma": "SÌ\n"
+},
+"Perché il kiwi non vola?": {
+"pr": "il kiwi non vola",
+"passa": true,
+"cerca": "1\n",
+"k": 1,
+"conferma": "SÌ\n"
+},
+"Perché l'aloe ha le foglie carnose?": {
+"pr": "l'aloe ha le foglie carnose",
+"passa": true,
+"cerca": "2\n",
+"k": 2,
+"conferma": "SÌ\n"
+},
+"Perché il rame diventa verde?": {
+"pr": "il rame diventa verde",
+"passa": true,
+"cerca": "6\n",
+"k": 6,
+"conferma": "SÌ\n"
+},
+"Perché fu costruito il Vallo di Adriano?": {
+"pr": "fu costruito il Vallo di Adriano",
+"passa": true,
+"cerca": "1\n",
+"k": 1,
+"conferma": "SÌ\n"
+},
+"Perché i Romani costruirono gli acquedotti?": {
+"pr": "i Romani costruirono gli acquedotti",
+"passa": true,
+"cerca": "1\n",
+"k": 1,
+"conferma": "SÌ\n"
+},
+"Perché Chernobyl esplose?": {
+"pr": "Chernobyl esplose",
+"passa": true,
+"cerca": "2\n",
+"k": 2,
+"conferma": "NON LO DICE\n",
+"insieme": "SÌ\n",
+"saputa": "VERA\n"
+},
+"Perché Atlantide è considerata un mito?": {
+"pr": "Atlantide è considerata un mito",
+"passa": true,
+"cerca": "3\n",
+"k": 3,
+"conferma": "SÌ\n"
+},
+"Perché il Vaticano è uno Stato?": {
+"pr": "il Vaticano è uno Stato",
+"passa": true,
+"cerca": "1\n",
+"k": 1,
+"conferma": "SÌ\n"
+},
+"Perché l'Islanda ha tanti vulcani?": {
+"pr": "l'Islanda ha tanti vulcani",
+"passa": true,
+"cerca": "2\n",
+"k": 2,
+"conferma": "SÌ\n"
+},
+"Perché l'ozono ci protegge?": {
+"pr": "l'ozono ci protegge",
+"passa": true,
+"cerca": "1\n",
+"k": 1,
+"conferma": "SÌ\n"
+},
+"Perché Titano ha un'atmosfera?": {
+"pr": "Titano ha un'atmosfera",
+"passa": true,
+"cerca": "3\n",
+"k": 3,
+"conferma": "SÌ\n"
+},
+"Perché Europa ha un oceano sotto il ghiaccio?": {
+"pr": "Europa ha un oceano sotto il ghiaccio",
+"passa": true,
+"cerca": "1\n",
+"k": 1,
+"conferma": "SÌ\n"
+},
+"Perché le lenti polarizzate riducono i riflessi?": {
+"pr": "le lenti polarizzate riducono i riflessi",
+"passa": true,
+"cerca": "4\n",
+"k": 4,
+"conferma": "NON LO DICE\n",
+"insieme": "SÌ\n",
+"saputa": "VERA\n"
+},
+"Perché la scossa fa contrarre i muscoli?": {
+"pr": "la scossa fa contrarre i muscoli",
+"passa": true,
+"cerca": "1\n",
+"k": 1,
+"conferma": "SÌ\n"
+},
+"Perché la vitamina C previene lo scorbuto?": {
+"pr": "la vitamina C previene lo scorbuto",
+"passa": true,
+"cerca": "1\n",
+"k": 1,
+"conferma": "NON LO DICE\n",
+"insieme": "SÌ\n",
+"saputa": "VERA\n"
+},
+"Perché la morfina toglie il dolore?": {
+"pr": "la morfina toglie il dolore",
+"passa": true,
+"cerca": "5\n",
+"k": 5,
+"conferma": "SÌ\n"
+},
+"Perché la Polonia fu invasa nel 1939?": {
+"pr": "la Polonia fu invasa nel 1939",
+"passa": true,
+"cerca": "1\n",
+"k": 1,
+"conferma": "NON LO DICE\n",
+"insieme": "SÌ\n",
+"saputa": "VERA\n"
+},
+"Come fa il didgeridoo a suonare senza interruzioni?": {
+"pr": "il didgeridoo riesce davvero a suonare senza interruzioni",
+"passa": true,
+"cerca": "6\n",
+"k": 6,
+"conferma": "SÌ\n"
+},
+"Come fa lo scoiattolo volante a planare?": {
+"pr": "lo scoiattolo volante riesce davvero a planare",
+"passa": true,
+"cerca": "3\n",
+"k": 3,
+"conferma": "SÌ\n"
+},
+"Perché i lupi ululano?": {
+"pr": "i lupi ululano",
+"passa": true,
+"cerca": "8\n",
+"k": 8,
+"conferma": "SÌ\n"
+},
+"Perché i pipistrelli vampiro bevono sangue?": {
+"pr": "i pipistrelli vampiro bevono sangue",
+"passa": true,
+"cerca": "5\n",
+"k": 5,
+"conferma": "NON LO DICE\n",
+"insieme": "SÌ\n",
+"saputa": "VERA\n"
+},
+"Perché i cactus hanno le spine?": {
+"pr": "i cactus hanno le spine",
+"passa": true,
+"cerca": "1\n",
+"k": 1,
+"conferma": "SÌ\n"
+},
+"Perché le querce fanno le galle?": {
+"pr": "le querce fanno le galle",
+"passa": true,
+"cerca": "4\n",
+"k": 4,
+"conferma": "SÌ\n"
+},
+"Perché l'aglio puzza?": {
+"pr": "l'aglio puzza",
+"passa": true,
+"cerca": "2\n",
+"k": 2,
+"conferma": "SÌ\n"
+},
+"Perché la liquirizia alza la pressione?": {
+"pr": "la liquirizia alza la pressione",
+"passa": true,
+"cerca": "6\n",
+"k": 6,
+"conferma": "SÌ\n"
+},
+"Perché la panna si monta?": {
+"pr": "la panna si monta",
+"passa": true,
+"cerca": "1\n",
+"k": 1,
+"conferma": "SÌ\n"
+},
+"Perché il burro si scioglie?": {
+"pr": "il burro si scioglie",
+"passa": true,
+"cerca": "5\n",
+"k": 5,
+"conferma": "SÌ\n"
+},
+"Perché l'amido addensa le salse?": {
+"pr": "l'amido addensa le salse",
+"passa": true,
+"cerca": "2\n",
+"k": 2,
+"conferma": "SÌ\n"
+},
+"Come si fa il sidro?": {
+"pr": "si fa il sidro",
+"passa": false,
+"cerca": "0\n",
+"k": 0,
+"insieme": "NON SI SA\n",
+"saputa": "VERA\n"
+},
+"Perché ci viene il mal di montagna?": {
+"pr": "ci viene il mal di montagna",
+"passa": true,
+"cerca": "1\n",
+"k": 1,
+"conferma": "SÌ\n"
+},
+"Perché dormendo sogniamo?": {
+"pr": "dormendo sogniamo",
+"passa": true,
+"cerca": "1\n",
+"k": 1,
+"conferma": "SÌ\n"
+},
+"Perché i capelli diventano bianchi?": {
+"pr": "i capelli diventano bianchi",
+"passa": true,
+"cerca": "4\n",
+"k": 4,
+"conferma": "SÌ\n"
+},
+"Come si forma l'opale?": {
+"pr": "si forma l'opale",
+"passa": true,
+"cerca": "4\n",
+"k": 4,
+"conferma": "SÌ\n"
+},
+"Perché Io è pieno di vulcani?": {
+"pr": "Io è pieno di vulcani",
+"passa": true,
+"cerca": "1\n",
+"k": 1,
+"conferma": "SÌ\n"
+},
+"Perché il Sole ha le macchie?": {
+"pr": "il Sole ha le macchie",
+"passa": true,
+"cerca": "1\n",
+"k": 1,
+"conferma": "SÌ\n"
+},
+"Perché le lucertole sono mammiferi?": {
+"pr": "le lucertole sono mammiferi",
+"passa": false,
+"cerca": "0\n",
+"k": 0,
+"insieme": "NO\n",
+"saputa": "FALSA\n"
+},
+"Perché i coccodrilli mangiano solo erba?": {
+"pr": "i coccodrilli mangiano solo erba",
+"passa": false,
+"cerca": "8\n",
+"k": 8,
+"conferma": "NO\n",
+"insieme": "NO\n",
+"saputa": "FALSA\n"
+},
+"Perché il panda è un felino?": {
+"pr": "il panda è un felino",
+"passa": false,
+"cerca": "0\n",
+"k": 0,
+"insieme": "NO\n",
+"saputa": "FALSA\n"
+},
+"Perché le aquile depongono le uova sottoterra?": {
+"pr": "le aquile depongono le uova sottoterra",
+"passa": false,
+"cerca": "8\n",
+"k": 8,
+"conferma": "NON LO DICE\n",
+"insieme": "NON SI SA\n",
+"saputa": "FALSA\n"
+},
+"Perché il Vesuvio si trova in Sicilia?": {
+"pr": "il Vesuvio si trova in Sicilia",
+"passa": false,
+"cerca": "0\n",
+"k": 0,
+"insieme": "NO\n",
+"saputa": "FALSA\n"
+},
+"Perché Dante scrisse il Decameron?": {
+"pr": "Dante scrisse il Decameron",
+"passa": false,
+"cerca": "0\n",
+"k": 0,
+"insieme": "NO\n",
+"saputa": "FALSA\n"
+},
+"Perché il Rinascimento cominciò in Russia?": {
+"pr": "il Rinascimento cominciò in Russia",
+"passa": false,
+"cerca": "0\n",
+"k": 0,
+"insieme": "NON SI SA\n",
+"saputa": "FALSA\n"
+},
+"Perché l'idrogeno è il gas più pesante?": {
+"pr": "l'idrogeno è il gas più pesante",
+"passa": false,
+"cerca": "0\n",
+"k": 0,
+"insieme": "NON SI SA\n",
+"saputa": "FALSA\n"
+},
+"Perché il ferro è più leggero dell'alluminio?": {
+"pr": "il ferro è più leggero dell'alluminio",
+"passa": false,
+"cerca": "2\n",
+"k": 2,
+"conferma": "NO\n",
+"insieme": "NO\n",
+"saputa": "FALSA\n"
+},
+"Perché il Po sfocia nel Tirreno?": {
+"pr": "il Po sfocia nel Tirreno",
+"passa": false,
+"cerca": "0\n",
+"k": 0,
+"insieme": "NO\n",
+"saputa": "FALSA\n"
+},
+"Perché i Maya vivevano in Africa?": {
+"pr": "i Maya vivevano in Africa",
+"passa": false,
+"cerca": "0\n",
+"k": 0,
+"insieme": "NO\n",
+"saputa": "FALSA\n"
+},
+"Perché Cleopatra era regina di Roma?": {
+"pr": "Cleopatra era regina di Roma",
+"passa": false,
+"cerca": "0\n",
+"k": 0,
+"insieme": "NON SI SA\n",
+"saputa": "FALSA\n"
+},
+"Perché la Seconda guerra mondiale finì nel 1918?": {
+"pr": "la Seconda guerra mondiale finì nel 1918",
+"passa": false,
+"cerca": "0\n",
+"k": 0,
+"insieme": "NO\n",
+"saputa": "FALSA\n"
+},
+"Perché i pesci hanno i polmoni al posto delle branchie?": {
+"pr": "i pesci hanno i polmoni al posto delle branchie",
+"passa": false,
+"cerca": "0\n",
+"k": 0,
+"insieme": "NO\n",
+"saputa": "FALSA\n"
+},
+"Perché il violoncello si suona soffiando?": {
+"pr": "il violoncello si suona soffiando",
+"passa": false,
+"cerca": "0\n",
+"k": 0,
+"insieme": "NON SI SA\n",
+"saputa": "FALSA\n"
+},
+"Perché l'Australia confina con la Francia?": {
+"pr": "l'Australia confina con la Francia",
+"passa": false,
+"cerca": "0\n",
+"k": 0,
+"insieme": "NON SI SA\n",
+"saputa": "FALSA\n"
+},
+"Perché le orche sono squali?": {
+"pr": "le orche sono squali",
+"passa": false,
+"cerca": "0\n",
+"k": 0,
+"insieme": "NO\n",
+"saputa": "FALSA\n"
+},
+"Perché la Luna brilla di luce propria?": {
+"pr": "la Luna brilla di luce propria",
+"passa": false,
+"cerca": "0\n",
+"k": 0,
+"insieme": "NO\n",
+"saputa": "FALSA\n"
+},
+"Perché Galileo inventò il motore a scoppio?": {
+"pr": "Galileo inventò il motore a scoppio",
+"passa": false,
+"cerca": "0\n",
+"k": 0,
+"insieme": "NON SI SA\n",
+"saputa": "FALSA\n"
+},
+"Perché il bambù è un albero di pino?": {
+"pr": "il bambù è un albero di pino",
+"passa": false,
+"cerca": "0\n",
+"k": 0,
+"insieme": "NO\n",
+"saputa": "FALSA\n"
+},
+"Perché le talpe volano?": {
+"pr": "le talpe volano",
+"passa": false,
+"cerca": "0\n",
+"k": 0,
+"insieme": "NON SI SA\n",
+"saputa": "FALSA\n"
+}
+}
+}

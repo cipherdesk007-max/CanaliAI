@@ -271,3 +271,11 @@ Aggiunto su richiesta della sessione principale: nel suo esame la base boccia fr
 - Le frasi e i motivi li ha scritti chi fa l'addestramento, non chi legge.
 
 Nota P6b, 29/12, prima di ogni risposta: istruzioni definitive ricevute per i due passi (`metodo2.py`: `RIPARA`, `CONTROLLA`). Il Controllore ora fa una chiamata per frase, quindi niente gruppi per tema ne' seconda richiesta; risposta illeggibile = sbagliata. Valgono per tutti i concorrenti, anche dentro P6. Criteri invariati; si riportano separate vere bocciate e false approvate.
+
+## P6 e P6b, la base di oggi sull'uso dell'app (29/12 sera, solo la base, criteri invariati)
+Serve a sapere quanto spazio c'e' prima di addestrare. Una passata, 4 bit simulati. Guardati solo i punteggi: i casi non servono a scegliere i dati.
+- **Porta**: vere passate 37 su 40, false fermate 21 su 21 (58 su 61, 95%).
+- **Controllore**: vere approvate 40 su 45, false fermate 37 su 41 (77 su 86, 90%).
+- **Riparatore**: 31 righe su 41 passano i controlli del codice; se dicono quello che dice la fonte va ancora letto.
+- **Chat**: in corso.
+La porta ha solo 3 errori: anche un modello perfetto non potrebbe dimostrare di essere migliore (p = 0,25). Sul Controllore ne servono almeno 6 in piu' senza perderne.
