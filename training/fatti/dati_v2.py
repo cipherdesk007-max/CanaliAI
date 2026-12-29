@@ -162,7 +162,7 @@ def passi(n):
         Y = [x + [no[x[0]]] for k, x in enumerate(X, 1) if no[x[0]] != K.MUTA and (no[x[0]] is None) == x[3] and k in d and bool(re.match('S[ÌI]', d[k])) == x[3]]; r['righe'] = Y; r['viste'] = len(X)
         q = [x for x in Y if not x[3]]
         if q:
-            u = f"Domanda del video: {t['id']}\n\n" + '\n'.join(f"{i}) {x}\n   non va: {m}\n   fonte: {K.fonte(t, [c])}" for i, x, c, _, m in q); r['ripara'] = ask((K.RIPARA, u), 400, 0.3, **kw); r['rifatte'] = {}
+            u = f"Domanda del video: {t['id']}\n\n" + '\n'.join(f"{i}) {x}\n   non va: {m}\n   fonte: {K.fonte(t, [c])}" for i, x, c, _, m in q); r['ripara'] = ask((K.RIPARA, u + "\n\n(Scrivi " + ('una riga' if len(q) == 1 else f'{len(q)} righe') + ' che cominciano proprio con: ' + ', '.join(x[0] + ')' for x in q) + ' Da 7 a 16 parole, tenendo le parole giuste della frase di prima.)'), 400, 0.3, **kw); r['rifatte'] = {}
             for m in re.finditer(r'^\s*(F\d{1,2})\s*[).:]\s*(.+)$', r['ripara'], re.M):
                 x = next((x for x in q if x[0] == m[1]), None); f = m[2].split('|')[0].strip(' "')
                 if x and 7 <= len(f.split()) <= 16 and f != x[1] and SI_.stessa_idea(f, x[1]) and not M.inesistenti([f], t):
