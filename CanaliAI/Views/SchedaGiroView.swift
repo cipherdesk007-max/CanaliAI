@@ -31,6 +31,7 @@ struct MontaggioView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            AttesaTelefono()
             if let s = lavoro?.scena {
                 if let u = finito { VideoFinito(url: u, vai: salta) } else { AnteprimaAnimata(film: film, projectId: projectId, scritta: false) }
                 if !store.schedaPronta(projectId), schede.lavoro[projectId] == nil {
@@ -209,6 +210,10 @@ struct ControlliGiro: View {
                 if let d = Fiducia.delicata(l.domanda) { avviso("Parla di \(d): leggilo tu prima di pubblicarlo. Il pilota automatico non pubblica questo video.", "hand.raised") }
                 if let n = l.dubbi?.count, n > 0 { avviso("Frasi da controllare: \(n). Sono quelle col segno arancione nella striscia.", "questionmark.circle") }
                 if let k = l.immaginiSemplici, !k.isEmpty { avviso("\(k.count) frasi hanno un'immagine semplice: non so ancora far vedere bene questa cosa mentre succede. Il perché è nei dettagli della scena. Puoi cambiarle o andare avanti così. Il pilota automatico non pubblica questo video.", "photo.badge.exclamationmark") }
+                if let t = DisegnoSaltato.frase(l.saltati) {
+                    avviso(t + " Al loro posto ci sono le figure che avevo.", "paintbrush")
+                    Button { Task { await store.rifaiSaltati(projectId) } } label: { Label("Rifallo a telefono fresco", systemImage: "arrow.clockwise") }.disabled(store.working)
+                }
                 ForEach(l.creatiUsati, id: \.chiave) { c in CreatoRiga(projectId: projectId, creato: c, visto: l.creatiVisti == true, guardato: l.creatiGuardati?[c.chiave]) }
                 ForEach(l.oggettiFatti, id: \.nome) { o in OggettoRiga(projectId: projectId, oggetto: o) }
                 if store.schedaPronta(projectId) {

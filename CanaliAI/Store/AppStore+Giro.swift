@@ -9,6 +9,7 @@ import UIKit
     @Published var avviso: [UUID: String] = [:]
     @Published var giro = 0                             // cambia quando cambia un file
     var suono: AVAudioPlayer?
+    var saltati: [DisegnoSaltato] = []                  // del lavoro in corso, prima di passare nel suo file
 }
 
 /// Il giro nuovo degli Short che spiegano, collegato all'app: scrittura, scheda, correzioni, voce, atti, unione.
@@ -85,6 +86,7 @@ extension AppStore {
     /// Lo Short spiegato, scritto dal giro nuovo. false = qui non si puo' (niente catalogo, altra lingua, soggetto che non sappiamo mostrare): si usa la strada di prima.
     func scriviGiro(_ p: inout VideoProject, team t: AgentTeam, canale: Channel, richieste: Indicazioni? = nil) async throws -> Bool {
         var team = t
+        SchedeGiro.shared.saltati = []
         guard let fisso = Self.catalogoGiro, canale.language.hasPrefix("it"), WebResearch.enabled, team.engine != nil, giro(team) != nil else { return false }
         let gia = team.memory.fontiScelte      // paragrafi interi scelti dall'AI: si usano cosi' come sono
         var libreria = team.memory.library, scelti = gia ? libreria : SceltaFatti.scegli(libreria, domanda: p.topic, limite: MetodoFrasi.fonti)
@@ -149,6 +151,7 @@ extension AppStore {
             await disegnaMancanti(&l, cartella: cartella, team: squadra)      // le cose nominate che la figura non sa mostrare (AppStore+Creati.swift)
             await riempiBuchi(&l, id: p.id, cartella: cartella, team: squadra)      // quello che manca lo scrive nel laboratorio (AppStore+Componenti.swift)
             await mettiPosti(&l, cartella: cartella, team: squadra)      // dove succede ogni atto, col fondale disegnato (AppStore+Fondali.swift)
+            raccogliSaltati(&l); try cartella.salva(l)
             // due immagini di fila non sono mai uguali
             if let s = l.scena { await g.ultimaMano(&l); if l.scena != s { try cartella.salva(l) } }
             // come vuoi le figure: per ultimo, quando ci sono tutte
@@ -183,8 +186,9 @@ extension AppStore {
         busy = "Preparo il tuo testo"
         var p = VideoProject(channelId: canale.id, topic: nome), fatto = false
         defer { busy = nil; chat.chiudi(scheda, ok: fatto, nota: fatto ? nil : createFailure, progetto: fatto ? p.id : nil) }
-        RitmoVivo.apri(p.id)   // il diario del calore, come per gli Short scritti dall'AI: se no il tempo di figure e posti non si legge da nessuna parte
-        defer { RitmoVivo.chiudi(riuscito: fatto, nuovo: fatto ? p.id : nil, scritto: fatto) }
+        SchedeGiro.shared.saltati = []
+        RitmoVivo.apri(p.id, daSolo: autopilotRunning)   // il diario del calore, come per gli Short scritti dall'AI: se no il tempo di figure e posti non si legge da nessuna parte
+        defer { RitmoVivo.chiudi(riuscito: fatto, nuovo: fatto ? p.id : nil, scritto: fatto, perche: fatto ? nil : DiarioCalore.perche(fermato: Task.isCancelled, detto: createFailure)) }
         p.kind = .short; p.format = .vertical; p.youtubeTitle = nome; p.seed = Int.random(in: 1...9999)
         let team = self.team, frasi = TestoTuo.frasi(corpo)
         do {
@@ -207,6 +211,7 @@ extension AppStore {
                     await disegnaMancanti(&l, cartella: cartella, team: team)
                     await riempiBuchi(&l, id: p.id, cartella: cartella, team: team)
                     await mettiPosti(&l, cartella: cartella, team: team)
+                    raccogliSaltati(&l); try cartella.salva(l)
                     p.giro = true
                     applica(l, a: &p)
                 } catch ErroreGiro.nonSo(let s) { togliGiro(p.id); fuoriCatalogo(&p, s) } catch { togliGiro(p.id); throw error }
@@ -326,9 +331,10 @@ extension AppStore {
         let veri = nuovi.filter(\.cosa), tutto = cartellaGiro(p.id)?.lavoro?.schema == true
         let schema: String = (!nuovi.contains { $0.via == .schema } ? "" : tutto ? " Non ho una figura che faccia vedere questa cosa: la spiego con uno schema, coi nomi presi dalle frasi. Guarda nella scheda se ogni figura dice quello che dice la frase." : " Dove la frase dice un'azione che la figura non sa mostrare c'e' uno schema, coi nomi presi dalla frase: guarda nella scheda se dice la stessa cosa.") + (nuoviOggetti.isEmpty ? "" : " Per \(nuoviOggetti.joined(separator: ", ")) ho preso un modello 3D o una foto libera: se ti piace tocca Va bene nella scheda e resta per i prossimi video, se no Rifallo.")
         let creato: String = veri.isEmpty ? schema : schema + " Non avevo pronto: \(veri.map(\.nome).joined(separator: ", ")). L'ho creato apposta \(Set(veri.map(\.comeFatto)).sorted().joined(separator: " e ")): guardalo nella scheda, puoi rifarlo o usare una foto tua."
+        let mancano = DisegnoSaltato.frase(cartellaGiro(p.id)?.lavoro?.saltati).map { " \($0) Nella scheda tocca Rifallo quando il telefono e' fresco." } ?? ""
         chat.post((pronta ? "La scheda e' pronta: guarda l'Anteprima, tocca Modifica per cambiare qualcosa, Fallo per girarlo." : "Il copione c'e', le figure non ancora: apri il video e tocca \"Prepara le figure\".")
                   + (cartellaGiro(p.id)?.lavoro?.tuo == true ? " Le parole sono le tue, una per una. I fatti non li ho controllati: il pilota automatico non pubblica questo video." : "")
-                  + (dubbi > 0 ? " Frasi da controllare, segnate nella scheda: \(dubbi)." : "") + figure + creato + (SchedeGiro.shared.avviso[p.id].map { " " + $0 } ?? ""),
+                  + (dubbi > 0 ? " Frasi da controllare, segnate nella scheda: \(dubbi)." : "") + figure + creato + mancano + (SchedeGiro.shared.avviso[p.id].map { " " + $0 } ?? ""),
                   tasti: .init(.scheda, [.init("Senti la voce", TastiChat.senti, resta: true), .init("Fallo", TastiChat.fallo), .init("Apri il video", TastiChat.apri, resta: true)]),
                   projectId: p.id, image: pronta ? "Giri/\(p.id.uuidString)/I1.jpg" : nil)
         chat.mostraComponenti(p.id, store: self)
@@ -555,8 +561,16 @@ extension AppStore {
     func renderGiro(_ progetto: VideoProject, channel canale: Channel) async {
         guard let c = cartellaGiro(progetto.id), let g = giro(team, creati: c.lavoro?.creati) else { errorMessage = "Questo video usa il giro nuovo, ma in questa versione mancano i soggetti 3D."; return }
         var p = progetto
-        // telefono troppo caldo, o batteria sotto il 20% senza carica: si aspetta prima di voce e figure, con la chat ancora libera
-        guard (try? await RitmoVivo.pronto()) != nil, let adesso = projects.first(where: { $0.id == progetto.id }) else { return }
+        // il diario si apre prima dell'attesa e delle figure: se si ferma li' si sa che si e' fermato, e perche'
+        RitmoVivo.apri(p.id, lungo: p.isLong, daSolo: autopilotRunning || ModalitaNotte.shared.attiva)
+        var fermato = false
+        defer {
+            let ora = projects.first { $0.id == progetto.id }, ok = ora?.status == .rendered
+            RitmoVivo.chiudi(riuscito: ok, girato: ok, perche: ok ? nil : DiarioCalore.perche(fermato: fermato || Task.isCancelled, detto: ora?.lastError))
+        }
+        // caldo, o batteria sotto il 20% senza carica: si aspetta prima di voce e figure, con la chat ancora libera. Se le figure ci sono e c'e' il Mac, comincia lui
+        do { if schedaPronta(p.id), Insieme.shared.puoFarlo(giro: true) { try await RitmoVivo.pronto() } else { try await RitmoVivo.fresco("comincio il video") } } catch { fermato = true; return }
+        guard let adesso = projects.first(where: { $0.id == progetto.id }) else { return }
         p = adesso
         let chat = ChatStore.shared, scheda = chat.apri(.rendering, "Video: \(p.youtubeTitle)", canale: canale.id, progetto: p.id)
         defer { let ora = projects.first { $0.id == progetto.id }; chat.chiudi(scheda, ok: ora?.status == .rendered, nota: ora?.lastError) }
@@ -583,8 +597,6 @@ extension AppStore {
         SchedeGiro.shared.suono?.stop()
         busy = "Faccio il video: \(p.youtubeTitle)"; progress = 0
         defer { busy = nil; previewFrame = nil }
-        RitmoVivo.apri(p.id, lungo: p.isLong)
-        defer { let ok = projects.first { $0.id == progetto.id }?.status == .rendered; RitmoVivo.chiudi(riuscito: ok, girato: ok) }
         do {
             let q = try await daDisegnare(&p, canale, c, g, s)
             let base = videosDir.appendingPathComponent(p.id.uuidString), muto = c.file("parziale-tutto.mp4"), final = base.appendingPathExtension("mp4")

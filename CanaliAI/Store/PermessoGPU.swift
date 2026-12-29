@@ -123,6 +123,9 @@ enum LavoroGPU {
 
     /// true = invece di aspettare qui si lascia il pezzo a qualcun altro (il Mac): si esce subito con AppDietro.
     @TaskLocal static var cedi: @MainActor @Sendable () -> Bool = { false }
+    /// Il telefono e' caldo a meta' atto: true = lo finisce il Mac, invece di aspettare qui.
+    @TaskLocal static var cediCaldo: @MainActor @Sendable () -> Bool = { false }
+    struct CaldoColMac: Error {}
 
     /// Un fotogramma (o una domanda) alla pagina 3D aperta. Se l'app esce a meta' ci si ferma li' e al ritorno si rifa' quel fotogramma, non quelli prima.
     /// `viva`: dopo un'interruzione, la pagina ha ancora la sua scheda grafica? Se no si rifa' l'atto con una pagina nuova (AppDietro).

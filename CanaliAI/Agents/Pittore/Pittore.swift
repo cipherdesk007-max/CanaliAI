@@ -52,20 +52,21 @@ actor Pittore {
 
     /// Disegna le descrizioni (in inglese) a `lato` x `alto` (nil = un quadrato): PNG nello stesso ordine. Il seme cresce di uno a ogni figura: stesso elenco e stesso seme, stessi disegni.
     /// `avanza(fatte, tutte)`: quante figure sono finite. Se il lavoro viene fermato lancia CancellationError alla fine del blocco che sta calcolando.
-    func disegna(_ descrizioni: [String], lato: Int, alto: Int? = nil, seme: UInt64, avanza: @Sendable (Int, Int) async -> Void) async throws -> [Data] {
+    /// `cosa`: come si chiama nella scritta ("figura 2 di 5"). `basta`: se dopo una lunga attesa il telefono e' ancora caldo se ne fanno solo tante, dalle prime: torna meno immagini.
+    func disegna(_ descrizioni: [String], lato: Int, alto: Int? = nil, seme: UInt64, cosa: String = "disegno", basta: Int = .max, avanza: @Sendable (Int, Int) async -> Void) async throws -> [Data] {
         #if canImport(MLX)
         guard !descrizioni.isEmpty else { return [] }
         guard PittoreModello.installato else { throw LLMError.unavailable("Il modello di disegno non e' ancora sul telefono: si scarica una volta sola da Impostazioni > Intelligenza artificiale.") }
         let leggero = try SegnoChiusura.disegno.controlla()
         if leggero { AppStore.diary("Disegno: l'altra volta l'app si e' chiusa a meta', adesso uso meno memoria") }
         try await RitmoVivo.riposa()   // prima del turno: se intanto scrivi in chat, passi davanti
-        try await RitmoVivo.pronto()
+        try await RitmoVivo.fresco("\(cosa) 1 di \(descrizioni.count)")
         try await MLXEngine.shared.cediSeNonFermato()
         var presa = PresaAI()
         await SchermoAcceso.tieni("disegno")
         do {
             func misura(_ n: Int) -> Int { max(256, min(1024, (n + 16) / 32 * 32)) }
-            let foto = try await lavora(descrizioni.map(Self.pulita), misura(lato), misura(alto ?? lato), seme, leggero, avanza, &presa)
+            let foto = try await lavora(descrizioni.map(Self.pulita), misura(lato), misura(alto ?? lato), seme, leggero, cosa, max(1, basta), avanza, &presa)
             await chiudi(&presa)
             SegnoChiusura.disegno.riuscito()
             return foto
@@ -98,7 +99,7 @@ actor Pittore {
         await presa.lascia()
     }
 
-    private func lavora(_ frasi: [String], _ largo: Int, _ alto: Int, _ seme: UInt64, _ leggero: Bool, _ avanza: @Sendable (Int, Int) async -> Void, _ presa: inout PresaAI) async throws -> [Data] {
+    private func lavora(_ frasi: [String], _ largo: Int, _ alto: Int, _ seme: UInt64, _ leggero: Bool, _ cosa: String, _ basta: Int, _ avanza: @Sendable (Int, Int) async -> Void, _ presa: inout PresaAI) async throws -> [Data] {
         let c = PittoreModello.cartella, tutte = frasi.count, colonne = largo / 16, righe = alto / 16, caselle = colonne * righe
         let fermo: () throws -> Void = { try Task.checkCancellation(); try PrimoPiano.controllaAspettando() }
         await avanza(0, tutte)
@@ -111,14 +112,12 @@ actor Pittore {
 
         // 2. le figure, ancora compresse (32 KB l'una)
         let fileRete = c.appendingPathComponent("transformer-packed-mflux/diffusion_pytorch_model.safetensors")
-        var rete: PittoreRete?, compresse: [MLXArray] = []
+        var rete: PittoreRete?, compresse: [MLXArray] = [], durata = 0.0
         for i in 0..<tutte {
-            if RitmoVivo.impedimento != nil {   // troppo caldo o batteria a terra: si lascia il posto agli altri e si riprende dopo
-                rete = nil
-                await presa.lascia()
-                try await RitmoVivo.pronto()
-                try await presa.riprendi()
-            }
+            try await presa.respira(dopo: durata, dove: "\(cosa) \(i + 1) di \(tutte)") { rete = nil }
+            // ancora caldo dopo una lunga attesa: solo le prime, che sono quelle che contano di piu'. Il resto lo dice chi ha chiesto i disegni
+            if i >= basta, RitmoVivo.soloIlMeglio { break }
+            let partenza = Date()
             // se iOS toglie la scheda grafica a meta' si rifa' solo questa figura, coi pesi ricaricati
             let z = try await gpu { () -> MLXArray in
                 do {
@@ -133,19 +132,21 @@ actor Pittore {
                 } catch { rete = nil; Memory.clearCache(); throw error }
             }
             compresse.append(z)
+            durata = Date().timeIntervalSince(partenza)
             if i + 1 < tutte { await avanza(i + 1, tutte) }
         }
         rete = nil
         Memory.clearCache()
 
         // 3. i colori
+        try await presa.respira(dopo: durata, dove: "i colori") {}
         try Self.controlla(Serve.lenteATasselli)
         let foto = try await gpu { () -> [Data] in
             let liberi = Livelli.liberiOra / MiB, intera = !leggero && (liberi <= 0 || liberi >= Serve.lenteIntera * Int64(largo * alto) / 262_144)
             let lente = try PittoreLente(c.appendingPathComponent("vae/diffusion_pytorch_model.safetensors"))
             return try compresse.map { try Self.png(lente.colori($0, tassello: intera ? nil : 32, fermo: fermo), largo, alto) }
         }
-        await avanza(tutte, tutte)
+        await avanza(foto.count, tutte)
         return foto
     }
 

@@ -37,8 +37,10 @@ struct Fondali: Sendable {
     var occhio: @Sendable (_ jpeg: [Data], _ domanda: String) async -> [String?] = { j, _ in j.map { _ in nil } }
     /// Quanti se ne possono disegnare adesso: dipende da quanto e' caldo il telefono. Si richiede prima di rifare.
     var quanti: @Sendable () -> Int = { Posto.massimo }
-    /// Quanti posti si disegnano a questo calore: tutti, due da tiepido, nessuno da caldo in su (li fa il motore).
-    static func quanti(tiepido: Bool, caldo: Bool) -> Int { caldo ? 0 : tiepido ? 2 : Posto.massimo }
+    /// Tutti: a telefono tiepido o caldo prima si riposa (RitmoVivo.fresco). Solo se dopo una lunga attesa e' ancora caldo si disegna il piu' usato, e gli altri si saltano.
+    static func quanti(ancoraCaldo: Bool) -> Int { ancoraCaldo ? 1 : Posto.massimo }
+    /// I posti saltati, col motivo. Per la scheda e per il rapporto.
+    var saltato: @Sendable (_ dove: String, DisegnoSaltato.Perche) async -> Void = { _, _ in }
     var log: @Sendable (String) async -> Void = { _ in }
 
     // MARK: il testo per chi disegna
@@ -92,16 +94,18 @@ struct Fondali: Sendable {
         var peso: [String: Int] = [:]
         for n in P.atti.values { peso[n, default: 0] += 1 }
         // prima quelli che si vedono di piu'
-        let q = quanti(), nomi = P.voci.filter { $0.value.immagine == nil }.keys.sorted { (peso[$0] ?? 0, $1) > (peso[$1] ?? 0, $0) }.prefix(max(0, q))
-        guard !nomi.isEmpty else { await log("il telefono e' caldo: i posti li fa il motore, senza disegno"); return P }
-        var daFare = nomi.map { (n: $0, t: Self.testo(P.voci[$0]!)) }
+        let vuoti = P.voci.filter { $0.value.immagine == nil }.keys.sorted { (peso[$0] ?? 0, $1) > (peso[$1] ?? 0, $0) }, q = max(0, quanti())
+        var daFare = vuoti.prefix(q).map { (n: $0, t: Self.testo(P.voci[$0]!)) }, caldi = Set(vuoti.dropFirst(q)), rotto: DisegnoSaltato.Perche?
         for giro in 0..<2 where !daFare.isEmpty {
-            if giro > 0, quanti() == 0 { await log("il telefono si e' scaldato: non rifaccio i posti venuti male"); break }
+            if giro > 0, quanti() < Posto.massimo { await log("il telefono e' ancora caldo: non rifaccio i posti venuti male"); break }
             let foto: [Data]
             do { foto = try await disegna(daFare.map(\.t), seme &+ UInt64(giro * 101)) } catch {
                 if error is CancellationError || Task.isCancelled { throw CancellationError() }
+                rotto = .di(error)
                 await log("posti non disegnati: \(error.localizedDescription). Li fa il motore"); break
             }
+            // e' rimasto caldo a lungo mentre disegnava: gli ultimi non si sono fatti
+            if foto.count < daFare.count, quanti() < Posto.massimo { caldi.formUnion(daFare[foto.count...].map(\.n)); daFare.removeLast(daFare.count - foto.count) }
             try Task.checkCancellation()
             var V: [Visto?] = []
             for i in daFare.indices { V.append(foto.indices.contains(i) ? await guarda(foto[i]) : nil) }
@@ -130,7 +134,9 @@ struct Fondali: Sendable {
             }
             daFare = rifare
         }
-        P.disegnati = true
+        for n in vuoti where P.voci[n]?.immagine == nil { await saltato(P.voci[n]!.dice, caldi.contains(n) ? .caldo : rotto ?? .riuscita) }
+        if !caldi.isEmpty { await log("il telefono e' ancora caldo: \(caldi.sorted().map { P.voci[$0]!.dice }.joined(separator: ", ")) senza sfondo disegnato. Si rifa' dalla scheda, a telefono fresco") }
+        P.disegnati = caldi.isEmpty ? true : nil      // nil: "Rifallo" riprende da quelli senza immagine
         await log("posti disegnati: \(P.voci.values.filter { $0.immagine != nil }.count) su \(P.voci.count)")
         return P
     }

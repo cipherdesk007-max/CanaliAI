@@ -138,6 +138,9 @@ final class SguardoDiGruppo: @unchecked Sendable {      // lo tocca solo chi ha 
     private var quale = 0, seconda: Sguardo?
     /// Oltre questo tempo ci si ferma: dietro c'e' chi aspetta il turno (la chat, il disegno).
     static let secondi = 240.0
+    static let caldo = "il telefono e' caldo", troppo = "ci stavo mettendo troppo"
+    /// Fermate che passano da sole lasciando il turno; la memoria no.
+    static func siRiprende(_ f: String) -> Bool { f == caldo || f == troppo }
     /// `serve`: si chiede appena prima di ogni immagine. false = quella domanda si salta (la figura e' gia' stata scartata da un'altra).
     init(_ l: [Sguardo], serve: @escaping (Int) -> Bool = { _ in true }) { lavori = l; self.serve = serve }
     var finito: Bool { quale >= lavori.count }
@@ -151,7 +154,7 @@ final class SguardoDiGruppo: @unchecked Sendable {      // lo tocca solo chi ha 
             try Task.checkCancellation()
             if seconda == nil, !serve(quale) { quale += 1; continue }
             if let perche = ferma() { return perche }
-            if Date().timeIntervalSince(inizio) > entro { return "ci stavo mettendo troppo" }
+            if Date().timeIntervalSince(inizio) > entro { return Self.troppo }
             let altra = seconda != nil
             let r = try await guarda(seconda ?? lavori[quale])
             try Task.checkCancellation()

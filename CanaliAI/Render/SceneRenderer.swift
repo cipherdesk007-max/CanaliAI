@@ -239,9 +239,9 @@ final class SceneRenderer: NSObject {
             if i % 30 == 0 {
                 RitmoVivo.leggiBatteria()
                 RitmoVivo.segna()
-                if let perche = RitmoVivo.impedimento {
-                    overlay.setText(perche)
-                    try await RitmoVivo.pronto()
+                if RitmoVivo.daFermare {     // caldo, o batteria sotto il 20% senza carica
+                    if LavoroGPU.cediCaldo() { throw LavoroGPU.CaldoColMac() }     // col Mac al lavoro questo atto lo finisce lui
+                    try await overlay.riposa("disegno il video")
                     overlay.setText("Faccio il video, riprendo: non chiudere l'app")
                 }
             }
@@ -284,6 +284,7 @@ final class RenderOverlay: UIView {
     private let notte = UIButton(type: .system)
     private let ferma = UIButton(type: .system)
     private let riduci = UIButton(type: .system)
+    private let avanti = UIButton(type: .system)
     private let webView: WKWebView
     private let size: CGSize
 
@@ -298,6 +299,7 @@ final class RenderOverlay: UIView {
         label.textColor = .white
         label.font = .preferredFont(forTextStyle: .footnote)
         label.textAlignment = .center
+        label.numberOfLines = 2
         addSubview(label)
         addSubview(bar)
         notte.setTitle("Modalità notte", for: .normal)
@@ -316,6 +318,11 @@ final class RenderOverlay: UIView {
         ferma.setImage(UIImage(systemName: "stop.fill"), for: .normal)
         ferma.addAction(UIAction { [weak self] _ in if ChatStore.shared.negozio?.fermaRendering() == true { self?.setText("Mi fermo…") } }, for: .touchUpInside)
         addSubview(ferma)
+        // al posto di "Modalità notte" mentre il telefono riposa
+        avanti.setTitle("Vai avanti adesso", for: .normal)
+        avanti.addAction(UIAction { _ in RitmoVivo.vaiAvanti() }, for: .touchUpInside)
+        avanti.isHidden = true
+        addSubview(avanti)
     }
     required init?(coder: NSCoder) { fatalError() }
 
@@ -328,14 +335,33 @@ final class RenderOverlay: UIView {
         webView.transform = CGAffineTransform(scaleX: k, y: k)
         webView.center = CGPoint(x: bounds.midX, y: bounds.midY - 20)
         let bottom = webView.center.y + size.height * k / 2
-        label.frame = CGRect(x: 16, y: bottom + 12, width: bounds.width - 32, height: 20)
+        label.frame = CGRect(x: 16, y: bottom + 2, width: bounds.width - 32, height: 36)
         bar.frame = CGRect(x: 32, y: bottom + 40, width: bounds.width - 64, height: 4)
-        let tasti = riduci.isHidden ? [notte, ferma] : [notte, riduci, ferma]
+        let primo = avanti.isHidden ? notte : avanti
+        let tasti = riduci.isHidden ? [primo, ferma] : [primo, riduci, ferma]
         let largo = (bounds.width - 32) / CGFloat(tasti.count), sotto = min(bottom + 50, bounds.height - 48)
         for (i, t) in tasti.enumerated() { t.frame = CGRect(x: 16 + largo * CGFloat(i), y: sotto, width: largo, height: 44) }
     }
 
     func setText(_ s: String) { label.text = s }
+    /// Aspetta che il telefono sia di nuovo a posto. Questa schermata copre tutto: la scritta e "Vai avanti adesso" devono stare qui.
+    func riposa(_ dove: String) async throws {
+        let vedi = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                self?.attesa(RitmoVivo.attesa)
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+            }
+        }
+        defer { vedi.cancel(); attesa(nil) }
+        try await RitmoVivo.fresco(dove)
+    }
+    private func attesa(_ s: String?) {
+        if let s { setText(s) }
+        let puo = s != nil && RitmoVivo.puoAndareAvanti
+        guard avanti.isHidden == puo else { return }
+        avanti.isHidden = !puo; notte.isHidden = puo
+        setNeedsLayout()
+    }
     func setProgress(_ f: Double) { bar.setProgress(Float(f), animated: false) }
 }
 

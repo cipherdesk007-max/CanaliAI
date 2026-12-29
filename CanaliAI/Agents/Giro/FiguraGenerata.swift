@@ -6,7 +6,7 @@ import Foundation
 /// Qui la regia: modelli, Vision e rete arrivano da fuori, cosi' si prova senza telefono.
 struct FiguraGenerata: Sendable {
     let chiedi: Giro.Chiedi
-    /// PNG o JPEG, uno per descrizione e nello stesso ordine. Un errore = oggi non si puo' disegnare.
+    /// PNG o JPEG, uno per descrizione e nello stesso ordine: prima le cose che contano di piu'. Un errore = oggi non si puo' disegnare. Di meno solo se `caldo`: le ultime restano fuori.
     var disegna: @Sendable (_ descrizioni: [String], _ seme: UInt64) async throws -> [Data]
     /// Ritaglio, occhio e riquadri delle parti: gli stessi delle foto libere.
     var foto: FotoCreata
@@ -30,7 +30,11 @@ struct FiguraGenerata: Sendable {
     var vedere: [String] = []
     /// Il soggetto del video puo' avere due figure, com'e' di fuori e com'e' dentro. Le cose piccole delle altre frasi no.
     var coppie = false
-    /// A telefono caldo non si rifa' un disegno che si riconosce gia'.
+    /// Com'e' finito ogni disegno: nil = c'e', se no il motivo per cui manca. Per la scheda e per il rapporto.
+    var esito: @Sendable (_ cosa: String, _ genere: DisegnoSaltato.Genere, _ manca: DisegnoSaltato.Perche?) async -> Void = { _, _, _ in }
+    /// Quante se ne disegnano in ogni caso, piano, se dopo una lunga attesa il telefono e' ancora caldo: il protagonista e quella dopo.
+    static let aCaldo = 2
+    /// Ancora caldo dopo una lunga attesa: solo le cose che contano di piu', e non si rifa' un disegno che si riconosce gia'.
     var caldo: @Sendable () -> Bool = { false }
     var log: @Sendable (String) async -> Void = { _ in }
 
@@ -459,13 +463,21 @@ struct FiguraGenerata: Sendable {
             }
             disegni = due + disegni
         }
-        var giro: [(d: Descrizione, testo: String)] = disegni.map { ($0, Self.testo($0)) }
+        var giro: [(d: Descrizione, testo: String)] = disegni.map { ($0, Self.testo($0)) }, mancano = Dictionary(disegni.map { ($0.id, DisegnoSaltato.Perche.riuscita) }) { a, _ in a }
         disegni: for prova in 0..<2 where !giro.isEmpty {
             try Task.checkCancellation()
             await log((prova == 0 ? "disegno " : "ridisegno ") + giro.map(\.d.cosa).joined(separator: ", "))
             var rifare: [(d: Descrizione, testo: String)] = []
             do {
                 let I = try await disegna(giro.map(\.testo), seme &+ UInt64(prova) &* 7919)
+                // dopo una lunga attesa il telefono e' ancora caldo: le ultime dell'elenco restano fuori, e si dice
+                if I.count < giro.count, caldo() {
+                    let fuori = giro[I.count...].map(\.d)
+                    await log("il telefono e' ancora caldo: non disegno \(fuori.map(\.cosa).joined(separator: ", ")). Si rifanno dalla scheda, a telefono fresco")
+                    for d in fuori { mancano[d.id] = .caldo }
+                    giro.removeLast(giro.count - I.count)
+                    if giro.isEmpty { break }
+                }
                 guard I.count == giro.count else { throw ErroreGiro.nonRiuscito("il disegnatore ha dato \(I.count) figure invece di \(giro.count)") }
                 var viste: [(d: Descrizione, s: Scontorno?)] = []
                 for (g, i) in zip(giro, I) { try Task.checkCancellation(); viste.append((g.d, await foto.scontorna(i))) }
@@ -503,14 +515,16 @@ struct FiguraGenerata: Sendable {
                     }
                 }
                 // chi guarda si e' fermato (caldo, memoria, un guasto): ridisegnare non serve, nessuno guarderebbe quelle nuove
-                if let f = fermata { await log("non ho finito di guardare le figure: \(f)"); break disegni }
+                if let f = fermata { for g in giro where out[g.d.id] == nil { mancano[g.d.id] = f.contains("caldo") ? .caldo : f.contains("memoria") ? .memoria : .guasto }; await log("non ho finito di guardare le figure: \(f)"); break disegni }
             } catch {
                 if error is CancellationError || Task.isCancelled { throw CancellationError() }
+                for g in giro { mancano[g.d.id] = .di(error) }
                 await log("non riesco a disegnare: \(error.localizedDescription)")
                 break
             }
             giro = rifare
         }
+        for d in disegni { await esito(d.id, .figura, out[d.id] == nil ? mancano[d.id] : nil) }
         // quelle tenute da parte: la seconda non era meglio, o non si e' potuta fare
         buone += riserva.sorted { $0.key < $1.key }.map(\.value)
         try await terzaDimensione(buone, seme: seme, &out)
@@ -545,11 +559,13 @@ struct FiguraGenerata: Sendable {
         if b.approvata { libreria?.segna(b.x.chiave, n) } else { tenute?.segna(b.d, n) }
     }
 
+    struct Caldo: LocalizedError { var errorDescription: String? { "il telefono e' ancora caldo dopo una lunga attesa" } }
     /// Prima il 3D vero; chi non ci arriva prende il rilievo con la profondita'; senza nemmeno quella la pagina gonfia la sagoma.
     private func terzaDimensione(_ B: [Buona], seme: UInt64, _ out: inout [String: SoggettoCreato]) async throws {
         guard !B.isEmpty else { return }
         if let scolpisci, let lati {
             do {
+                guard !caldo() else { throw Caldo() }
                 await log("faccio in 3D " + B.map(\.d.cosa).joined(separator: ", "))
                 let O = try await scolpisci(B.map { ($0.immagine, $0.maschera) }, seme)
                 guard O.count == B.count else { throw ErroreGiro.nonRiuscito("ho avuto \(O.count) oggetti invece di \(B.count)") }
@@ -569,6 +585,7 @@ struct FiguraGenerata: Sendable {
             } catch {
                 if error is CancellationError || Task.isCancelled { throw CancellationError() }
                 await log("niente 3D: \(error.localizedDescription). Uso le figure")
+                for b in B where out[b.d.id]?.via != .macchie { await esito(b.d.id, .tondo, error is Caldo ? .caldo : .di(error)) }
             }
         }
         let piatte = B.filter { out[$0.d.id]?.via != .macchie }, nuove = piatte.filter { $0.s != nil }

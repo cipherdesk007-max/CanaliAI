@@ -38,6 +38,10 @@ final class PerformanceCenter: ObservableObject {
     @Published private(set) var diario = RitmoVivo.diario
     /// Perche' un lavoro lungo e' fermo (caldo, batteria): si vede in chat e nelle altre pagine.
     @Published private(set) var attesa: String?
+    /// Si puo' chiudere l'attesa con "Vai avanti adesso": mai a calore critico.
+    @Published private(set) var avantiOra = false
+    /// Una riga breve nei primi secondi di un video, se la carica non serve e scalda.
+    @Published private(set) var consiglio: String?
 
     private var avviato = false
     private static let chiaveProva = "ultimaProvaVelocita"
@@ -75,9 +79,20 @@ final class PerformanceCenter: ObservableObject {
             while let self, !Task.isCancelled {
                 let a = RitmoVivo.attesa
                 if a != self.attesa { self.attesa = a }
+                let v = RitmoVivo.puoAndareAvanti, k = a == nil ? RitmoVivo.consiglio(colMac: MacStudio.shared.mac != nil) : nil
+                if v != self.avantiOra { self.avantiOra = v }
+                if k != self.consiglio { self.consiglio = k }
                 try? await Task.sleep(nanoseconds: 3_000_000_000)
             }
         }
+    }
+
+    func vaiAvanti() { RitmoVivo.vaiAvanti(); attesa = RitmoVivo.attesa }
+    /// "Ferma" mentre il telefono riposa: ferma il lavoro che aspetta, chiunque l'abbia chiesto.
+    func fermaAttesa(_ store: AppStore) {
+        RitmoVivo.fermaAttesa()
+        if store.fermaRendering() { return }
+        if store.autopilotRunning { store.stopAutopilot() } else if SchedeGiro.shared.lavoro.isEmpty || store.busy == nil { ChatStore.shared.ferma() }
     }
 
     private func cambiato() {

@@ -145,9 +145,9 @@ final class PaginaWebKit: PaginaScena {
             let costo = Date().timeIntervalSince(partenza)
             if n % 30 == 0 {
                 RitmoVivo.leggiBatteria(); RitmoVivo.segna()
-                if let perche = RitmoVivo.impedimento {     // caldo, o batteria sotto il 20% senza carica
-                    overlay?.setText(perche)
-                    try await RitmoVivo.pronto()
+                if RitmoVivo.daFermare {     // caldo, o batteria sotto il 20% senza carica
+                    if LavoroGPU.cediCaldo() { throw LavoroGPU.CaldoColMac() }     // col Mac al lavoro questo atto lo finisce lui
+                    if let o = overlay { try await o.riposa("disegno il video") } else { try await RitmoVivo.fresco("disegno il video") }
                     overlay?.setText(scritta)
                 }
             }

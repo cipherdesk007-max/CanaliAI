@@ -13,8 +13,8 @@ extension AppStore {
         guard !mie.isEmpty else { return }
         let o = MLXEngine.occhi
         guard o.grande != nil || o.piccolo != nil else { log("Regista", "non riguardo le figure. " + MLXEngine.mancaOcchio); return }
-        func caldo() -> Bool { Livelli.calore >= .caldo }
-        guard !caldo() else { log("Regista", "il telefono e' caldo: non riguardo le figure"); return }
+        func caldo() -> Bool { RitmoVivo.soloIlMeglio }      // prima si aspetta, in guardaInsieme
+        guard !caldo() else { log("Regista", "il telefono e' ancora caldo dopo una lunga attesa: non riguardo le figure"); return }
         func male(_ m: String) -> String? { c.figure.giudizi?[m].flatMap { $0.isEmpty ? nil : $0 } }
         /// Solo quelle senza un giudizio: il giudizio resta sul file finche' la figura non cambia. false = si e' fermato prima di averle viste tutte.
         func guarda(_ quali: [String]) async throws -> Bool {

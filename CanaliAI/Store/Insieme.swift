@@ -54,6 +54,8 @@ final class Insieme: ObservableObject {
     static var guida: Bool { MacStudio.shared.mac.map { $0.atti != nil } ?? true }
 
     private var macAtti: MacPresenza.Atti? { MacStudio.shared.modo == .telefono ? nil : MacStudio.shared.mac?.atti }
+    /// Il Mac c'e' e puo' disegnare anche questo tipo di video: il telefono caldo non fa aspettare lui.
+    func puoFarlo(giro: Bool) -> Bool { momento().vivo && (!giro || macAtti?.giro == true) }
     private var macPuo: Bool { macAtti?.pronto == true }
     /// Il Mac c'e' ma non disegna: "Collega il Mac" sarebbe la cosa sbagliata da dire.
     private var motivo: String? {
@@ -267,7 +269,7 @@ final class Insieme: ObservableObject {
 
     /// Il telefono prende un atto dopo l'altro finche' `id` non e' finito. Intanto `batti` ascolta il Mac ogni secondo.
     private func lavora(finche id: String, onFrame: @escaping (Double, UIImage?) -> Void) async throws -> [String] {
-        var note: [String] = [], fermoDa: Date?, macFermoDa: Date?, persi = 0
+        var note: [String] = [], fermoDa: Date?, macFermoDa: Date?, persi = 0, ceduti: Set<String> = []
         while true {
             try Task.checkCancellation()
             guard let v = lavori.d.video(id) else { throw CancellationError() }
@@ -298,9 +300,13 @@ final class Insieme: ObservableObject {
                 guard let self, let v = self.lavori.d.video(s.id) else { return false }
                 return !v.soloTelefono && self.momento().vivo
             }
-            do { note += try await LavoroGPU.$cedi.withValue(cedi) { try await disegna(s, per: id, onFrame: onFrame) }; persi = 0 } catch {
+            // una volta sola per atto: se il Mac non lo prende, la volta dopo il telefono aspetta li' e lo finisce
+            let atto = "\(s.id) \(s.n)", prima = !ceduti.contains(atto)
+            let cediCaldo: @MainActor @Sendable () -> Bool = { prima && cedi() }
+            do { note += try await LavoroGPU.$cedi.withValue(cedi) { try await LavoroGPU.$cediCaldo.withValue(cediCaldo) { try await disegna(s, per: id, onFrame: onFrame) } }; persi = 0 } catch {
                 lavori.lasciato(s)
                 chiudiPagina()
+                if error is LavoroGPU.CaldoColMac { ceduti.insert(atto); macFermoDa = nil; AppStore.diary("Insieme: telefono caldo, l'atto \(s.n + 1) lo lascio al Mac"); continue }
                 if error is CancellationError || Task.isCancelled { throw CancellationError() }
                 // interrotto senza che l'app sia mai uscita: qualche volta passa, sempre no
                 if PrimoPiano.fuori == fuori { persi += 1 } else { persi = 0 }
@@ -396,6 +402,7 @@ final class Insieme: ObservableObject {
             do {
                 try await UnisciAtti.unisci(v.atti.map { (lavori.file(v, $0.n), $0.quadri) }, in: dest)
                 let mac = v.atti.filter { $0.di == .mac }.count
+                if !v.prova, let u = UUID(uuidString: v.id) { RitmoVivo.montato(u, telefono: v.atti.count - mac, mac: mac) }
                 return v.prova || mac == 0 ? [] : ["\(v.atti.count - mac) atti disegnati dal telefono, \(mac) dal Mac"]
             } catch let e as UnisciAtti.Rovinato {
                 AppStore.diary("Insieme: atto \(e.n + 1) rovinato, si rifa' solo quello")
@@ -554,7 +561,7 @@ final class Insieme: ObservableObject {
         guard macPuo, !presi.isEmpty else { return 0 }
         Task {
             for var p in presi {
-                if p.giro == true { _ = try? await RitmoVivo.pronto() }     // figure e voce scaldano: telefono caldo o scarico, si aspetta
+                if p.giro == true { _ = try? await RitmoVivo.fresco("preparo i video per il Mac") }     // figure e voce scaldano: telefono caldo o scarico, si aspetta
                 while store.working { try? await Task.sleep(nanoseconds: 1_000_000_000) }
                 p.soloAMano = true       // promesso nella schermata: non va mai online da solo
                 if await prepara(p, store: store) { affidati.removeAll { $0 == p.id } }     // li finisce `batti`, quando l'app e' libera

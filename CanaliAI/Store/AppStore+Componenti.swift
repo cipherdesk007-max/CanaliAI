@@ -11,7 +11,7 @@ extension AppStore {
         // lavora da solo: un video che si spiega gia' non prende niente da approvare, e non si scrive niente di nuovo senza qualcuno che lo guardi
         if solo, (l.immaginiSemplici ?? [:]).isEmpty, l.creatiUsati.isEmpty { return }
         // una frase senza figura che nomina una cosa concreta: la sua foto libera. Se non c'e' resta il soggetto del video, e non si chiede niente
-        if !solo, !(l.senzaImmagine ?? []).isEmpty, Permessi.ora.internet, Livelli.calore < .caldo {
+        if !solo, !(l.senzaImmagine ?? []).isEmpty, Permessi.ora.internet, (try? await RitmoVivo.fresco("foto per una frase")) != nil, !RitmoVivo.soloIlMeglio {
             let F = fotoCreata()
             do {
                 let n = try await g.conFoto(l, libreria: libreriaCreati) { await F.crea($0, parti: []) }
@@ -23,11 +23,14 @@ extension AppStore {
         let buchi = Componenti.buchi(frasi.filter { f in senza.contains(f.id) || Componenti.manca(f.testo, frase: f.id)?.genere.daDati == true })
         var esito = ComponentiVideo()
         if !buchi.isEmpty {
-            let entro = Date().addingTimeInterval(Componenti.minuti * 60), lab = Laboratorio.dellApp(motore), tenuti = ArchivioProgrammini.dellApp.tutti.filter { $0.genere != nil && accese.contains($0.id) }
+            var entro = Date().addingTimeInterval(Componenti.minuti * 60), lab = Laboratorio.dellApp(motore), tenuti = ArchivioProgrammini.dellApp.tutti.filter { $0.genere != nil && accese.contains($0.id) }
             try? cartella.scrivi(l, "prima-dei-disegni.json")
             for b in buchi where !Task.isCancelled {
                 if tenuti.isEmpty, solo { break }
-                guard Livelli.calore != .caldo, Livelli.calore != .critico else { log("Laboratorio", "il telefono e' caldo o ha poca memoria: resta la figura di prima"); break }
+                let attesa = Date()
+                guard (try? await RitmoVivo.fresco("disegno animato")) != nil else { break }
+                entro += Date().timeIntervalSince(attesa)      // il riposo non toglie tempo al lavoro
+                guard !RitmoVivo.soloIlMeglio else { log("Laboratorio", "il telefono e' ancora caldo dopo una lunga attesa: resta la figura di prima"); break }
                 log("Laboratorio", "manca \(b.genere.dice) per \"\(b.testo)\"")
                 let e = await Componenti.fai(b, lab: lab, tenuti: tenuti, entro: entro, soloTenuti: solo, guarda: { d, q in
                     let u = FileManager.default.temporaryDirectory.appendingPathComponent("componente-\(UUID().uuidString).jpg")

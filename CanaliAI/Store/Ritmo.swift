@@ -14,6 +14,10 @@ struct Ritmo: Sendable {
         var pausa: Double { [0, 0.15, 0.3, 0.45, 0.6][rawValue] }
         /// Riposo tra una risposta e l'altra, in proporzione al lavoro appena fatto.
         func riposo(dopo secondi: Double) -> Double { min([0, 4, 8, 15, 20][rawValue], max(0, secondi) * [0, 0.15, 0.3, 0.6, 1][rawValue]) }
+        /// Riposo dopo un pezzo pesante (un disegno, un passo del 3D): piu' lungo di quello fra due risposte, perche' scalda molto di piu'.
+        func fiato(dopo secondi: Double) -> Double { min(90, max(0, secondi) * [0, 0.15, 0.4, 0.8, 1][rawValue]) }
+        /// Il passo di un lavoro pesante: da tiepido si va gia' lenti, cosi' a caldo non ci si arriva. "Massima" resta com'e'.
+        func pesante(_ c: Calore, _ m: ModoPrestazioni) -> Passo { c >= .tiepido && m != .massima ? max(self, .lento) : self }
         /// Riposo dopo un fotogramma, in proporzione a quanto e' durato (al massimo 1 secondo).
         func respiro(fotogramma secondi: Double) -> Double { min(1, max(0, secondi) * [0, 0.1, 0.25, 0.5, 1][rawValue]) }
     }
@@ -109,10 +113,72 @@ enum Raffreddamento {
     }
 }
 
+/// Prima di un lavoro pesante (un disegno, il 3D, il giro del video) si aspetta che il telefono non sia caldo. Qui solo il conto; chi legge calore e orologio e' RitmoVivo.
+/// A calore critico si sta fermi sempre. A caldo si aspetta a lungo, non per sempre: poi si va piano e si fa solo quello che conta di piu'.
+struct AttesaFresco: Sendable, Equatable {
+    /// Perche' si lavora anche se e' caldo: l'ha chiesto la persona, oppure si e' aspettato troppo.
+    enum Insiste: Sendable { case no, persona, tempo }
+    enum Fermo: Sendable { case no, critico, caldo, scende }
+    /// Secondi di attesa, tutti insieme, prima di andare avanti piano. Scelta di progetto, non una misura.
+    static let massimo = 1800.0
+    /// Appena sceso a tiepido si riposa ancora un po': ripartendo subito tornerebbe caldo dopo un minuto.
+    static let assesta = 60.0
+
+    private(set) var insiste = Insiste.no
+    private(set) var attesi = 0.0
+    private var aspetta = false, sceso = 0.0
+
+    /// `secondi`: quanti ne sono passati ad aspettare dall'ultima volta (0 = si chiede e basta).
+    mutating func guarda(_ c: Calore, _ secondi: Double, massima: Bool = false) -> Fermo {
+        // a critico quello che si era deciso prima non vale piu': quando scende si ricomincia ad aspettare
+        if c == .critico { self = .init(); aspetta = true; return .critico }
+        if c == .normale { self = .init(); return .no }
+        if c == .tiepido {
+            insiste = .no
+            guard aspetta else { attesi = 0; return .no }
+        } else {
+            sceso = 0
+            if massima || insiste != .no { aspetta = false; return .no }
+            aspetta = true
+        }
+        attesi += secondi
+        if c == .tiepido { sceso += secondi }
+        if attesi >= Self.massimo || c == .tiepido && sceso >= Self.assesta { insiste = c == .caldo ? .tempo : .no; aspetta = false; attesi = 0; sceso = 0; return .no }
+        return c == .caldo ? .caldo : .scende
+    }
+    /// "Vai avanti adesso". A critico non vale.
+    mutating func vaiAvanti(_ c: Calore) {
+        guard c != .critico else { return }
+        self = .init()
+        if c == .caldo { insiste = .persona }
+    }
+    /// Troppo caldo per un lavoro pesante, senza contare niente.
+    func scotta(_ c: Calore, massima: Bool = false) -> Bool { c == .critico || c == .caldo && !massima && insiste == .no }
+    /// Si e' aspettato tanto ed e' ancora caldo: solo le cose che contano di piu'. Se l'ha chiesto la persona si fa tutto.
+    func soloIlMeglio(_ c: Calore) -> Bool { c >= .caldo && insiste == .tempo }
+
+    static func frase(_ f: Fermo, attesi: Double, dove: String?) -> String? {
+        let punto = dove.map { " Sono qui: \($0)." } ?? ""
+        switch f {
+        case .no: return nil
+        case .critico: return "Telefono molto caldo: aspetto che si raffreddi e riprendo da sola.\(punto)"
+        case .caldo: return "Telefono caldo: lo lascio riposare e riprendo da sola.\(punto)" + (attesi >= 60 ? " Aspetto da \(Int(attesi / 60)) min." : "")
+        case .scende: return "Il telefono si sta raffreddando: ancora poco e riprendo.\(punto)"
+        }
+    }
+}
+
 /// Sotto il 20% senza caricatore i lavori lunghi aspettano. La chat risponde sempre.
 enum Riserva {
     static let soglia = 0.20
     /// nil = la batteria non si legge: si va avanti (il calore si controlla comunque).
     static func bassa(_ livello: Double?, inCarica: Bool) -> Bool { !inCarica && (livello.map { $0 < soglia } ?? false) }
+    /// Da qui in su, in carica, il cavo non serve a finire il video e scalda.
+    static let piena = 0.80
+    /// Un avviso breve quando si comincia. nil = niente da dire. Mai col Mac (quel cavo serve a lui), ne' quando nessuno guarda (pilota automatico, notte).
+    static func consiglio(_ livello: Double?, inCarica: Bool, colMac: Bool, daSolo: Bool) -> String? {
+        guard let l = livello, inCarica, l >= piena, !colMac, !daSolo else { return nil }
+        return "Batteria al \(Int((l * 100).rounded()))% e in carica: se stacchi il cavo il telefono scalda meno"
+    }
     static func frase(_ livello: Double?) -> String { "Batteria al \(Int(((livello ?? 0) * 100).rounded()))%: collega il caricatore e riprendo da sola" }
 }

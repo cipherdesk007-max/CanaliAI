@@ -224,14 +224,25 @@ struct Anteprima3D: View {
     }
 }
 
-/// Un lavoro lungo e' fermo per il bene del telefono: si dice perche' e cosa fare. Riparte da solo.
+/// Un lavoro lungo e' fermo per il bene del telefono: si dice perche' e a che punto e'. Riparte da solo; si puo' fermare, o andare avanti lo stesso.
 struct AttesaTelefono: View {
+    @EnvironmentObject private var store: AppStore
     @ObservedObject private var centro = PerformanceCenter.shared
     var body: some View {
         if let a = centro.attesa {
-            Label(a, systemImage: a.hasPrefix("Batteria") ? "battery.25" : "thermometer.high").font(.footnote.bold()).foregroundStyle(.orange)
-                .frame(maxWidth: .infinity, alignment: .leading).padding(10)
-                .background(Color.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 12)).padding(.horizontal).padding(.top, 6)
+            VStack(alignment: .leading, spacing: 8) {
+                Label(a, systemImage: a.hasPrefix("Batteria") ? "battery.25" : "thermometer.high").font(.footnote.bold()).foregroundStyle(.orange)
+                HStack {
+                    if centro.avantiOra { Button("Vai avanti adesso") { centro.vaiAvanti() } }
+                    Button("Ferma", role: .destructive) { centro.fermaAttesa(store) }
+                }
+                .font(.footnote).buttonStyle(.bordered)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading).padding(10)
+            .background(Color.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 12)).padding(.horizontal).padding(.top, 6)
+        } else if let c = centro.consiglio {
+            Label(c, systemImage: "bolt.slash").font(.footnote).foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal).padding(.top, 6)
         }
     }
 }

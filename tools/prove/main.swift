@@ -94,6 +94,13 @@ prova(PianoPrefissi.confini([1, 2, 3], fineIstruzioni: 2, recenti: [], gia: 0) =
 prova(PianoPrefissi.confini(ist + [900, 901], fineIstruzioni: 200, recenti: [Array(0..<120) + [5]], gia: 0, fissa: 150) == [150], "chat: una foto sola, dove finisce la parte sempre uguale")
 prova(PianoPrefissi.confini(ist + [900, 901], fineIstruzioni: 200, recenti: [ist + [7]], gia: 150, fissa: 150) == [], "chat: la foto c'e' gia', non se ne fa un'altra")
 
+// una domanda lunga: si fotografa anche lei, per quando torna uguale con qualcosa in fondo
+let lungaDom = ist + Array(1000..<1500)
+prova(PianoPrefissi.confini(lungaDom + [9, 9, 9], fineIstruzioni: 200, recenti: [], gia: 0, fineDomanda: 700) == [200, 700], "domanda lunga: anche la sua fine")
+prova(PianoPrefissi.confini(lungaDom + Array(2000..<2300), fineIstruzioni: 200, recenti: [lungaDom], gia: 700, fineDomanda: 990) == [990], "rifatta coi difetti in fondo: le istruzioni non si rileggono")
+prova(PianoPrefissi.confini(ist + Array(1000..<1100), fineIstruzioni: 200, recenti: [], gia: 0, fineDomanda: 290) == [200], "domanda corta: non vale la foto")
+prova(PianoPrefissi.confini(lungaDom + [9], fineIstruzioni: 200, recenti: [], gia: 0, fissa: 150, fineDomanda: 700) == [150], "chat: resta una foto sola")
+
 // fine della risposta
 func leggi(_ pezzi: [String]) -> (String, Bool) {
     var f = FineJSON(), s = ""
