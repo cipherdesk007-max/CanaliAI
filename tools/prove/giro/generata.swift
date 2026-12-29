@@ -135,6 +135,23 @@ func provaGenerata() async {
         D.testi = []; D.semi = []
         ok("occhio: di uno spaccato non si chiede se e' intero, delle altre si'", D.domande.contains(FotoCreata.domanda("conchiglia")) && !D.domande.contains(FotoCreata.domanda("vulcano")))
 
+        // ancora caldo dopo una lunga attesa: il Pittore ne torna di meno, dalle prime
+        final class Esiti: @unchecked Sendable { var e: [String] = [] }; let E = Esiti()
+        var fc = f; fc.foto = occhio(vede); fc.caldo = { true }; fc.disegna = { t, _ in D.testi.append(t); return [Data(t[0].utf8)] }; fc.esito = { c, g, m in E.e.append("\(c) \(g.rawValue) \(m?.rawValue ?? "fatto")") }
+        let poche = try await fc.crea(due, domanda: "", seme: 5)
+        ok("ancora caldo: la prima si tiene, l'altra e' saltata col motivo e non si ridisegna", poche.count == 1 && D.testi.count == 1 && Set(E.e) == [poche.keys.first! + " figura fatto", due.map(\.cosa).first { poche[$0] == nil }! + " figura caldo"], "\(E.e) \(poche.keys) \(D.testi.count)")
+        E.e = []; D.testi = []; fc.disegna = { _, _ in throw ErroreGiro.nonRiuscito("La memoria libera non basta") }
+        ok("memoria poca: si dice quel motivo", try await fc.crea(due, domanda: "", seme: 5).isEmpty && E.e.count == 2 && E.e.allSatisfy { $0.hasSuffix("figura memoria") }, "\(E.e)")
+        let tutti = [DisegnoSaltato(cosa: "vulcano", genere: .figura, perche: .riuscita), .init(cosa: "vulcano", genere: .figura, perche: .caldo), .init(cosa: "conchiglia", genere: .tondo, perche: .memoria), .init(cosa: "un prato", genere: .posto, perche: .caldo)]
+        let restano = DisegnoSaltato.restano(tutti, disegnate: ["conchiglia"], tonde: [], posti: [])
+        ok("saltati: uno solo per disegno, vale l'ultimo motivo", restano?.count == 3 && restano?.first { $0.cosa == "vulcano" }?.perche == .caldo, "\(restano ?? [])")
+        ok("saltati: chi intanto c'e' si toglie, tutti fatti = niente avviso", DisegnoSaltato.restano(tutti, disegnate: ["vulcano", "conchiglia"], tonde: ["conchiglia"], posti: ["un prato"]) == nil && DisegnoSaltato.frase(nil) == nil && DisegnoSaltato.frase([]) == nil)
+        let detta = DisegnoSaltato.frase(restano) ?? ""
+        ok("saltati: la scheda dice quali e perche'", ["vulcano", "conchiglia in 3D", "un prato (sfondo)", "ancora caldo", "memoria"].allSatisfy(detta.contains), detta)
+        var lav = Giro.Lavoro(id: "x", seme: 1, domanda: "d", fonti: []); lav.creati = poche; lav.segnaSaltati([.init(cosa: poche.values.first!.nome, genere: .figura, perche: .caldo), .init(cosa: "altro", genere: .figura, perche: .caldo)])
+        ok("saltati: nel file del video, e si rileggono", lav.saltati?.map(\.cosa) == ["altro"] && (try? JSONDecoder().decode(Giro.Lavoro.self, from: JSONEncoder().encode(lav)))?.saltati == lav.saltati, "\(lav.saltati ?? [])")
+        D.testi = []; D.semi = []; D.domande = []
+
         // la prima non si riconosce: si rifa' solo lei, con un altro seme e un'altra descrizione
         D.testi = []; D.semi = []; D.domande = []
         f.foto = occhio { t, q in t.contains("visible: spiral") && [FotoCreata.domandaCieca, FotoCreata.domandaCiecaInglese].contains(q) ? "Snail" : vede(t, q) }

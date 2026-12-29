@@ -186,6 +186,7 @@ actor MLXEngine: LLMEngine {
     private func completa(system: String, prompt: String) async throws -> String {
         #if canImport(MLXLLM)
         try await RitmoVivo.riposa()   // prima del turno: se intanto scrivi in chat, passi davanti
+        if PassoAI.lungo { try await RitmoVivo.fresco("scrivo il video") }      // la chat non aspetta mai
         try await entra()
         defer { esci() }
         try Task.checkCancellation()
@@ -268,8 +269,14 @@ actor MLXEngine: LLMEngine {
         let gruppo = SguardoDiGruppo(lavori, serve: serve)
         await SchermoAcceso.tieni("AI")
         defer { Task { @MainActor in SchermoAcceso.lascia("AI") } }
-        return try await LavoroGPU.rifai(.modello, avvisa: { AppStore.diary("AI: iOS ha tolto la scheda grafica, riprendo a guardare dall'immagine rimasta appena la ridà") }) {
-            try await self.osservaInsieme(gruppo, ogni)
+        // caldo, o troppo tempo col turno in mano: si lascia il posto agli altri, si riposa e si riprende dall'immagine rimasta. Quello che e' gia' disegnato non va perso
+        while true {
+            try await RitmoVivo.fresco("guardo le immagini")
+            let fermata = try await LavoroGPU.rifai(.modello, avvisa: { AppStore.diary("AI: iOS ha tolto la scheda grafica, riprendo a guardare dall'immagine rimasta appena la ridà") }) {
+                try await self.osservaInsieme(gruppo, ogni)
+            }
+            guard let f = fermata, SguardoDiGruppo.siRiprende(f) else { return fermata }
+            AppStore.diary("AI: \(f), riprendo dall'immagine rimasta")
         }
     }
 
@@ -382,7 +389,7 @@ actor MLXEngine: LLMEngine {
         let c = try await VLMModelFactory.shared.loadContainer(from: dir, using: #huggingFaceTokenizerLoader())
         return try await gruppo.fai(ferma: {
             // avvisoMemoria e unload, a lavoro in corso, lasciano questo segno
-            daLiberare ? "iOS vuole indietro la memoria" : Livelli.calore >= .caldo ? "il telefono e' caldo" : nil
+            daLiberare ? "iOS vuole indietro la memoria" : RitmoVivo.scotta ? SguardoDiGruppo.caldo : nil
         }, guarda: { s in
             defer { Memory.clearCache() }
             return try await chiedi(c, s.immagini, s.domanda, s.tetto)

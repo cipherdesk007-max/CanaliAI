@@ -77,7 +77,7 @@ actor Scultore3D {
         let leggero = try SegnoChiusura.scultura.controlla()
         if leggero { AppStore.diary("Scultura 3D: l'altra volta l'app si e' chiusa a meta', adesso uso meno memoria") }
         try await RitmoVivo.riposa()   // prima del turno: se intanto scrivi in chat, passi davanti
-        try await RitmoVivo.pronto()
+        try await RitmoVivo.fresco("oggetti in 3D")
         try await MLXEngine.shared.cediSeNonFermato()
         var presa = PresaAI()
         await SchermoAcceso.tieni("scultura")
@@ -104,13 +104,11 @@ actor Scultore3D {
         let quante = immagini.count, tutti = quante * (a.passi + 1) + 2
         var fatti = 0
         let fermo: () throws -> Void = { try Task.checkCancellation(); try PrimoPiano.controllaAspettando() }
-        /// Troppo caldo o batteria a terra: si lascia il posto agli altri e si riprende dopo, dal punto dove si era.
+        var ripreso = Date()
+        /// Fra un passo e l'altro: un respiro gia' da tiepido; caldo o batteria a terra, si lascia il posto agli altri e si riprende dopo.
         func respira(_ presa: inout PresaAI, _ svuota: () -> Void) async throws {
-            guard RitmoVivo.impedimento != nil else { return }
-            svuota()
-            await presa.lascia()
-            try await RitmoVivo.pronto()
-            try await presa.riprendi()
+            try await presa.respira(dopo: Date().timeIntervalSince(ripreso), dove: "3D, passo \(fatti + 1) di \(tutti)", svuota)
+            ripreso = Date()
         }
         await avanza(0, tutti)
         try await respira(&presa) {}   // il turno puo' essere arrivato dopo minuti: intanto il telefono si e' scaldato

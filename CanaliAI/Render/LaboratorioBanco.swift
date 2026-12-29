@@ -33,9 +33,8 @@ final class LaboratorioBanco: NSObject, BancoLab {
     func apri() async throws {
         guard Self.lib != nil, Self.pagina != nil else { throw BancoFermo(motivo: "Manca un pezzo dell'app: il laboratorio non parte.") }
         guard UIApplication.shared.applicationState != .background else { throw BancoFermo(motivo: "Tieni aperta l'app mentre provo il programmino.") }
-        try await RitmoVivo.pronto()
+        try await RitmoVivo.fresco("laboratorio")
         guard Livelli.calore != .critico else { throw BancoFermo(motivo: "Il telefono e' troppo caldo: riprovo quando si raffredda.") }
-        if Livelli.calore == .caldo { try await Task.sleep(nanoseconds: 10_000_000_000) }
         if regola == nil { regola = try? await WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "laboratorio-1", encodedContentRuleList: Self.regole) }
         guard regola != nil else { throw BancoFermo(motivo: "Il blocco della rete non si e' acceso: senza quello il laboratorio non parte.") }
         // se sta nascendo un video l'attesa e' lunga: "Ferma" deve valere subito

@@ -9,6 +9,7 @@ import Foundation
 }
 @MainActor final class SchedeGiro { static let shared = SchedeGiro(); var lavoro: [UUID: String] = [:] }
 enum Livelli { enum Calore: Int, Comparable { case fresco, caldo; static func < (a: Self, b: Self) -> Bool { a.rawValue < b.rawValue } }; nonisolated(unsafe) static var calore = Calore.fresco }
+enum RitmoVivo { static var soloIlMeglio: Bool { Livelli.calore >= .caldo } }
 enum OcchioVision { static func ritaglia(_ d: Data, _ b: [Double]) -> Data? { d } }
 enum LavoroGPU { enum Uso { case pagina }; static func rifai<T>(_ u: Uso, aspettaPrima: Bool = true, isolation: isolated (any Actor)? = #isolation, _ f: () async throws -> T) async throws -> T { try await f() } }
 /// L'occhio finto: `vede` riceve il file (il suo nome e' quello della figura) e la domanda.
@@ -80,7 +81,7 @@ private actor PaginaRegista: PaginaScena {
     r = await corri(PaginaRegista(), vede: { _, _, _ in "non saprei" }, "l'AI non sa rispondere")
     ok("ciclo: risposte che non si capiscono non cambiano niente", M.aperto == 1 && zip(r.s.immagini, l0.scena!.immagini).filter { $0 != $1 }.count == 1)
     Livelli.calore = .caldo
-    r = await corri(PaginaRegista(), vede: buono, "telefono caldo")
+    r = await corri(PaginaRegista(), vede: buono, "telefono ancora caldo dopo una lunga attesa")
     ok("ciclo: a telefono caldo i controlli senza AI si fanno, il modello non si apre", parte(r.s, 1).contains("ape") && M.aperto == 0)
     Livelli.calore = .fresco
     r = await corri(PaginaRegista(rifiuta: "nessuna"), vede: buono, "scelta a mano") { c in var l = c.lavoro!; l.scena = l0.scena; try? c.salva(l); _ = try? await Officina(cartella: c, giro: store.giro(0, creati: l0.creati)!).scheda({ PaginaRegista() }, ridisegna: false) }

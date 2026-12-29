@@ -53,13 +53,12 @@ extension AppStore {
         }, log: { [weak self] t in await MainActor.run { self?.log("Scultore", t) } })
     }
 
-    /// Le figure disegnate dall'AI. nil = il disegnatore non e' scaricato, manca chi guarda quello che esce, o il telefono e' caldo: si fa come sempre, con le foto libere.
+    /// Le figure disegnate dall'AI. nil = il disegnatore non e' scaricato, o manca chi guarda quello che esce: si fa come sempre, con le foto libere.
     /// Un modello alla volta: quello di testo si libera qui, il Pittore si libera da solo, l'occhio pure, e lo Scultore e il profondimetro prendono il turno loro.
     /// `rifai`: "Rifallo", quella che c'era gia' non si riusa.
     func figuraGenerata(_ chiedi: @escaping Giro.Chiedi, rifai: Bool = false) -> FiguraGenerata? {
         guard Pittore.pronto else { return nil }
         guard Livelli.dirImmagini != nil else { log("Scultore", "per disegnare le figure serve anche il modello che guarda le immagini: uso le foto libere"); return nil }
-        guard Livelli.calore < .caldo else { log("Scultore", "il telefono e' caldo: niente figure disegnate, uso le foto libere"); return nil }
         @Sendable func dillo(_ t: String) async { await MainActor.run { [weak self] in self?.log("Scultore", t) } }
         var taglio = fotoCreata()
         // un disegno sta su un fondo tutto uguale: la sagoma si puo' ripulire
@@ -71,14 +70,19 @@ extension AppStore {
         var F = FiguraGenerata(chiedi: chiedi, disegna: { testi, seme in
             await MLXEngine.shared.unload()
             // turno, calore e uscite dall'app li guarda il Pittore
-            return try await Pittore.shared.disegna(testi, lato: FiguraGenerata.lato, seme: seme) { fatte, tutte in if fatte > 0 { await dillo("figura \(fatte) di \(tutte)") } }
+            return try await Pittore.shared.disegna(testi, lato: FiguraGenerata.lato, seme: seme, cosa: "figura", basta: FiguraGenerata.aCaldo) { fatte, tutte in if fatte > 0 { await dillo("figura \(fatte) di \(tutte)") } }
         }, foto: ritaglio, profondita: { await Profondimetro.misura($0) }, log: dillo)
         F.inglese = { cosa in
             let nome = cosa.prefix(1).uppercased() + cosa.dropFirst()
             return await ReteImmagini().prendi(Archivi.soggetti([nome])).flatMap { Archivi.leggiSoggetti($0)[nome]?.inglese }
         }
         // come e' fatta davvero: due o tre immagini libere, solo da guardare. Il modello di testo si libera prima, l'occhio si apre una volta e si libera da solo; con le ricerche spente non si cerca
-        F.caldo = { Livelli.calore >= .caldo }
+        // a caldo prima si aspetta (Pittore, Scultore3D, guardaInsieme); questo e' "ho aspettato tanto ed e' ancora caldo"
+        F.caldo = { RitmoVivo.soloIlMeglio }
+        F.esito = { cosa, genere, manca in
+            if let m = manca { RitmoVivo.saltato(m.dice); await MainActor.run { SchedeGiro.shared.saltati.append(.init(cosa: cosa, genere: genere, perche: m)) } }
+            else if genere == .figura { RitmoVivo.disegnato() }
+        }
         if WebResearch.enabled, Permessi.ora.internet {
             let rete = ReteImmagini(), cassetto = CassettoImmagini.standard
             F.riferimenti = { nomi in
@@ -88,7 +92,7 @@ extension AppStore {
                     guard let d = await rete.prendi(u) else { return nil }
                     cassetto.scrivi(nome, d)
                     return d
-                }, caldo: { Livelli.calore >= .caldo }, occhio: { foto in
+                }, caldo: { RitmoVivo.soloIlMeglio }, occhio: { foto in
                     final class Dette: @unchecked Sendable { var r: [Int: String] = [:] }      // una risposta alla volta
                     let dette = Dette()
                     do {
@@ -102,9 +106,10 @@ extension AppStore {
         guard Scultore3D.pronto, let cat = Self.catalogoGiro else { return F }
         let apri = pagina
         F.scolpisci = { figure, seme in
-            // memoria e attese le guarda lo Scultore; se il telefono e' gia' caldo non si comincia nemmeno: il rilievo costa molto meno
-            guard Livelli.calore < .caldo else { throw LLMError.unavailable("il telefono e' caldo") }
             await MLXEngine.shared.unload()
+            // memoria e attese le guarda lo Scultore; se dopo una lunga attesa e' ancora caldo non si comincia nemmeno: il rilievo costa molto meno
+            try await RitmoVivo.fresco("oggetti in 3D")
+            guard !RitmoVivo.soloIlMeglio else { throw FiguraGenerata.Caldo() }
             return try await Scultore3D.shared.scolpisci(figure, seme: seme, avanza: { fatti, tutti in if fatti > 0, fatti % 4 == 0 || fatti == tutti { await dillo("3D: passo \(fatti) di \(tutti)") } })
                 .map { s in s.map { Oggetto3D(splat: $0.splat, camera: [Double($0.giro), Double($0.altezza)]) } }
         }
@@ -197,7 +202,8 @@ extension AppStore {
     /// `disegna`: lo rifa' il disegnatore dell'AI, da capo.
     func rifaiCreato(_ id: UUID, _ chiave: String, via: SoggettoCreato.Via, mia: Data? = nil, disegna: Bool = false) async {
         guard busy == nil, let c = cartellaGiro(id), var l = c.lavoro, let vecchio = l.creati?[chiave], vecchio.cosa, let cat = Self.catalogoGiro, let g0 = giro(team) else { return }
-        busy = "Rifaccio \(vecchio.nome)"; SchedeGiro.shared.lavoro[id] = busy
+        busy = "Rifaccio \(vecchio.nome)"; SchedeGiro.shared.lavoro[id] = busy; SchedeGiro.shared.saltati = []
+        if disegna { RitmoVivo.ricomincia() }
         func fine(_ avviso: String?) { busy = nil; SchedeGiro.shared.lavoro[id] = nil; SchedeGiro.shared.avviso[id] = avviso }
         do {
             if vecchio.generata { creatiInProva.togli(chiave); if vecchio.via == .macchie { libreriaCreati.segna(chiave, LibreriaCreati.tentativi3D) } }          // non piaceva: nel prossimo video non deve tornare, nemmeno rifatto dal disegno approvato
@@ -205,7 +211,7 @@ extension AppStore {
             let F = fotoCreata(scartate: Set(l.scartate ?? []))
             var nuovo: SoggettoCreato?
             if let d = mia { nuovo = await F.propria(vecchio.nome, d, parti: vecchio.parti.map(\.dice)) } else if disegna {
-                guard let D = figuraGenerata(g0.chiedi, rifai: true) else { fine("Adesso non posso disegnarlo: serve il disegnatore scaricato e il telefono non caldo. Puoi usare una foto libera o una tua."); return }
+                guard let D = figuraGenerata(g0.chiedi, rifai: true) else { fine("Adesso non posso disegnarlo: servono il disegnatore e il modello che guarda le immagini, da scaricare una volta. Puoi usare una foto libera o una tua."); return }
                 let sue = l.scena?.frasi.filter { f in f.immagini.contains { l.scena?.soggetti[String($0.parte.prefix { $0 != "." })]?.costruttore == chiave } }.map(\.testo) ?? []
                 nuovo = try await D.crea([.init(cosa: vecchio.nome, frasi: sue, materia: Materie.trova(vecchio.nome, frasi: l.scena?.frasi.map(\.testo) ?? [], fonti: l.fonti.filter { $0.lingua != "en" }.map(\.testo)))], domanda: l.domanda, seme: .random(in: 1...999_999)).values.first
             } else {
@@ -214,12 +220,14 @@ extension AppStore {
             }
             guard var n = nuovo else {
                 await MLXEngine.shared.unload()
-                fine(mia != nil ? "Da questa foto non riesco a staccare bene il soggetto: provane una dove si vede intero, su uno sfondo diverso." : "Non ci sono riuscito: resta quello di prima. Puoi usare una foto tua.")
+                let caldo = disegna && SchedeGiro.shared.saltati.contains { $0.perche == .caldo }
+                fine(caldo ? "Il telefono e' ancora caldo: resta quello di prima. Riprova quando si e' raffreddato." : mia != nil ? "Da questa foto non riesco a staccare bene il soggetto: provane una dove si vede intero, su uno sfondo diverso." : "Non ci sono riuscito: resta quello di prima. Puoi usare una foto tua.")
                 return
             }
             n.parole = Array((vecchio.parole + n.parole.filter { !vecchio.parole.contains($0) }).prefix(8))
             // una figura messa apposta in una frase sola sparirebbe riscegliendo le immagini: se le parti che si vedono ci sono ancora, cambia solo lei
-            if vecchio.generata || n.generata, let g = giro(team, creati: l.creati, esclusi: l.esclusi ?? []), let x = g.sostituisci(l, chiave, n) {
+            if vecchio.generata || n.generata, let g = giro(team, creati: l.creati, esclusi: l.esclusi ?? []), var x = g.sostituisci(l, chiave, n) {
+                raccogliSaltati(&x)
                 await MLXEngine.shared.unload()
                 fine(nil)
                 await nuovaScena(id, c, x)
@@ -232,8 +240,49 @@ extension AppStore {
             guard let g = giro(team, creati: l.creati) else { fine(nil); return }
             try await g.immagini(&l)
             await MLXEngine.shared.unload()
+            raccogliSaltati(&l)
             fine(nil)
             await nuovaScena(id, c, l)
         } catch { await MLXEngine.shared.unload(); fine(error is CancellationError ? nil : error.localizedDescription) }
+    }
+
+    /// I disegni saltati da quando si e' cominciato passano nel lavoro del video: la scheda li dice.
+    func raccogliSaltati(_ l: inout Giro.Lavoro) {
+        l.segnaSaltati(SchedeGiro.shared.saltati)
+        SchedeGiro.shared.saltati = []
+    }
+
+    /// Il "Rifallo" dei disegni saltati: gli stessi passi di quando si scrive il video, solo per quelli che mancano. Quello che c'e' gia' non si tocca.
+    func rifaiSaltati(_ id: UUID) async {
+        guard busy == nil, let c = cartellaGiro(id), var l = c.lavoro, let da = l.saltati, !da.isEmpty, let g0 = giro(team, creati: l.creati, esclusi: l.esclusi ?? []) else { return }
+        guard Pittore.pronto else { SchedeGiro.shared.avviso[id] = "Per disegnare serve il disegnatore: si scarica una volta da Impostazioni > Intelligenza artificiale."; return }
+        busy = "Rifaccio i disegni saltati"; SchedeGiro.shared.lavoro[id] = busy; SchedeGiro.shared.avviso[id] = nil; SchedeGiro.shared.saltati = []
+        RitmoVivo.ricomincia()
+        let prima = l, inizio = Date()
+        func fermo() -> Bool { Task.isCancelled || RitmoVivo.fermata(da: inizio) }
+        // chi c'e' gia' ma non disegnato (una foto libera), o disegnato e ancora piatto: cambia solo lui, come fa "Rifallo" sulla sua riga
+        let mie = da.filter { $0.genere != .posto }.compactMap { s in l.creati?.first { $0.value.nome == s.cosa && $0.value.via != .macchie && (s.genere == .tondo || !$0.value.generata) } }
+        if !mie.isEmpty, let D = figuraGenerata(g0.chiedi) {
+            let testi = l.scena?.frasi.map(\.testo) ?? [], fonti = l.fonti.filter { $0.lingua != "en" }.map(\.testo)
+            let R = mie.map { FiguraGenerata.Richiesta(cosa: $0.value.nome, frasi: [], materia: Materie.trova($0.value.nome, frasi: testi, fonti: fonti)) }
+            let nuove = (try? await D.crea(R, domanda: l.domanda, seme: .random(in: 1...999_999))) ?? [:]
+            for (k, v) in mie {
+                guard var n = nuove[v.nome], let g = giro(team, creati: l.creati, esclusi: l.esclusi ?? []) else { continue }
+                n.parole = Array((v.parole + n.parole.filter { !v.parole.contains($0) }).prefix(8))
+                if let x = g.sostituisci(l, k, n) { l = x }
+            }
+        }
+        if !fermo(), da.contains(where: { $0.genere == .figura }) { await disegnaMancanti(&l, cartella: c, team: team) }
+        if !fermo(), da.contains(where: { $0.genere == .posto }) { l.posti?.disegnati = nil; await mettiPosti(&l, cartella: c, team: team) }
+        await MLXEngine.shared.unload()
+        let fermata = fermo(), nuovi = SchedeGiro.shared.saltati
+        if !fermata { l.saltati = nil }      // fermato: la lista di prima resta, meno quello che intanto c'e'
+        raccogliSaltati(&l)
+        // provati e basta: nessuna frase li chiede piu', o non hanno trovato posto. Si dice, e non restano in lista per sempre
+        let persi = fermata ? [] : Set(da.map(\.cosa)).subtracting(nuovi.map(\.cosa)).filter { n in !(l.creati ?? [:]).values.contains { $0.nome == n && $0.generata } && !(l.posti?.voci ?? [:]).values.contains { $0.dice == n && $0.immagine != nil } }.sorted()
+        busy = nil; SchedeGiro.shared.lavoro[id] = nil
+        if l.scena != prima.scena || l.creati != prima.creati { await nuovaScena(id, c, l) } else { do { try c.salva(l) } catch { SchedeGiro.shared.avviso[id] = error.localizedDescription } }
+        SchedeGiro.shared.giro += 1
+        if !persi.isEmpty { SchedeGiro.shared.avviso[id] = "In questo video non trovano posto: \(persi.joined(separator: ", ")). Restano le figure di prima." }
     }
 }

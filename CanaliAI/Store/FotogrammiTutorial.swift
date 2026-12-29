@@ -48,9 +48,8 @@ enum FotogrammiTutorial {
 
     /// Prima di ogni fotogramma: batteria, caldo, e un respiro. Troppo caldo dopo l'attesa = ci si ferma.
     static func respira(_ i: Int) async throws {
-        try await RitmoVivo.pronto()
+        try await RitmoVivo.fresco()
         if i > 0 { try await PassoAI.$lungo.withValue(true) { try await RitmoVivo.riposa() } }
-        if Livelli.calore == .caldo { try await Task.sleep(nanoseconds: 20_000_000_000) }
         if Livelli.calore == .critico { throw Fermo(errorDescription: "il telefono e' troppo caldo.") }
     }
 

@@ -32,6 +32,14 @@ struct MisuraVideo: Codable, Equatable, Sendable {
     var scritto = false, girato = false
     /// l'app si e' chiusa a meta', o il lavoro e' stato fermato: non conta nei confronti
     var interrotto = false
+    /// perche' si e' interrotto. nil = misura di prima, o finito bene
+    var perche: String?
+    /// i disegni dell'AI (figure e posti) riusciti, e quelli saltati: motivo -> quanti. nil = misura di prima, o video senza disegni
+    var disegniFatti: Int?, disegniSaltati: [String: Int]?
+    /// secondi del disegnatore e dello scultore 3D, senza le pause, e secondi passati ad aspettare che il telefono si raffreddasse
+    var secondiDisegno: Double?, secondiAttesa: Double?
+    /// chi ha girato: atti del telefono e atti del Mac. nil = non si sa
+    var attiTelefono: Int?, attiMac: Int?
 
     var minuti: Double { stati.reduce(0, +) / 60 }
     /// Chi ha fatto il video, per i confronti: "Bonsai", oppure "Bonsai + 2B per le traduzioni" se l'altro ha fatto solo quelle.
@@ -58,8 +66,8 @@ struct DiarioCalore: Codable, Sendable {
 
     /// Comincia (o riprende, per il rendering) la misura di un video. Quello rimasto aperto resta segnato come interrotto.
     mutating func apri(_ id: UUID, lungo: Bool = false, calore: Calore, batteria: Double?, inCarica: Bool, ora: Date) {
-        if aperto != nil, aperto != id { chiudi(ora: ora, riuscito: false) }
-        if let i = video.firstIndex(where: { $0.id == id }) { video[i].interrotto = false; video[i].fine = nil } else {
+        if aperto != nil, aperto != id { chiudi(ora: ora, riuscito: false, perche: "e' cominciato un altro video") }
+        if let i = video.firstIndex(where: { $0.id == id }) { video[i].interrotto = false; video[i].perche = nil; video[i].fine = nil } else {
             video.append(MisuraVideo(id: id, inizio: ora, lungo: lungo, caloreInizio: calore, caloreFine: calore, caloreMassimo: calore))
             video = Array(video.suffix(Self.massimo))
         }
@@ -111,14 +119,23 @@ struct DiarioCalore: Codable, Sendable {
     mutating func caricato() { cambia { $0.caricamenti += 1 } }
     mutating func riposato(_ s: Double) { cambia { $0.secondiRiposo += s } }
     mutating func rendering(_ s: Double) { cambia { $0.secondiRendering += s } }
-    /// `disegnati`: 0 a telefono caldo, quando li fa il motore.
+    /// Seconda parte dello stesso video: i conti si sommano.
+    mutating func disegnato(_ quanti: Int = 1) { cambia { $0.disegniFatti = ($0.disegniFatti ?? 0) + quanti } }
+    mutating func saltato(_ perche: String) { cambia { $0.disegniFatti = $0.disegniFatti ?? 0; $0.disegniSaltati = ($0.disegniSaltati ?? [:]).merging([perche: 1], uniquingKeysWith: +) } }
+    mutating func disegno(secondi s: Double) { cambia { $0.secondiDisegno = ($0.secondiDisegno ?? 0) + max(0, s) } }
+    mutating func atteso(_ s: Double) { cambia { $0.secondiAttesa = ($0.secondiAttesa ?? 0) + max(0, s) } }
+    /// `id`: il video, anche se adesso non e' aperto (l'ha fatto il Mac per conto suo).
+    mutating func montato(_ id: UUID, telefono: Int, mac: Int) { if let i = video.firstIndex(where: { $0.id == id }) { video[i].attiTelefono = telefono; video[i].attiMac = mac; if telefono + mac > 0 { video[i].girato = true } } }
+
+    /// `disegnati`: 0 se li ha fatti tutti il motore.
     mutating func posti(_ s: Double, disegnati: Int) { cambia { $0.secondiPosti = ($0.secondiPosti ?? 0) + max(0, s); $0.posti = max($0.posti ?? 0, disegnati) } }
 
     /// `nuovo`: l'id vero del video, che si conosce solo quando e' scritto.
-    mutating func chiudi(ora: Date, riuscito: Bool, nuovo: UUID? = nil, scritto: Bool = false, girato: Bool = false) {
+    mutating func chiudi(ora: Date, riuscito: Bool, nuovo: UUID? = nil, scritto: Bool = false, girato: Bool = false, perche: String? = nil) {
         cambia { v in
             v.fine = ora
             v.interrotto = !riuscito
+            v.perche = riuscito ? nil : perche
             v.scritto = v.scritto || scritto
             v.girato = v.girato || girato
             if let nuovo { v.id = nuovo }
@@ -128,8 +145,21 @@ struct DiarioCalore: Codable, Sendable {
 
     /// All'avvio: un video ancora aperto e' di quando l'app si e' chiusa. Si tiene quello che era misurato, senza inventare il resto.
     mutating func riapre() {
-        cambia { $0.interrotto = true }
+        cambia { $0.interrotto = true; $0.perche = "l'app si e' chiusa" }
         aperto = nil; ultimoSegno = nil; ultimaBatteria = nil
+    }
+
+    /// Perche' un video non e' arrivato in fondo, in poche parole fisse: il messaggio vero puo' nominare l'argomento, e nel rapporto non ci va.
+    static func perche(fermato: Bool, detto: String?) -> String {
+        let t = (detto ?? "").lowercased()
+        func c(_ p: String...) -> Bool { p.contains(where: t.contains) }
+        if fermato || t.hasPrefix("fermato") || c("creazione del video fermata") { return "fermato da te" }
+        if c("memoria") { return "memoria poca" }
+        if c("scheda grafica", "secondo piano", "app davanti") { return "app non davanti" }
+        if t.range(of: #"\bmac\b"#, options: .regularExpression) != nil { return "aspetta il Mac" }
+        if c("spazio libero", "spazio finito") { return "spazio finito" }
+        if c("fonti", "conferma", "fatti trovati") { return "le fonti non bastano" }
+        return t.isEmpty ? "motivo non registrato" : "errore"
     }
 
     // MARK: quello che si legge
@@ -145,13 +175,20 @@ struct DiarioCalore: Codable, Sendable {
         var r = [v.lungo ? "video lungo" : "Short", v.modello ?? ""].filter { !$0.isEmpty }
         r.append("AI \(tempo(v.secondiAI))" + (v.secondiRendering > 0 ? ", rendering \(tempo(v.secondiRendering))" : "") + (v.secondiRiposo >= 1 ? ", riposo \(tempo(v.secondiRiposo))" : ""))
         if let s = v.secondiPosti { r.append("posti \(tempo(s)) (\((v.posti ?? 0) == 0 ? "fatti dal motore" : "\(v.posti ?? 0) disegnati"))") }
+        if v.disegniFatti != nil || v.disegniSaltati != nil {
+            let s = (v.disegniSaltati ?? [:]).sorted { ($1.value, $0.key) < ($0.value, $1.key) }
+            r.append("disegni \(v.disegniFatti ?? 0) fatti, \(s.reduce(0) { $0 + $1.value }) saltati" + (s.isEmpty ? "" : " (" + s.map { "\($0.key): \($0.value)" }.joined(separator: ", ") + ")"))
+        }
+        if let s = v.secondiDisegno, s >= 1 { r.append("tempo di disegno \(tempo(s))") }
+        if let s = v.secondiAttesa, s >= 1 { r.append("fermo per il caldo \(tempo(s))") }
+        if let t = v.attiTelefono, let m = v.attiMac { r.append(m == 0 ? "montato dal telefono" : t == 0 ? "montato dal Mac" : "montato da tutti e due (atti: telefono \(t), Mac \(m))") }
         if v.minuti >= 1 { r.append("in tutto \(tempo(v.minuti * 60))") }
         let parole = v.scritti > 0 ? "letti \(v.letti - v.riusati) token (+\(v.riusati) riusati), scritti \(v.scritti)" : "parole non misurate con questo modello"
         if v.chiamate > 0 { r.append("\(parole), \(v.chiamate) domande, \(v.caricamenti) caricamenti") }
         let stati = zip([Calore.normale, .tiepido, .caldo, .critico], v.stati).filter { $0.1 >= 1 }.map { "\($0.0.nome) \(tempo($0.1))" }
         r.append("calore da \(v.caloreInizio.nome) a \(v.caloreFine.nome)" + (stati.isEmpty ? "" : " (\(stati.joined(separator: ", ")))"))
         r.append(v.inCarica ? "in carica" : v.batteria.map { "batteria -\(Int($0.rounded()))%" } ?? "batteria non misurata")
-        if v.interrotto { r.append("interrotto") }
+        if v.interrotto { r.append("interrotto" + (v.perche.map { ": \($0)" } ?? "")) }
         return r.joined(separator: "; ")
     }
 

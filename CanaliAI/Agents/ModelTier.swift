@@ -273,6 +273,8 @@ enum BaseAdattatore {
 
 enum PianoPrefissi {
     static let minimo = 48
+    /// Una domanda lunga si rilegge spesso uguale con qualcosa in fondo ("rifallo, ecco i difetti"): da qui in su conviene fotografare anche lei.
+    static let lunga = 256
 
     static func comune(_ a: [Int], _ b: [Int]) -> Int {
         var i = 0
@@ -285,12 +287,14 @@ enum PianoPrefissi {
     /// uguale a una domanda recente. Con `fissa` (nella chat le istruzioni finiscono con lo stato dell'app, che cambia) solo li':
     /// una foto della chat sono circa 137 MiB, due non ci stanno e la seconda butterebbe via quella buona. Lo stato e la domanda si rileggono, sono corti.
     /// Lo stato ricorrente di Qwen3.5 non si puo' riavvolgere: la foto va fatta esattamente nel punto giusto.
-    static func confini(_ prompt: [Int], fineIstruzioni: Int?, recenti: [[Int]], gia: Int, fissa: Int? = nil) -> [Int] {
+    static func confini(_ prompt: [Int], fineIstruzioni: Int?, recenti: [[Int]], gia: Int, fissa: Int? = nil, fineDomanda: Int? = nil) -> [Int] {
         var c: Set<Int> = []
         if let f = fissa ?? fineIstruzioni { c.insert(f) }
         if fissa == nil, let m = recenti.map({ comune($0, prompt) }).max() { c.insert(m) }
         var out: [Int] = []
         for x in c.sorted() where x < prompt.count && x - (out.last ?? gia) >= minimo { out.append(x) }
+        // nella chat no: le sue foto riempiono gia' tutto lo spazio
+        if fissa == nil, let d = fineDomanda, d < prompt.count, d - (out.last ?? gia) >= lunga { out.append(d) }
         return out
     }
 }

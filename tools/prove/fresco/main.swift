@@ -3,7 +3,7 @@ import Foundation
 // Ritmo del chip, attesa a calore critico, diario del calore e scelta del modello, con orologio e temperature finti.
 // Compilare insieme a Agents/{ModelTier,FastGeneration,LLMEngine}.swift e Store/{Ritmo,RitmoVivo,DiarioCalore}.swift.
 // Il telefono finto che serve a RitmoVivo.
-enum Livelli { nonisolated(unsafe) static var calore = Calore.normale; static let modo = ModoPrestazioni.automatico }
+enum Livelli { nonisolated(unsafe) static var calore = Calore.normale; nonisolated(unsafe) static var modo = ModoPrestazioni.automatico }
 enum AppStore { static func diary(_ s: String) {} }
 #if os(Linux)
 extension ProcessInfo { var isLowPowerModeEnabled: Bool { false } }
@@ -184,8 +184,96 @@ RitmoVivo.chiudi(riuscito: true, scritto: true)
 prova(RitmoVivo.diario.confronto.contains { $0.contains("Mio modello, Short (1)") } && RitmoVivo.diario.confronto.contains { $0.contains("non misurate") }, "confronto importato: \(RitmoVivo.diario.confronto)")
 // SceneRenderer: il costo del fotogramma si prende prima dell'attesa
 let disegno = (try? String(contentsOfFile: "CanaliAI/Render/SceneRenderer.swift", encoding: .utf8)) ?? ""
-if let a = disegno.range(of: "let costo = Date().timeIntervalSince(partenza)"), let b = disegno.range(of: "RitmoVivo.pronto()"), let c = disegno.range(of: "RitmoVivo.fotogramma(costo)") {
+if let a = disegno.range(of: "let costo = Date().timeIntervalSince(partenza)"), let b = disegno.range(of: "overlay.riposa("), let c = disegno.range(of: "RitmoVivo.fotogramma(costo)") {
     prova(a.upperBound < b.lowerBound && b.upperBound < c.lowerBound, "l'attesa non e' rendering")
 } else { prova(false, "SceneRenderer: costo del fotogramma") }
+
+// ---- prima di un lavoro pesante si aspetta che il telefono non sia caldo
+/// Il calore minuto per minuto (un campione ogni 10 s): quanti secondi si e' aspettato prima di partire. nil = non e' partito.
+func attesa(_ a: inout AttesaFresco, massima: Bool = false, _ calori: [Calore]) -> Double? {
+    var s = 0.0
+    for (i, c) in calori.enumerated() { if a.guarda(c, i == 0 ? 0 : 10, massima: massima) == .no { return s }; s += 10 }
+    return nil
+}
+func ripeti(_ c: Calore, _ minuti: Double) -> [Calore] { Array(repeating: c, count: Int(minuti * 6)) }
+var f = AttesaFresco()
+prova(attesa(&f, [.normale]) == 0 && attesa(&f, [.tiepido]) == 0, "fresco o tiepido: si parte subito, da tiepido ci pensano le pause")
+f = .init(); prova(attesa(&f, ripeti(.caldo, 5) + ripeti(.tiepido, 5)) == 350 && !f.soloIlMeglio(.tiepido), "caldo: si aspetta che scenda, e un minuto ancora")
+f = .init(); prova(attesa(&f, ripeti(.caldo, 5) + [.normale]) == 300, "tornato fresco: si riparte subito")
+f = .init(); prova(attesa(&f, ripeti(.caldo, 5) + ripeti(.tiepido, 0.5) + ripeti(.caldo, 1) + ripeti(.tiepido, 2)) == 440, "risale mentre si assesta: il minuto ricomincia")
+f = .init(); prova(attesa(&f, ripeti(.caldo, 90)) == AttesaFresco.massimo && f.insiste == .tempo && f.soloIlMeglio(.caldo) && !f.scotta(.caldo), "sempre caldo: dopo mezz'ora si va piano, solo con le cose piu' importanti")
+prova(attesa(&f, [.caldo]) == 0, "e per ogni pezzo dopo non si aspetta un'altra mezz'ora")
+prova(f.guarda(.tiepido, 0) == .no && f.insiste == .no && f.guarda(.caldo, 0) == .caldo, "sceso e poi risalito: si aspetta di nuovo")
+f = .init(); prova(attesa(&f, ripeti(.critico, 300)) == nil && f.scotta(.critico, massima: true), "critico: fermo sempre, anche dopo ore e anche in Massima")
+f = .init(); _ = f.guarda(.caldo, 0); f.vaiAvanti(.caldo)
+prova(f.guarda(.caldo, 0) == .no && !f.scotta(.caldo) && !f.soloIlMeglio(.caldo), "vai avanti adesso: si riparte, e si fa tutto")
+prova(f.guarda(.critico, 0) == .critico && f.insiste == .no, "poi critico: ci si ferma lo stesso")
+f.vaiAvanti(.critico); prova(f.guarda(.critico, 0) == .critico && f.scotta(.critico), "vai avanti adesso a critico non vale")
+prova(f.guarda(.caldo, 0) == .caldo, "sceso da critico a caldo: quello deciso prima non vale piu'")
+f = .init(); prova(f.guarda(.caldo, 0, massima: true) == .no, "Massima: a caldo non si aspetta, l'ha scelto la persona")
+prova(AttesaFresco.frase(.no, attesi: 0, dove: nil) == nil && AttesaFresco.frase(.caldo, attesi: 190, dove: "figura 2 di 5")!.contains("figura 2 di 5") && AttesaFresco.frase(.caldo, attesi: 190, dove: nil)!.contains("3 min") && AttesaFresco.frase(.critico, attesi: 0, dove: nil)!.contains("aspetto"), "la scritta dice che riposa, da quanto e a che punto e'")
+// pause fra un pezzo pesante e l'altro: gia' da tiepido
+let P = Ritmo.Passo.self
+prova(P.regolare.pesante(.normale, .automatico) == .regolare && P.regolare.pesante(.tiepido, .automatico) == .lento && P.moltoLento.pesante(.tiepido, .automatico) == .moltoLento && P.libero.pesante(.tiepido, .massima) == .libero, "pezzi pesanti: da tiepido si va gia' lenti")
+prova(P.lento.fiato(dopo: 40) == 16 && P.moltoLento.fiato(dopo: 40) == 32 && P.libero.fiato(dopo: 40) == 0 && P.fermo.fiato(dopo: 9999) == 90 && P.lento.fiato(dopo: -5) == 0, "respiro in proporzione al disegno, mai piu' di un minuto e mezzo")
+prova(zip(P.allCases, P.allCases.dropFirst()).allSatisfy { $0.fiato(dopo: 30) < $1.fiato(dopo: 30) } && P.allCases.allSatisfy { $0 == .libero || $0.fiato(dopo: 60) > $0.riposo(dopo: 60) }, "respiri crescenti, e piu' lunghi che fra due risposte")
+// il cavo
+prova(Riserva.consiglio(0.92, inCarica: true, colMac: false, daSolo: false)?.contains("92%") == true, "in carica e quasi piena: si dice")
+prova(Riserva.consiglio(0.5, inCarica: true, colMac: false, daSolo: false) == nil && Riserva.consiglio(0.92, inCarica: false, colMac: false, daSolo: false) == nil && Riserva.consiglio(nil, inCarica: true, colMac: false, daSolo: false) == nil, "batteria a meta', senza cavo o non misurata: niente")
+prova(Riserva.consiglio(0.92, inCarica: true, colMac: true, daSolo: false) == nil && Riserva.consiglio(0.92, inCarica: true, colMac: false, daSolo: true) == nil, "col Mac il cavo serve, e di notte nessuno legge")
+
+// ---- il rapporto: disegni, motivi, chi ha montato, perche' si e' interrotto
+var g = DiarioCalore(); let vid = UUID()
+g.apri(vid, calore: .normale, batteria: nil, inCarica: false, ora: t(0))
+g.disegnato(3); g.saltato("telefono caldo"); g.saltato("telefono caldo"); g.saltato("memoria poca"); g.disegno(secondi: 200); g.disegno(secondi: 100); g.atteso(120)
+g.chiudi(ora: t(900), riuscito: true, scritto: true); g.montato(vid, telefono: 2, mac: 3)
+let rg = DiarioCalore.riga(g.video[0])
+prova(rg.contains("disegni 3 fatti, 3 saltati (telefono caldo: 2, memoria poca: 1)") && rg.contains("tempo di disegno") && rg.contains("fermo per il caldo"), rg)
+prova(rg.contains("montato da tutti e due (atti: telefono 2, Mac 3)"), rg)
+g.montato(vid, telefono: 5, mac: 0); prova(DiarioCalore.riga(g.video[0]).contains("montato dal telefono"), "solo telefono")
+g.montato(vid, telefono: 0, mac: 1); prova(DiarioCalore.riga(g.video[0]).contains("montato dal Mac"), "solo Mac")
+g.apri(vid, calore: .caldo, batteria: nil, inCarica: false, ora: t(1000)); g.chiudi(ora: t(1100), riuscito: false, perche: DiarioCalore.perche(fermato: true, detto: nil))
+prova(DiarioCalore.riga(g.video[0]).contains("interrotto: fermato da te"), DiarioCalore.riga(g.video[0]))
+g.apri(vid, calore: .caldo, batteria: nil, inCarica: false, ora: t(1200)); g.chiudi(ora: t(1300), riuscito: true); prova(!DiarioCalore.riga(g.video[0]).contains("interrotto"), "ripreso e finito: non e' piu' interrotto")
+g.apri(vid, calore: .caldo, batteria: nil, inCarica: false, ora: t(1400)); g.riapre(); prova(DiarioCalore.riga(g.video[0]).contains("l'app si e' chiusa"), "app chiusa a meta'")
+let D = { (s: String?) in DiarioCalore.perche(fermato: false, detto: s) }
+prova(D("Fermato prima della fine: gli atti restano") == "fermato da te" && D("La memoria libera non basta") == "memoria poca" && D("Il Mac non e' ancora pronto") == "aspetta il Mac" && D("Nelle fonti non trovo i vulcani") == "le fonti non bastano" && D(nil) == "motivo non registrato", "motivi in parole fisse")
+prova(D("la macchina da cucire non si disegna") == "errore" && D("il disegnatore si e' fermato sulla macchina") == "errore", "mai l'argomento, e una macchina non e' il Mac")
+// le misure di prima non hanno i campi nuovi
+prova({ var v = g.video[0]; v.perche = nil; v.disegniFatti = nil; v.disegniSaltati = nil; v.secondiDisegno = nil; v.secondiAttesa = nil; v.attiTelefono = nil; v.attiMac = nil
+    guard let d = try? JSONEncoder().encode(v), !String(decoding: d, as: UTF8.self).contains("disegni"), let r = try? JSONDecoder().decode(MisuraVideo.self, from: d) else { return false }
+    return r == v && !DiarioCalore.riga(r).contains("disegni") && !DiarioCalore.riga(r).contains("montato") }(), "una misura di prima si legge ancora")
+
+// ---- dal vivo: si aspetta, si vede dove, si va avanti, si ferma
+func traPoco(_ s: Double, _ f: @escaping @Sendable () -> Void) { Task.detached { try? await Task.sleep(nanoseconds: UInt64(s * 1e9)); f() } }
+RitmoVivo.apri(UUID()); Livelli.calore = .caldo
+prova(RitmoVivo.daFermare && !RitmoVivo.soloIlMeglio, "caldo: da fermare")
+final class Visto: @unchecked Sendable { var s: String?, avanti = false }; let V = Visto()
+traPoco(0.5) { V.s = RitmoVivo.attesa; V.avanti = RitmoVivo.puoAndareAvanti; Livelli.calore = .normale }
+var da = Date(); try await RitmoVivo.fresco("figura 2 di 5")
+prova(Date().timeIntervalSince(da) > 1 && V.s?.contains("figura 2 di 5") == true && V.avanti && RitmoVivo.attesa == nil, "aspetta finche' scende, e si vede: \(V.s ?? "-")")
+prova((RitmoVivo.diario.video.last?.secondiAttesa ?? 0) >= 1, "l'attesa finisce nel diario")
+Livelli.calore = .caldo; traPoco(0.5) { RitmoVivo.vaiAvanti() }
+da = Date(); try await RitmoVivo.fresco(); prova(Date().timeIntervalSince(da) < 5 && Livelli.calore == .caldo && !RitmoVivo.daFermare, "vai avanti adesso: riprende da caldo")
+try await RitmoVivo.fresco(); prova(true, "e il pezzo dopo non si ferma")
+RitmoVivo.ricomincia(); prova(RitmoVivo.daFermare, "Rifallo: si aspetta di nuovo")
+Livelli.calore = .critico; traPoco(0.5) { V.avanti = RitmoVivo.puoAndareAvanti; RitmoVivo.vaiAvanti() }; traPoco(3) { Livelli.calore = .normale }
+da = Date(); try await RitmoVivo.fresco(); prova(Date().timeIntervalSince(da) >= 2.9 && !V.avanti, "a critico il tasto non c'e' e non vale")
+Livelli.calore = .caldo; traPoco(0.5) { RitmoVivo.fermaAttesa() }; da = Date()
+do { try await RitmoVivo.fresco(); prova(false, "Ferma") } catch { prova(error is CancellationError && RitmoVivo.attesa == nil && RitmoVivo.fermata(da: da), "Ferma: smette come un lavoro annullato") }
+let annullato = Task { try await RitmoVivo.fresco() }; traPoco(0.3) { annullato.cancel() }
+do { try await annullato.value; prova(false, "annullato") } catch { prova(error is CancellationError && RitmoVivo.attesa == nil, "annullato mentre aspetta: finisce subito, la scritta sparisce") }
+Livelli.modo = .massima; prova(!RitmoVivo.daFermare, "Massima non aspetta"); Livelli.modo = .automatico
+RitmoVivo.apri(UUID()); prova(RitmoVivo.daFermare, "video nuovo: si ricomincia ad aspettare")
+Livelli.calore = .tiepido; da = Date(); let riposati = try await RitmoVivo.fiato(dopo: 1)
+prova(riposati >= 0.3 && Date().timeIntervalSince(da) >= 0.3, "da tiepido un respiro dopo ogni pezzo: \(riposati)")
+Livelli.calore = .normale; RitmoVivo.chiudi(riuscito: false, perche: "errore")
+// chi guarda i disegni riprende dopo il caldo, senza perderli
+let L3 = (0..<3).map { Sguardo(immagini: [], domanda: "\($0)") }, gruppo = SguardoDiGruppo(L3)
+var dette: [String] = [], caldoOra = false
+let prima1 = try await gruppo.fai(ferma: { caldoOra ? SguardoDiGruppo.caldo : nil }, guarda: { s in caldoOra = true; return s.domanda }, ogni: { _, _, r in dette.append(r); return nil })
+prova(prima1.map(SguardoDiGruppo.siRiprende) == true && dette == ["0"], "caldo mentre guarda: si lascia il posto"); caldoOra = false
+let poi1 = try await gruppo.fai(ferma: { nil }, guarda: { $0.domanda }, ogni: { _, _, r in dette.append(r); return nil })
+prova(poi1 == nil && dette == ["0", "1", "2"] && !SguardoDiGruppo.siRiprende("iOS vuole indietro la memoria"), "e poi si riprende da quella rimasta; per la memoria no")
 print(male == 0 ? "fresco: tutte e \(fatte) le prove riuscite" : "fresco: \(male) male su \(fatte)")
 exit(male == 0 ? 0 : 1)

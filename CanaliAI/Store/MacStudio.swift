@@ -327,6 +327,7 @@ final class MacStudio: ObservableObject {
         p.status = .rendered
         p.lastError = nil
         store.chiudiRendering(p, da: inizio)
+        RitmoVivo.montato(p.id, telefono: 0, mac: 1)
         c.elimina(id)
         await store.copertineSeMancano(p.id)
         store.log("Mac", String(format: "video pronto: %.0f s di video fatti in %.0f s%@", p.totalDuration, e.video?.secondi_lavoro ?? 0, e.video?.lufs.map { String(format: ", %.1f LUFS", $0) } ?? ""))

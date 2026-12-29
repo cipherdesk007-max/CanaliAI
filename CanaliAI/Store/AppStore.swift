@@ -377,8 +377,8 @@ final class AppStore: ObservableObject {
         var channel = regolato(self.channel(channel.id) ?? channel) // sempre la versione piu' recente (lezioni comprese), con le tue regole
         let kind = kind ?? nextKind(for: channel)
         let long = kind == .long
-        RitmoVivo.apri(UUID(), lungo: long)   // il diario del calore: quanto costa questo video
-        defer { RitmoVivo.chiudi(riuscito: scritto != nil, nuovo: scritto, scritto: scritto != nil) }
+        RitmoVivo.apri(UUID(), lungo: long, daSolo: autopilotRunning || ModalitaNotte.shared.attiva)   // il diario del calore: quanto costa questo video
+        defer { RitmoVivo.chiudi(riuscito: scritto != nil, nuovo: scritto, scritto: scritto != nil, perche: scritto != nil ? nil : DiarioCalore.perche(fermato: Task.isCancelled, detto: createFailure)) }
         let mine = projects.filter { $0.channelId == channel.id }
         // il video da imitare e' dello stesso tipo (uno Short insegna agli Short, un lungo ai lunghi)
         team.memory = memory(for: channel, projects: mine.filter { $0.isLong == long })
@@ -773,7 +773,14 @@ final class AppStore: ObservableObject {
         // le immagini (tue o cercate) restano sul telefono: quei video li gira lui
         if p.puoFarloIlMac, await MacStudio.shared.prova(p, canale: channel, store: self) { return }  // l'ha fatto il Mac
         // telefono troppo caldo, o batteria sotto il 20% senza carica: si aspetta qui, con la chat ancora libera
-        guard (try? await RitmoVivo.pronto()) != nil else { return }
+        RitmoVivo.apri(p.id, lungo: p.isLong, daSolo: autopilotRunning || ModalitaNotte.shared.attiva)
+        var fermato = false
+        defer {
+            let ora = projects.first { $0.id == project.id }, ok = ora?.status == .rendered
+            RitmoVivo.chiudi(riuscito: ok, girato: ok, perche: ok ? nil : DiarioCalore.perche(fermato: fermato || Task.isCancelled, detto: ora?.lastError))
+        }
+        // col Mac al lavoro il telefono caldo non lo fa aspettare: gli atti li prende lui
+        do { if Insieme.shared.puoFarlo(giro: false) { try await RitmoVivo.pronto() } else { try await RitmoVivo.fresco("comincio il video") } } catch { fermato = true; return }
         // l'attesa puo' durare minuti: intanto il video puo' essere stato cambiato o cancellato
         guard let ora = projects.first(where: { $0.id == p.id }) else { return }
         if ora != project { guard let q = prepared(ora, channel: channel) else { return }; p = await conImmagini(q) }
@@ -786,8 +793,6 @@ final class AppStore: ObservableObject {
         defer { busy = nil; previewFrame = nil }
         await MLXEngine.shared.cediAl3D()   // il 3D e l'AI non lavorano mai insieme
         defer { Task { await MLXEngine.shared.fine3D() } }
-        RitmoVivo.apri(p.id, lungo: p.isLong)
-        defer { let ok = projects.first { $0.id == project.id }?.status == .rendered; RitmoVivo.chiudi(riuscito: ok, girato: ok) }
         log("Rendering", "inizio: \(p.youtubeTitle)")
         do {
             let base = videosDir.appendingPathComponent(p.id.uuidString)

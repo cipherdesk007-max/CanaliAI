@@ -168,13 +168,25 @@ func provaPosti() async {
         var r = try await banco { _, _ in bg }.riempi(tre, cosa: [], seme: 5)
         ok("disegno: tre posti in un giro solo del Pittore, un'occhiata per tutti", quante(r) == ["P1", "P2", "P3"] && B.testi.count == 1 && B.testi[0].count == 3 && B.occhiate == 1 && r.disegnati == true && r.voci.values.allSatisfy { $0.guasti.isEmpty })
         r = try await banco { _, _ in bg }.riempi(r, cosa: [], seme: 5); ok("disegno: gia' fatto, non si rifa'", B.testi.isEmpty)
-        r = try await banco(quanti: 2) { _, _ in bg }.riempi(tre, cosa: [], seme: 5); ok("tiepido: due soli, i piu' usati", quante(r) == ["P1", "P2"], "\(quante(r))")
+        r = try await banco(quanti: 2) { _, _ in bg }.riempi(tre, cosa: [], seme: 5); ok("due soli: i piu' usati", quante(r) == ["P1", "P2"] && r.disegnati == nil, "\(quante(r))")
+        do {   // ancora caldo dopo una lunga attesa: il piu' usato, gli altri si dicono, e "Rifallo" fa solo quelli
+            var h = banco { _, _ in bg }; h.quanti = { F.quanti(ancoraCaldo: true) }; h.saltato = { d, p in B.note.append("SALTATO \(d) \(p.rawValue)") }
+            r = try await h.riempi(tre, cosa: [], seme: 5)
+            ok("ancora caldo: solo il posto piu' usato, gli altri saltati col motivo", quante(r) == ["P1"] && r.disegnati == nil && B.note.filter { $0.hasPrefix("SALTATO") && $0.hasSuffix("caldo") }.count == 2, "\(quante(r)) \(B.note)")
+            r = try await banco { _, _ in bg }.riempi(r, cosa: [], seme: 5)
+            ok("rifatto a telefono fresco: si disegnano solo quelli che mancavano", quante(r).count == 3 && B.testi.map(\.count) == [2] && r.disegnati == true, "\(B.testi.map(\.count))")
+            // si scalda mentre disegna: il Pittore ne torna di meno
+            final class Fuoco: @unchecked Sendable { var caldo = false }; let C = Fuoco()
+            h = banco { _, _ in bg }; h.quanti = { F.quanti(ancoraCaldo: C.caldo) }; h.disegna = { t, _ in C.caldo = true; B.testi.append(t); return [Data([0, 0])] }; h.saltato = { d, p in B.note.append("SALTATO \(d) \(p.rawValue)") }
+            r = try await h.riempi(tre, cosa: [], seme: 5)
+            ok("caldo a meta': quello fatto resta, gli altri non si ridisegnano", quante(r) == ["P1"] && B.testi.count == 1 && r.disegnati == nil && B.note.filter { $0.hasPrefix("SALTATO") }.count == 2, "\(quante(r)) \(B.testi.count) \(B.note)")
+        }
         r = try await banco(quanti: 0) { _, _ in bg }.riempi(tre, cosa: [], seme: 5); ok("caldo: nessuno, i posti restano", quante(r).isEmpty && B.testi.isEmpty && r.voci.count == 3 && r.disegnati == nil)
-        let freddo = F.quanti(tiepido: false, caldo: false), tiepido = F.quanti(tiepido: true, caldo: false), caldo = F.quanti(tiepido: true, caldo: true)
-        ok("calore: tutti, due, nessuno", freddo == Posto.massimo && tiepido == 2 && caldo == 0, "\(freddo) \(tiepido) \(caldo)")
+        let freddo = F.quanti(ancoraCaldo: false), caldo = F.quanti(ancoraCaldo: true)
+        ok("calore: tutti, mai nessuno", freddo == Posto.massimo && caldo == 1, "\(freddo) \(caldo)")
         do {   // si scalda mentre disegna: non si rifa' niente, quello venuto male lo fa il motore
             final class Fuoco: @unchecked Sendable { var caldo = false }; let C = Fuoco()
-            var h = banco { _, i in C.caldo = true; return i == 1 ? brutto : bg }; h.quanti = { F.quanti(tiepido: C.caldo, caldo: C.caldo) }
+            var h = banco { _, i in C.caldo = true; return i == 1 ? brutto : bg }; h.quanti = { F.quanti(ancoraCaldo: C.caldo) }
             r = try await h.riempi(tre, cosa: [], seme: 5); ok("si scalda a meta': un giro solo, i buoni restano, gli altri al motore", B.testi.count == 1 && quante(r) == ["P1", "P3"] && r.voci.count == 3, "\(B.testi.count) \(quante(r))")
         }
         r = try await banco { k, i in k == 0 && i == 1 ? brutto : bg }.riempi(tre, cosa: [], seme: 5); ok("uno brutto: si rifa' solo lui, con un altro testo e un altro seme", quante(r).count == 3 && B.testi.count == 2 && B.testi[1].count == 1 && B.testi[1][0] != B.testi[0][1] && B.semi[0] != B.semi[1])

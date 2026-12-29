@@ -93,6 +93,8 @@ final class PrefissiInMemoria: @unchecked Sendable {
         let cache: [KVCache]
         let byte: Int64
         var uso: Int
+        /// la fine di una domanda lunga, non delle istruzioni: ne resta una sola, ed e' la prima a uscire
+        var domanda = false
     }
     fileprivate var voci: [Voce] = []
     fileprivate var recenti: [[Int]] = []
@@ -125,13 +127,15 @@ final class PrefissiInMemoria: @unchecked Sendable {
         return voci[i]
     }
 
-    fileprivate func salva(_ token: [Int], _ cache: [KVCache], limite: Int64) {
+    fileprivate func salva(_ token: [Int], _ cache: [KVCache], limite: Int64, domanda: Bool = false) {
         let byte = cache.flatMap(\.state).reduce(Int64(0)) { $0 + Int64($1.nbytes) }
         guard byte <= limite else { return }
-        voci.removeAll { $0.token == token }
+        voci.removeAll { $0.token == token || $0.domanda }
+        // le istruzioni servono a tutte le domande dello stesso tipo: per una domanda non si buttano
+        if domanda, voci.reduce(byte, { $0 + $1.byte }) > limite { return }
         while voci.reduce(byte, { $0 + $1.byte }) > limite, let v = voci.indices.min(by: { voci[$0].uso < voci[$1].uso }) { voci.remove(at: v) }
         orologio += 1
-        voci.append(Voce(token: token, cache: cache, byte: byte, uso: orologio))
+        voci.append(Voce(token: token, cache: cache, byte: byte, uso: orologio, domanda: domanda))
     }
 
     fileprivate func ricorda(_ prompt: [Int]) { recenti = Array(([prompt] + recenti).prefix(4)) }
@@ -197,14 +201,17 @@ enum GenerazioneVeloce {
             let inizio = ctx.tokenizer.convertTokenToId("<|im_start|>")
             let utente = r.sistema.isEmpty ? nil : prompt.indices.dropFirst().first { prompt[$0] == inizio }
             let fissa = try r.fissa.map { PianoPrefissi.comune(prompt, try ctx.tokenizer.applyChatTemplate(messages: [["role": "system", "content": $0], ["role": "user", "content": "-"]], tools: nil, additionalContext: ["enable_thinking": false])) }
-            for fino in PianoPrefissi.confini(prompt, fineIstruzioni: utente, recenti: p.recenti, gia: letti, fissa: fissa) {
+            // qualche token prima della fine: l'ultimo pezzo di parola cambia se dopo si aggiunge del testo
+            let chiusa = ctx.tokenizer.convertTokenToId("<|im_end|>").flatMap { prompt.lastIndex(of: $0) }.map { $0 - 4 }
+            let punti = PianoPrefissi.confini(prompt, fineIstruzioni: utente, recenti: p.recenti, gia: letti, fissa: fissa, fineDomanda: chiusa)
+            for fino in punti {
                 try PrimoPiano.controllaAspettando()
                 try leggi(Array(prompt[letti..<fino]), ctx.model, cache, parametri.prefill)
                 try errore.check()
                 letti = fino
                 let foto = cache.map { $0.copy() }
                 eval(foto)
-                p.salva(Array(prompt[..<fino]), foto, limite: r.byteGia)
+                p.salva(Array(prompt[..<fino]), foto, limite: r.byteGia, domanda: fino == chiusa)
             }
             p.ricorda(prompt)
         }
