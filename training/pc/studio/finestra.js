@@ -45,14 +45,16 @@
     const poi = d.da_fare > 1 ? `Da fare: ${quanti(d.da_fare)}${d.fine_s ? `, tutto pronto verso le ${ora(d.fine_s)}` : ""}. ` : "", mando = d.da_mandare ? (d.collegato ? `Sto mandando ${quanti(d.da_mandare)} all'iPhone. ` : `${maiuscola(quanti(d.da_mandare))} da mandare: collega l'iPhone col cavo. `) : "";
     adesso.hidden = !corso && !d.da_fare && !d.da_mandare; adesso.textContent = corso ? `${corso.tipo === "video" ? `Faccio «${corso.titolo}»` : corso.tipo === "revisione" ? "Rileggo una scheda per l'iPhone" : "Scrivo un testo"} · ${passo}${d.da_fare > 1 ? (d.da_fare > 2 ? ` · poi altri ${d.da_fare - 1}` : " · poi un altro") : ""}` : mando || poi;
     q.stato.textContent = corso ? (corso.tipo === "video" ? `Faccio «${corso.titolo}»` : corso.tipo === "revisione" ? "Rileggo una scheda per l'iPhone" : "Scrivo un testo per l'iPhone") : d.da_mandare ? "Video finiti" : d.lavoro ? d.lavoro.titolo : d.atti.pronto ? "Pronto a disegnare insieme al telefono" : "Fa tutto l'iPhone";
+    q.libero = !d.fermo && !corso && !d.da_mandare && !d.lavoro;
     q.sotto.textContent = d.fermo ? d.fermo : corso ? `${passo}. ${poi}${mando}Lascia l'iPhone collegato: puoi bloccarlo, ma non chiudere l'app. Se chiudi questa finestra mi fermo.` : d.da_mandare ? mando : d.lavoro ? "Ci vuole qualche minuto." : d.atti.pronto ? "Gli Short li disegnano insieme telefono e Mac; i video lunghi si disegnano solo col Mac collegato." : d.atti.motivo || "";
     q.prepara.hidden = d.scarica || !d.pezzi.some((p) => !p.pronto && p.nome !== "testo9b"); q.ferma.hidden = !d.scarica;
-    q.velo.textContent = !m ? "Ancora da misurare: succede da solo quando l'iPhone è collegato." : m.errore ? m.errore : m.software ? "Attenzione: la scheda grafica non si usa, quindi il Mac è lento." : `Scheda grafica: ${m.grafica}. Strada scelta: ${m.strada}.`;
+    q.velo.textContent = !m ? "Ancora da misurare: succede da solo quando l'iPhone è collegato." : m.errore ? m.errore : m.software ? "Attenzione: la scheda grafica non si usa, quindi il Mac è lento." : `${m.grafica ? `Scheda grafica: ${m.grafica}. ` : ""}${m.strada ? `Strada scelta: ${m.strada}.` : ""}`;
     q.numeri.replaceChildren(...(m && m.ms_fotogramma ? [numero(cifre(m.reale || m.secondi_per_secondo), "secondi di lavoro per ogni secondo di video"), numero(Math.round(m.ms_fotogramma), "millesimi a fotogramma")] : []));
     q.testi.textContent = d.testo.pronto ? `Li scrive l'iPhone. Se nell'app accendi «Testi più curati col Mac», li scrive ${VEL[d.testo.modello]}, con le stesse istruzioni e gli stessi controlli dell'iPhone.${Object.entries(d.testo.misure).map(([k, v]) => ` ${VEL[k]}: risponde alla domanda di prova in ${tempo(v.secondi)}.`).join("")}` : `Li scrive l'iPhone: ${d.testo.motivo}.`;
     q.spento.checked = Boolean(d.preferenze.spento); q.testiSpenti.checked = Boolean(d.preferenze.testi_spenti);
     const f = JSON.stringify([d.coda, d.pezzi, d.testo.modello, Math.floor(Date.now() / 5000)]); if (f === vecchio) return; vecchio = f;
-    q.coda.replaceChildren(...(d.coda.length ? d.coda.map(riga) : [E("p", { className: "dim", textContent: "Nessun video. Quando ne crei uno sull'iPhone collegato, lo vedi qui." })])); q.pezzi.replaceChildren(...d.pezzi.map((p) => pezzo(p, d)));
+    q.codaVuota = d.coda.length ? null : E("p", { className: "dim", textContent: "Nessun video. Quando ne crei uno sull'iPhone collegato, lo vedi qui." });
+    q.coda.replaceChildren(...(q.codaVuota ? [q.codaVuota] : d.coda.map(riga))); q.pezzi.replaceChildren(...d.pezzi.map((p) => pezzo(p, d)));
   }
   // telefono e Mac insieme: chi disegna cosa, e i video che si stanno dividendo
   function insieme(x) {
@@ -60,7 +62,11 @@
     const voce = (nome, cosa) => E("div", { className: "riga" }, E("div", { className: "testo" }, E("div", { className: "nome", textContent: nome }), E("div", { className: "dim piccolo", textContent: cosa })));
     q.chi.replaceChildren(E("h2", { textContent: "Chi fa cosa" }), voce("Telefono", x.telefono), voce("Mac", x.mac + (x.manca ? ", manca circa " + tempo(x.manca) : "")),
       ...x.coda.map((v) => { const t = voce(v.titolo, v.frase); t.firstChild.append(E("progress", { max: v.atti || 1, value: v.fatti })); return t; }));
-    if (adesso.hidden) { adesso.hidden = false; adesso.textContent = `Insieme al telefono: ${x.mac}`; }
+    const v = x.coda[0], lavora = x.mac.startsWith("disegna");
+    // niente video interi in lavorazione: il titolo dice che cosa si sta disegnando insieme
+    if (q.libero) { q.stato.textContent = lavora ? `Disegno «${v.titolo}» insieme al telefono` : v.fatti >= v.atti ? `«${v.titolo}» è disegnato` : `«${v.titolo}»: tocca al telefono`; q.sotto.textContent = "Lascia l'iPhone collegato. Se lo stacchi va avanti da solo."; }
+    if (q.codaVuota) q.codaVuota.textContent = "Nessun video intero da fare qui: questo si disegna insieme al telefono, vedi sopra.";
+    if (adesso.hidden && x.mac !== "libero") { adesso.hidden = false; adesso.textContent = `Insieme al telefono: ${x.mac}`; }
   }
   async function giro() { try { const r = await fetch("/studio/stato", { cache: "no-store" }); if (r.ok) { const d = await r.json(); mostra(d); insieme(d.insieme); } } catch (e) { q.stato.textContent = "Il programma è chiuso."; } }
   giro(); setInterval(giro, 2000);

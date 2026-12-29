@@ -1024,7 +1024,7 @@ final class AppStore: ObservableObject {
         return s.narration + " [\(n.map(String.init).joined(separator: ", "))]"
     }
 
-    /// Esporta i dati per specializzare il modello sul Mac (training/train.sh).
+    /// Esporta i dati per specializzare il modello sul Mac.
     /// Solo quello che hai approvato tu, col 👍: la versione FINALE dei video (con le tue correzioni) e le risposte della chat.
     /// `quiet`: preparazione automatica per il Mac, senza riempire il registro.
     @discardableResult

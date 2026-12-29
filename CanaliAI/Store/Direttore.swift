@@ -542,7 +542,7 @@ extension Direttore {
     /// La frase sotto ogni video della coda.
     func frase(_ v: VideoInCoda, _ m: Momento) -> String {
         if v.prova { return "Controllo che telefono e Mac disegnino uguale" }
-        let fatti = v.atti.filter { $0.stato == .fatto }.count, parte = v.atti.count > 1 ? "\(fatti) atti su \(v.atti.count)" : "\(fatti == 0 ? "da fare" : "fatto")"
+        let fatti = v.atti.filter { $0.stato == .fatto }.count, parte = v.atti.count > 1 ? "atti fatti: \(fatti) di \(v.atti.count)" : "\(fatti == 0 ? "da fare" : "fatto")"
         if v.fermo { return "Fermato: \(parte). Tocca Riprendi per continuare" }
         if v.finito { return v.daProvare.isEmpty ? "Disegnato: manca solo l'unione" : "Disegnato: controllo che gli atti del Mac siano uguali a quelli del telefono" }
         if v.vuoleIlMac, !m.vivo { return (m.motivo ?? Self.collega) + ". Testo, fatti e voce sono pronti" + (fatti > 0 ? ", \(parte) gia' disegnati." : ".") }

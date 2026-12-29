@@ -91,7 +91,7 @@ final class ChatStore: ObservableObject {
             • "pubblica l'ultimo" · "come vanno i video?"
             • "i titoli sono troppo lunghi" (lo imparo e non lo rifaccio)
             • con + mi mandi una foto o un video: ti dico cosa vedo e ne copio lo stile
-            Con 👍 e 👎 sotto le mie risposte mi insegni cosa va bene: diventa allenamento quando colleghi il Mac col cavo.
+            Con 👍 e 👎 sotto le mie risposte mi insegni che cosa ti piace: ne tengo conto nei video dopo.
             """)]
         }
     }

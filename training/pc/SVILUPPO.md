@@ -1,7 +1,7 @@
 # Programma per il Mac: per chi ci mette le mani
 
 La guida per chi lo usa è `README.md` (nello zip diventa `LEGGIMI.txt`). Lo zip si fa con `bash tools/consegna_mac.sh`: questo file,
-`tests/`, `campione/`, `training/data` e gli altri materiali non ci entrano.
+`tests/`, `campione/`, gli altri materiali di `training` non ci entrano.
 
 ## Come impara
 - Di serie non c'è nessun adattatore e nessun esempio. Il primo nasce vuoto (`train_torch.py`, `FORMA`) sul modello base e impara solo da `~/CanaliAI-PC/dati`.

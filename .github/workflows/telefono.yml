@@ -1,5 +1,5 @@
 # Prova l'app su un iPhone SIMULATO: la apre, la usa, fa un video vero e lo controlla. Non pubblica niente e non tocca l'IPA.
-# Cosa prova e cosa no: README, "Prova sul telefono simulato".
+# Cosa prova e cosa no: docs/tecnico.md, "Prova sul telefono simulato".
 name: Prova sul telefono
 on:
   workflow_dispatch:
