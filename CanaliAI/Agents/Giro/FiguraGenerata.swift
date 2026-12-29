@@ -469,9 +469,10 @@ struct FiguraGenerata: Sendable {
             await log((prova == 0 ? "disegno " : "ridisegno ") + giro.map(\.d.cosa).joined(separator: ", "))
             var rifare: [(d: Descrizione, testo: String)] = []
             do {
-                let I = try await disegna(giro.map(\.testo), seme &+ UInt64(prova) &* 7919)
-                // dopo una lunga attesa il telefono e' ancora caldo: le ultime dell'elenco restano fuori, e si dice
-                if I.count < giro.count, caldo() {
+                var I: [Data], caldi = false
+                do { I = try await disegna(giro.map(\.testo), seme &+ UInt64(prova) &* 7919) } catch let c as FermatoDalCaldo { (I, caldi) = (c.foto, true) }
+                // dopo una lunga attesa il telefono era ancora caldo: le ultime dell'elenco restano fuori, e si dice. Lo dice chi disegna: chiederlo adesso no, intanto puo' essersi raffreddato
+                if caldi, I.count < giro.count {
                     let fuori = giro[I.count...].map(\.d)
                     await log("il telefono e' ancora caldo: non disegno \(fuori.map(\.cosa).joined(separator: ", ")). Si rifanno dalla scheda, a telefono fresco")
                     for d in fuori { mancano[d.id] = .caldo }

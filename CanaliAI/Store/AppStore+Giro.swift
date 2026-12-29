@@ -177,6 +177,7 @@ extension AppStore {
     /// Un video con le tue parole, una per una: il codice divide in frasi e sceglie le immagini, nessuno riscrive e nessuno controlla i fatti.
     /// nil = non si fa: il motivo e' in `createFailure`.
     func creaDalTesto(channel canale: Channel, testo: String, titolo: String? = nil, conFoto: Bool = false) async -> VideoProject? {
+        guard let misura = RitmoVivo.video else { return await RitmoVivo.$video.withValue(UUID()) { await creaDalTesto(channel: canale, testo: testo, titolo: titolo, conFoto: conFoto) } }
         let chat = ChatStore.shared, (suo, corpo) = CopioneMio.titolo(testo), nome = titolo ?? suo
         createFailure = ""
         guard busy == nil else { createFailure = "Sto lavorando: riprova quando ho finito."; avvisa(createFailure); return nil }
@@ -187,7 +188,7 @@ extension AppStore {
         var p = VideoProject(channelId: canale.id, topic: nome), fatto = false
         defer { busy = nil; chat.chiudi(scheda, ok: fatto, nota: fatto ? nil : createFailure, progetto: fatto ? p.id : nil) }
         SchedeGiro.shared.saltati = []
-        RitmoVivo.apri(p.id, daSolo: autopilotRunning)   // il diario del calore, come per gli Short scritti dall'AI: se no il tempo di figure e posti non si legge da nessuna parte
+        RitmoVivo.apri(misura, daSolo: autopilotRunning)   // il diario del calore, come per gli Short scritti dall'AI: se no il tempo di figure e posti non si legge da nessuna parte
         defer { RitmoVivo.chiudi(riuscito: fatto, nuovo: fatto ? p.id : nil, scritto: fatto, perche: fatto ? nil : DiarioCalore.perche(fermato: Task.isCancelled, detto: createFailure)) }
         p.kind = .short; p.format = .vertical; p.youtubeTitle = nome; p.seed = Int.random(in: 1...9999)
         let team = self.team, frasi = TestoTuo.frasi(corpo)
@@ -569,7 +570,7 @@ extension AppStore {
             RitmoVivo.chiudi(riuscito: ok, girato: ok, perche: ok ? nil : DiarioCalore.perche(fermato: fermato || Task.isCancelled, detto: ora?.lastError))
         }
         // caldo, o batteria sotto il 20% senza carica: si aspetta prima di voce e figure, con la chat ancora libera. Se le figure ci sono e c'e' il Mac, comincia lui
-        do { if schedaPronta(p.id), Insieme.shared.puoFarlo(giro: true) { try await RitmoVivo.pronto() } else { try await RitmoVivo.fresco("comincio il video") } } catch { fermato = true; return }
+        do { try await primaDelVideo(colMac: schedaPronta(p.id) && Insieme.shared.puoFarlo(giro: true)) } catch { fermato = true; return }
         guard let adesso = projects.first(where: { $0.id == progetto.id }) else { return }
         p = adesso
         let chat = ChatStore.shared, scheda = chat.apri(.rendering, "Video: \(p.youtubeTitle)", canale: canale.id, progetto: p.id)

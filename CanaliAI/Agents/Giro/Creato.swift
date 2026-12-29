@@ -286,6 +286,8 @@ struct Creatore: Sendable {
         for cosa in lista where !(riserva.contains(cosa) && !out.creati.isEmpty) {
             if let v = viste[cosa] { if !v { continue } } else { guard try await daCreare(cosa) else { continue } }
             if let s = disegnate[cosa] { out.creati[s.chiave] = s; if let x = disegnate[cosa + SoggettoCreato.nomeDentro] { out.creati[x.chiave] = x }; await log("\(cosa): creato apposta, disegnato dall'AI"); continue }
+            // c'e' chi disegna, ma questa non e' venuta o e' stata saltata: niente foto al suo posto. Le figure sono solo quelle disegnate dalla nostra AI
+            if disegna != nil, via == nil { await log("\(cosa): il disegno manca, e al suo posto non metto una foto"); out.falliti.append(cosa); continue }
             let raw = try await chiedi("Scultore", Scultura.famigliaSystem, Scultura.famigliaPrompt(cosa), .init(tetto: 8, temperatura: 0.1)), f = Scultura.leggiFamiglia(raw)
             let vie: [SoggettoCreato.Via] = via.map { [$0] } ?? Self.daSole
             var fatto: SoggettoCreato?

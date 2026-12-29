@@ -91,21 +91,23 @@ extension Giro {
     static let daVicino: Set<String> = ["spinge", "galleggia"]
 
     /// Una cosa pronta dell'app che fa proprio quel verbo: la frase nomina il pezzo che lo fa, subito prima del verbo, e anche dove succede ("il ghiaccio galleggia sull'acqua"). Due nomi e un verbo tutti detti: con meno si indovinerebbe.
+    /// E non basta: le stesse parole dicono anche altro ("i massi pesanti cadono a terra" non parla del pianeta). La cosa pronta deve essere gia' nel video, o la domanda deve chiedere proprio quel fatto.
     private func chiFa(_ f: Scena.Frase, _ F: FraseLetta, _ s: Scena, _ C: Catalogo, _ comp: Compilatore) -> (nome: String, sog: Scena.Soggetto, immagine: Scena.Immagine, dice: String)? {
         guard let modello = f.immagini.first, modello.misura == nil else { return nil }
         for k in catalogo.pronti {
             guard let c = catalogo.costruttori[k], c.modelli.isEmpty, !c.parametri.values.contains(where: \.obbligatorio) else { continue }
             for (p, q) in c.parti.sorted(by: { $0.key < $1.key }) where p != "insieme" && !p.contains("*") {
-                let nomi = [p] + (q.parole ?? []), chi = F.dove(nomi).filter(F.vera)
+                let nomi = [p] + (q.parole ?? []), chi = F.dove(nomi).filter(F.nominata)
                 guard !chi.isEmpty else { continue }
                 // dove succede: un'altra parola, che non sia lo stesso nome
-                let dove = F.dove(c.parole.filter { x in !nomi.contains { Catalogo.nomina($0, x) } }).filter { !chi.contains($0) }
+                let dove = F.dove(c.parole.filter { x in !nomi.contains { Catalogo.nomina($0, x) } }).filter { !chi.contains($0) && F.nominata($0) }
                 guard !dove.isEmpty else { continue }
                 for e in q.eventi.keys.sorted() where C.spiega(evento: e) && !(q.eventi[e]?.values.contains(where: \.obbligatorio) ?? false) {
                     guard let v = C.quando(e, in: f.testo, di: q), let i = chi.last(where: { $0 < v && v - $0 <= 4 }), !dove.contains(where: { $0 > i && $0 < v }) else { continue }
+                    guard s.soggetti.values.contains(where: { $0.costruttore == k }) || Self.chiesto(s.domanda, nomi, e, q, C) else { continue }
                     // qualcuno lo fa gia'
                     if f.immagini.contains(where: { $0.evento == e }) { return nil }
-                    let nome = s.soggetti.first { $0.value.costruttore == k }?.key ?? k, sog = s.soggetti[nome] ?? .init(costruttore: k, parametri: [:]), g = F.aggancio(i)
+                    let nome = s.soggetti.sorted { $0.key < $1.key }.first { $0.value.costruttore == k }?.key ?? k, sog = s.soggetti[nome] ?? .init(costruttore: k, parametri: [:]), g = F.aggancio(i)
                     guard ParolaForte.buona(g.parola), s.soggetti[nome] != nil || s.soggetti.count < ControlloScena.soggetti else { continue }
                     var m = modello
                     let luoghi = C.ambienti(sog), gia = s.immagini.filter { $0.parte == nome + "." + p }.count
@@ -118,9 +120,30 @@ extension Giro {
         }
         return nil
     }
+    /// La domanda del video chiede di quel pezzo che fa quel verbo: "Perche' il ghiaccio galleggia?".
+    private static func chiesto(_ domanda: String, _ nomi: [String], _ evento: String, _ parte: Catalogo.Parte, _ C: Catalogo) -> Bool {
+        let D = FraseLetta(domanda)
+        guard let v = C.quando(evento, in: domanda, di: parte) else { return false }
+        return D.dove(nomi).contains { $0 < v && v - $0 <= 4 && D.nominata($0) }
+    }
 }
 
 extension Scala {
-    /// Una parte che nel video si riempie o si svuota: la pagina la mostra dentro la figura, col suo livello (`vasche` in cs-flussi.js).
-    static func recipiente(_ parte: String, _ s: Scena) -> Bool { s.immagini.contains { $0.parte == parte && ["riempie", "svuota"].contains($0.evento) } }
+    /// Una parte che la pagina mostra dentro la figura, col suo livello: e' un recipiente fatto dall'uomo, e una frase dice quale liquido o gas ci entra o ne esce.
+    /// Solo cosi' il serbatoio disegnato e' vero: una sala piena di gente, un seme o uno stomaco non sono serbatoi. Stesse regole in cs-flussi.js (`recipiente`, `contenuto`), e una prova le confronta.
+    static func recipiente(_ parte: String, _ s: Scena) -> Bool {
+        guard cavo(PianoVideo.resto(parte)) else { return false }
+        return s.frasi.contains { f in contenuto(f.testo) && f.immagini.contains { $0.parte == parte && ["riempie", "svuota"].contains($0.evento) } }
+    }
+    static func cavo(_ id: String) -> Bool { id.range(of: "^(?:" + recipienti + ")(?:_|$)", options: .regularExpression) != nil }
+    /// Il liquido o il gas e' quello che riempie: "si riempie d'acqua", "l'acqua riempie", "si svuota dell'aria". "Si riempie di animali che bevono acqua" no.
+    static func contenuto(_ frase: String) -> Bool {
+        let t = frase.lowercased().replacingOccurrences(of: "\u{2019}", with: "'"), f = "(?:" + fluidi + ")\\b"
+        if let r = t.range(of: "\\b(?:riemp|svuot)\\p{L}*\\s+(?:(?!(?:il|lo|la|i|gli|le|un|uno|una)\\s)\\p{L}+\\s+){0,2}?(?:di\\s+|d'|del\\s+|dell'|dello\\s+|della\\s+|con\\s+(?:l'|il\\s+|la\\s+)?)(\\p{L}+)", options: .regularExpression) {
+            return t[r].range(of: f + "$", options: .regularExpression) != nil
+        }
+        return t.range(of: "\\b" + f, options: .regularExpression) != nil
+    }
+    static let recipienti = "cass[ae](?!_(?:armonic|toracic|acustic|di_risonanza))|serbato\\w*|vasc\\w*|cistern\\w*|caldai\\w*|tanic\\w*|bott[ei]|bottigli\\w*|baril\\w*|bidon\\w*|bombol\\w*|contenitor\\w*|recipient\\w*"
+    static let fluidi = "acqua|mare|pioggia|sangue|lava|magma|benzina|gasolio|petrolio|olio|latte|aria|gas|vapore|ossigeno|fumo"
 }

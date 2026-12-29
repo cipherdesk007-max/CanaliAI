@@ -40,6 +40,38 @@ func provaRegia() async {
         ok("regia: \(n), mai un pezzo nascosto indicato da fuori", !z.immagini.contains { i in C.creati?[z.soggetti[PianoVideo.nome(i.parte)]?.costruttore ?? ""]?.interna(PianoVideo.resto(i.parte)) == true && !Scala.recipiente(i.parte, z) })
     }
 
+    // le stesse parole dicono anche altro: una cosa pronta entra solo se e' gia' nel video o se la domanda chiede proprio quel fatto
+    func con(_ domanda: String, _ testo: String, _ togli: Bool = true) -> [String] {
+        var x = gh; x.domanda = domanda; x.atti[0].frasi[0].testo = testo; x.atti[0].frasi[0].sottotitoli = []; x.atti[0].frasi[0].immagini = [x.atti[0].frasi[0].immagini[0]]
+        x.atti[0].frasi[0].immagini[0].parola = String(testo.split(separator: " ")[1]); x.atti[0].frasi[0].immagini[0].volta = 1
+        var l = lavoro(x); l.domanda = domanda
+        return frase(g.racconta(l)?.lavoro.scena ?? x, "F1").map { $0.parte + " " + $0.evento }
+    }
+    for (d, t) in [("Perché una montagna può franare?", "I massi pesanti cadono a terra."), ("Come si difendeva un castello?", "Le pietre pesanti cadono a terra con un boato."), ("Come nasce una campana?", "Il metallo liquido scende nello stampo sotto terra."),
+                   ("Come funziona una locomotiva a vapore?", "L'acqua arriva nei tubi di ferro della caldaia."), ("Come si difendeva un castello?", "L'acqua arriva al ponte con le catene di ferro."), ("Come fa la rana a respirare?", "L'acqua fredda scende verso il fondo e la rana dorme."),
+                   ("Perché il pinguino non gela?", "La corrente fredda sale dal fondo e l'acqua porta i pesci."), ("Perché i metalli pesanti cadono?", "I massi pesanti cadono a terra.")] {
+        ok("regia: niente scena d'altri: \(t)", con(d, t).allSatisfy { $0.hasPrefix("molecole.") }, "\(con(d, t))")
+    }
+    ok("regia: la domanda chiede quel fatto: si vede", con("Perché il ghiaccio galleggia?", "Perché il ghiaccio galleggia sull'acqua?") == ["liquido.ghiaccio galleggia"], "\(con("Perché il ghiaccio galleggia?", "Perché il ghiaccio galleggia sull'acqua?"))")
+    ok("regia: la domanda chiede il pianeta, e ci arriva", con("Perché i metalli pesanti sono scesi verso il centro della Terra?", "I metalli pesanti sono scesi nel centro della Terra.").first == "terra.metalli immerge", "\(con("Perché i metalli pesanti sono scesi verso il centro della Terra?", "I metalli pesanti sono scesi nel centro della Terra."))")
+
+    // un serbatoio si mostra solo dove c'e' un serbatoio, con dentro un liquido o un gas detto dalla frase
+    for (p, t, si) in [("casse_zavorra", "L'acqua di mare riempie le casse di zavorra.", true), ("caldaia", "La caldaia si riempie di vapore ad alta pressione.", true), ("serbatoio", "Il serbatoio si svuota dell'aria.", true), ("cisterna", "La cisterna si riempie subito d’acqua.", true),
+                       ("sotterranei", "I sotterranei si riempiono di animali.", false), ("cassa_armonica", "La cassa armonica si riempie d'aria.", false), ("semi", "I semi si riempiono di olio.", false), ("serbatoio", "Il serbatoio si riempie di monete vicino al mare.", false), ("polmoni", "I polmoni si riempiono d'aria.", false), ("bottega", "La bottega si riempie d'acqua.", false)] {
+        ok("serbatoio \(si ? "si'" : "no"): \(t)", (Scala.cavo(p) && Scala.contenuto(t)) == si)
+    }
+    let flussi = (try? String(contentsOfFile: "CanaliAI/Resources/Scene/lib/cs-flussi.js", encoding: .utf8))?.replacingOccurrences(of: "\\\\", with: "\\") ?? ""
+    ok("serbatoi: gli stessi elenchi nella pagina", flussi.contains("\"" + Scala.recipienti + "\"") && flussi.contains("'" + Scala.fluidi + "'"))
+
+    // l'ultima frase parla di una parte precisa: si guarda quella, anche se tornare alla cosa intera alzerebbe il voto
+    do {
+        var x = so; let a = x.atti.indices.last!, b = x.atti[a].frasi.indices.last!
+        var u = x.immagini.first { $0.parte == casse && catalogo.eventi[$0.evento]?.tipo == "camera" } ?? x.immagini[0]
+        u.parte = "creato_sottomarino.scafo"; u.evento = "avvicina"; u.insieme = []; u.etichette = []; u.parola = "sottomarino"; u.volta = 1; u.taglio = "frase"; u.id = "I99"
+        x.atti[a].frasi[b].immagini = [u]; var l = lavoro(x); await g.comeFinestrino(&l)
+        ok("regia: l'ultima frase resta sulla parte di cui parla", l.scena.map { $0.frasi.last!.immagini.last!.parte } == "creato_sottomarino.scafo", "\(l.scena.map { $0.frasi.last!.immagini.map { $0.parte + " " + $0.evento } } ?? [])")
+    }
+
     // non si inventa: senza il verbo, o con un nome solo, la scena resta com'e'
     var no = gh; no.atti[0].frasi[0].testo = "Perché il ghiaccio è freddo?"
     ok("regia: senza il verbo non galleggia niente", g.racconta(lavoro(no))?.lavoro.scena.map { frase($0, "F1").first?.parte.hasPrefix("molecole") == true } ?? true)

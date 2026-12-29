@@ -137,9 +137,12 @@ func provaGenerata() async {
 
         // ancora caldo dopo una lunga attesa: il Pittore ne torna di meno, dalle prime
         final class Esiti: @unchecked Sendable { var e: [String] = [] }; let E = Esiti()
-        var fc = f; fc.foto = occhio(vede); fc.caldo = { true }; fc.disegna = { t, _ in D.testi.append(t); return [Data(t[0].utf8)] }; fc.esito = { c, g, m in E.e.append("\(c) \(g.rawValue) \(m?.rawValue ?? "fatto")") }
+        var fc = f; fc.foto = occhio(vede); fc.caldo = { true }; fc.disegna = { t, _ in D.testi.append(t); throw FermatoDalCaldo(foto: [Data(t[0].utf8)]) }; fc.esito = { c, g, m in E.e.append("\(c) \(g.rawValue) \(m?.rawValue ?? "fatto")") }
         let poche = try await fc.crea(due, domanda: "", seme: 5)
         ok("ancora caldo: la prima si tiene, l'altra e' saltata col motivo e non si ridisegna", poche.count == 1 && D.testi.count == 1 && Set(E.e) == [poche.keys.first! + " figura fatto", due.map(\.cosa).first { poche[$0] == nil }! + " figura caldo"], "\(E.e) \(poche.keys) \(D.testi.count)")
+        // intanto il telefono si e' raffreddato (o e' salito a critico, o la persona ha detto di andare avanti): i disegni fatti restano, e il motivo e' quello vero
+        E.e = []; D.testi = []; fc.caldo = { false }; let tiepide = try await fc.crea(due, domanda: "", seme: 5)
+        ok("fermato dal caldo e intanto raffreddato: il disegno fatto non si butta", tiepide.count == 1 && D.testi.count == 1 && E.e.filter { $0.hasSuffix("figura fatto") }.count == 1 && E.e.filter { $0.hasSuffix("figura caldo") }.count == 1, "\(E.e) \(tiepide.keys)")
         E.e = []; D.testi = []; fc.disegna = { _, _ in throw ErroreGiro.nonRiuscito("La memoria libera non basta") }
         ok("memoria poca: si dice quel motivo", try await fc.crea(due, domanda: "", seme: 5).isEmpty && E.e.count == 2 && E.e.allSatisfy { $0.hasSuffix("figura memoria") }, "\(E.e)")
         let tutti = [DisegnoSaltato(cosa: "vulcano", genere: .figura, perche: .riuscita), .init(cosa: "vulcano", genere: .figura, perche: .caldo), .init(cosa: "conchiglia", genere: .tondo, perche: .memoria), .init(cosa: "un prato", genere: .posto, perche: .caldo)]
@@ -187,7 +190,11 @@ func provaGenerata() async {
         ok("manca il soggetto: si disegna, e la foto non si cerca", a.creati["creato_conchiglia"]?.generata == true && D.cercate.isEmpty, "\(a.creati.keys) \(D.cercate)")
         C.disegna = { _ in [:] }
         let b = try await C.crea("Come nasce una conchiglia?", fonti: [])
-        ok("non viene: si torna alla foto libera, col suo autore", b.creati["creato_conchiglia"]?.foto?.credito?.autore == "Chi l'ha fatta" && b.creati["creato_conchiglia"]?.generata == false)
+        ok("il disegno manca: niente foto al suo posto, le figure sono solo quelle della nostra AI", b.creati.isEmpty && b.falliti == ["conchiglia"] && D.cercate.isEmpty, "\(b.creati.keys) \(b.falliti) \(D.cercate)")
+        C.disegna = nil; let senza = try await C.crea("Come nasce una conchiglia?", fonti: [])
+        ok("senza disegnatore sul telefono: la foto libera, col suo autore", senza.creati["creato_conchiglia"]?.foto?.credito?.autore == "Chi l'ha fatta")
+        let S = DisegnoSaltato.self, sc = [S.init(cosa: "conchiglia", genere: .figura, perche: .caldo)]
+        ok("la scheda dice che cosa c'e' davvero al posto del disegno", S.alPosto(sc, creati: Array(senza.creati.values)).contains("Al posto di conchiglia c'è una foto") && !S.alPosto(sc, creati: []).contains("foto") && S.alPosto([.init(cosa: "un prato", genere: .posto, perche: .caldo)], creati: []) == "Gli sfondi li fa il motore." && S.alPosto(nil, creati: []).isEmpty, S.alPosto(sc, creati: Array(senza.creati.values)))
         final class N: @unchecked Sendable { var n = 0 }; let k = N()
         var V = Creatore(catalogo: vero, chiedi: { _, s, _, _ in s == Creatore.genereSystem ? "2" : s == Creatore.soggettoSystem ? "Napoleone" : "1" }); V.disegna = { _ in k.n += 1; return [:] }
         let c = try await V.crea("", cose: nil, fonti: [])

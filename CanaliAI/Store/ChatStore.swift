@@ -46,6 +46,8 @@ final class ChatStore: ObservableObject {
     @Published var coda: [InAttesa] = []
     @Published var codaInPausa = false
     @Published var corrente: InAttesa?
+    /// I messaggi il cui video aspetta che il telefono si raffreddi: non occupano la chat (`lasciaCorrere`).
+    @Published var sospesi: [InAttesa] = []
     @Published var fermando = false
     /// L'ultimo video che hai fatto rifare.
     var rifacendo: UUID?

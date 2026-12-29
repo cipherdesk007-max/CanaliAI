@@ -1,7 +1,7 @@
 import Foundation
 
 // Ritmo del chip, attesa a calore critico, diario del calore e scelta del modello, con orologio e temperature finti.
-// Compilare insieme a Agents/{ModelTier,FastGeneration,LLMEngine}.swift e Store/{Ritmo,RitmoVivo,DiarioCalore}.swift.
+// Compilare insieme a Agents/{ModelTier,FastGeneration,LLMEngine}.swift e Store/{Ritmo,RitmoVivo,DiarioCalore,PrimoPiano,PermessoGPU}.swift.
 // Il telefono finto che serve a RitmoVivo.
 enum Livelli { nonisolated(unsafe) static var calore = Calore.normale; nonisolated(unsafe) static var modo = ModoPrestazioni.automatico }
 enum AppStore { static func diary(_ s: String) {} }
@@ -143,7 +143,28 @@ prova(!diPrima.contains("secondiPosti") && (try? JSONDecoder().decode(DiarioCalo
 d2.apri(UUID(), calore: .normale, batteria: 0.9, inCarica: false, ora: t(20_000)); d2.segna(calore: .normale, batteria: 0.9, inCarica: false, ora: t(40_000))
 prova(d2.video.last?.minuti == 0, "le ore con l'app ferma non si contano")
 for i in 0..<60 { d2.apri(UUID(), calore: .normale, batteria: nil, inCarica: false, ora: t(50_000 + Double(i))) }
-prova(d2.video.count == DiarioCalore.massimo && d2.video.dropLast().allSatisfy { $0.interrotto || $0.fine != nil }, "tetto e uno aperto alla volta")
+prova(d2.video.count == DiarioCalore.massimo && d2.aperto == d2.video.last?.id, "tetto dei video")
+d2.riapre(); prova(d2.aperto == nil && d2.video.allSatisfy { $0.interrotto || $0.fine != nil }, "all'avvio non resta aperto niente")
+// due lavori incrociati: A aspetta che il telefono si raffreddi, intanto si scrive B. Ognuno il suo, e nessuno chiude l'altro
+func incrocio(_ f: (inout DiarioCalore, UUID, UUID) -> Void) -> (a: MisuraVideo, b: MisuraVideo) {
+    var d = DiarioCalore(); let a = UUID(), b = UUID()
+    d.apri(a, calore: .caldo, batteria: 0.8, inCarica: false, ora: t(0)); d.apri(b, calore: .caldo, batteria: 0.8, inCarica: false, ora: t(60))
+    f(&d, a, b); return (d.video[0], d.video[1])
+}
+let girati = incrocio { d, a, b in
+    d.disegnato(4, in: b); d.segna(calore: .tiepido, batteria: 0.76, inCarica: false, ora: t(300), fermi: [a]); d.chiudi(ora: t(300), riuscito: true, scritto: true, in: b)
+    d.rendering(300, in: a); d.segna(calore: .tiepido, batteria: 0.75, inCarica: false, ora: t(600), in: a); d.chiudi(ora: t(600), riuscito: true, girato: true, in: a)
+}
+prova(!girati.a.interrotto && girati.a.girato && girati.a.secondiRendering == 300 && girati.a.disegniFatti == nil && !girati.b.interrotto && girati.b.scritto && girati.b.disegniFatti == 4 && girati.b.secondiRendering == 0, "A aspetta mentre si scrive B: tutti e due giusti: \(DiarioCalore.riga(girati.a)) | \(DiarioCalore.riga(girati.b))")
+prova(abs((girati.a.batteria ?? 0) - 1) < 1e-6 && abs((girati.b.batteria ?? 0) - 4) < 1e-6, "la batteria la consuma chi lavora, non chi aspetta: \(girati.a.batteria ?? -1) \(girati.b.batteria ?? -1)")
+let fermati = incrocio { d, a, b in
+    d.chiudi(ora: t(90), riuscito: false, perche: "fermato da te", in: a); d.disegnato(4); d.disegnato(9, in: a); d.chiudi(ora: t(300), riuscito: true, scritto: true, in: b)
+}
+prova(fermati.a.perche == "fermato da te" && fermati.a.disegniFatti == nil && !fermati.b.interrotto && fermati.b.disegniFatti == 4, "fermato A mentre si scrive B: B resta intero")
+// un diario scritto prima, con un video rimasto aperto
+let vecchioId = UUID(), vecchio = String(decoding: try JSONEncoder().encode(girato), as: UTF8.self).replacingOccurrences(of: #""video":["#, with: "\"aperto\":\"\(girato.video[0].id)\",\"ultimaBatteria\":0.5,\"video\":[")
+var diVecchio = try JSONDecoder().decode(DiarioCalore.self, from: Data(vecchio.utf8)); _ = vecchioId; diVecchio.riapre()
+prova(diVecchio.aperto == nil && diVecchio.video[0].perche == "l'app si e' chiusa", "diario di prima, chiuso a meta': \(diVecchio.video[0])")
 
 // ---- modello giusto
 let GB = 1_073_741_824.0
@@ -203,10 +224,15 @@ f = .init(); prova(attesa(&f, ripeti(.caldo, 5) + [.normale]) == 300, "tornato f
 f = .init(); prova(attesa(&f, ripeti(.caldo, 5) + ripeti(.tiepido, 0.5) + ripeti(.caldo, 1) + ripeti(.tiepido, 2)) == 440, "risale mentre si assesta: il minuto ricomincia")
 f = .init(); prova(attesa(&f, ripeti(.caldo, 90)) == AttesaFresco.massimo && f.insiste == .tempo && f.soloIlMeglio(.caldo) && !f.scotta(.caldo), "sempre caldo: dopo mezz'ora si va piano, solo con le cose piu' importanti")
 prova(attesa(&f, [.caldo]) == 0, "e per ogni pezzo dopo non si aspetta un'altra mezz'ora")
-prova(f.guarda(.tiepido, 0) == .no && f.insiste == .no && f.guarda(.caldo, 0) == .caldo, "sceso e poi risalito: si aspetta di nuovo")
+prova(f.guarda(.tiepido, 0) == .no && f.insiste == .no && !f.soloIlMeglio(.tiepido) && f.guarda(.caldo, 0) == .no && f.soloIlMeglio(.caldo), "sceso e poi risalito: la mezz'ora era per tutto il video, si va piano")
+f = .init(); _ = attesa(&f, ripeti(.caldo, 5) + [.normale]); prova(f.guarda(.caldo, 0) == .caldo && f.scotta(.caldo), "tempo ne resta: risalito, si aspetta di nuovo")
+f = .init(); var totale = 0.0; for _ in 0..<10 { totale += attesa(&f, ripeti(.caldo, 28) + ripeti(.tiepido, 3)) ?? .infinity; _ = f.guarda(.tiepido, 0) }
+prova(totale <= AttesaFresco.massimo + 10 && f.guarda(.caldo, 0) == .no && f.soloIlMeglio(.caldo), "si raffredda e si riscalda a ogni pezzo: mezz'ora in tutto, non a ogni pezzo: \(totale)")
+prova(f.guarda(.critico, 10) == .critico && f.guarda(.caldo, 10) == .no, "tempo finito: a critico ci si ferma lo stesso, poi non si ricomincia ad aspettare")
 f = .init(); prova(attesa(&f, ripeti(.critico, 300)) == nil && f.scotta(.critico, massima: true), "critico: fermo sempre, anche dopo ore e anche in Massima")
 f = .init(); _ = f.guarda(.caldo, 0); f.vaiAvanti(.caldo)
 prova(f.guarda(.caldo, 0) == .no && !f.scotta(.caldo) && !f.soloIlMeglio(.caldo), "vai avanti adesso: si riparte, e si fa tutto")
+prova(f.guarda(.tiepido, 0) == .no && f.guarda(.normale, 0) == .no && f.guarda(.caldo, 0) == .no && !f.soloIlMeglio(.caldo), "vai avanti adesso vale per tutto il video, anche se in mezzo si raffredda")
 prova(f.guarda(.critico, 0) == .critico && f.insiste == .no, "poi critico: ci si ferma lo stesso")
 f.vaiAvanti(.critico); prova(f.guarda(.critico, 0) == .critico && f.scotta(.critico), "vai avanti adesso a critico non vale")
 prova(f.guarda(.caldo, 0) == .caldo, "sceso da critico a caldo: quello deciso prima non vale piu'")
@@ -267,6 +293,28 @@ Livelli.modo = .massima; prova(!RitmoVivo.daFermare, "Massima non aspetta"); Liv
 RitmoVivo.apri(UUID()); prova(RitmoVivo.daFermare, "video nuovo: si ricomincia ad aspettare")
 Livelli.calore = .tiepido; da = Date(); let riposati = try await RitmoVivo.fiato(dopo: 1)
 prova(riposati >= 0.3 && Date().timeIntervalSince(da) >= 0.3, "da tiepido un respiro dopo ogni pezzo: \(riposati)")
+// due pezzi dello stesso video che aspettano insieme: il tempo e' uno solo, e lo schermo resta acceso finche' aspetta l'ultimo
+let insieme = UUID(), altroVideo = UUID()
+await SchermoAcceso.imposta("AI", false)
+try await RitmoVivo.$video.withValue(insieme) {
+    Livelli.calore = .caldo; RitmoVivo.apri(insieme); let da = Date()
+    traPoco(5) { Task { @MainActor in V.avanti = SchermoAcceso.acceso }; Livelli.calore = .normale }
+    async let a: Void = RitmoVivo.fresco("a"), b: Void = RitmoVivo.fresco("b"); _ = try await (a, b)
+    let veri = Date().timeIntervalSince(da), detti = RitmoVivo.diario.video.last { $0.id == insieme }?.secondiAttesa ?? 0
+    prova(detti > 3 && detti <= veri + 0.1, "due attese insieme si contano una volta: \(detti) su \(veri)")
+    try? await Task.sleep(nanoseconds: 200_000_000)
+    let acceso = await SchermoAcceso.acceso
+    prova(V.avanti && !acceso, "schermo acceso mentre si aspetta, e dopo no")
+}
+// un altro video comincia mentre il primo aspetta: ognuno ha la sua mezz'ora e il suo "vai avanti"
+RitmoVivo.$video.withValue(altroVideo) { Livelli.calore = .caldo; RitmoVivo.apri(altroVideo); RitmoVivo.vaiAvanti(); prova(!RitmoVivo.scotta, "vai avanti per l'altro") }
+RitmoVivo.$video.withValue(insieme) { prova(RitmoVivo.scotta, "ma non per il primo") }
+RitmoVivo.$video.withValue(altroVideo) { RitmoVivo.chiudi(riuscito: true, girato: true) }
+RitmoVivo.$video.withValue(RitmoVivo.nessuno) { RitmoVivo.disegnato(7) }
+RitmoVivo.$video.withValue(insieme) { RitmoVivo.disegnato(2); RitmoVivo.chiudi(riuscito: true, scritto: true) }
+prova(RitmoVivo.diario.video.first { $0.id == insieme }.map { !$0.interrotto && $0.disegniFatti == 2 } == true, "chiuso l'altro, il primo va avanti; i disegni rifatti dalla scheda non sono suoi")
+// tutti e due i modi di girare passano dalla stessa attesa, che lascia libera la chat
+for file in ["AppStore", "AppStore+Giro"] { let s = (try? String(contentsOfFile: "CanaliAI/Store/\(file).swift", encoding: .utf8)) ?? ""; prova(s.contains("try await primaDelVideo(colMac:"), "\(file): attesa prima del video") }
 Livelli.calore = .normale; RitmoVivo.chiudi(riuscito: false, perche: "errore")
 // chi guarda i disegni riprende dopo il caldo, senza perderli
 let L3 = (0..<3).map { Sguardo(immagini: [], domanda: "\($0)") }, gruppo = SguardoDiGruppo(L3)

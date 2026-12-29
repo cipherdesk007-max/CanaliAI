@@ -98,14 +98,14 @@ struct Fondali: Sendable {
         var daFare = vuoti.prefix(q).map { (n: $0, t: Self.testo(P.voci[$0]!)) }, caldi = Set(vuoti.dropFirst(q)), rotto: DisegnoSaltato.Perche?
         for giro in 0..<2 where !daFare.isEmpty {
             if giro > 0, quanti() < Posto.massimo { await log("il telefono e' ancora caldo: non rifaccio i posti venuti male"); break }
-            let foto: [Data]
-            do { foto = try await disegna(daFare.map(\.t), seme &+ UInt64(giro * 101)) } catch {
+            var foto: [Data] = [], fermato = false
+            do { foto = try await disegna(daFare.map(\.t), seme &+ UInt64(giro * 101)) } catch let c as FermatoDalCaldo { (foto, fermato) = (c.foto, true) } catch {
                 if error is CancellationError || Task.isCancelled { throw CancellationError() }
                 rotto = .di(error)
                 await log("posti non disegnati: \(error.localizedDescription). Li fa il motore"); break
             }
             // e' rimasto caldo a lungo mentre disegnava: gli ultimi non si sono fatti
-            if foto.count < daFare.count, quanti() < Posto.massimo { caldi.formUnion(daFare[foto.count...].map(\.n)); daFare.removeLast(daFare.count - foto.count) }
+            if fermato, foto.count < daFare.count { caldi.formUnion(daFare[foto.count...].map(\.n)); daFare.removeLast(daFare.count - foto.count) }
             try Task.checkCancellation()
             var V: [Visto?] = []
             for i in daFare.indices { V.append(foto.indices.contains(i) ? await guarda(foto[i]) : nil) }

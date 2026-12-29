@@ -125,7 +125,7 @@ extension ChatStore {
             }
             // lo stesso sotto "quando lo pubblico?": quel video, adesso. "L'ultimo", o un video nuovo in lavorazione qui, no
             if v == .pubblica, !testo.lowercased().contains("ultim"), corrente?.conversazione != c, let m = uscitaAperta(c, store: store),
-               Smistamento.pubblicaAspetta(inCorso: corrente, coda: coda, conversazione: c).nuovoDopo == nil {
+               Smistamento.pubblicaAspetta(inCorso: corrente ?? sospesi.first { $0.conversazione == c }, coda: coda, conversazione: c).nuovoDopo == nil {
                 scrivi(testo, in: c)
                 Task { await ContestoChat.$conversazione.withValue(c) { await scegliUscita(.adesso, m.id, store: store) } }
                 return
@@ -173,7 +173,7 @@ extension ChatStore {
     private func lascia(_ v: ComandoVeloce, _ testo: String, in c: UUID, store: AppStore) -> Bool {
         let b = AgentBrowser.shared
         guard v == .ferma(.risposta) || v == .ferma(.tutto), corrente == nil, !b.acting, !b.inCompito else { return false }
-        let libera = store.busy == nil && !store.autopilotRunning && caricamenti.isEmpty && coda.isEmpty
+        let libera = store.busy == nil && !store.autopilotRunning && caricamenti.isEmpty && coda.isEmpty && sospesi.isEmpty
         guard libera || v == .ferma(.risposta) && testo.lowercased().hasPrefix("annulla") else { return false }
         if let a = domanda(in: c) { rispondi("annulla", testo, a, in: c, store: store); return true }
         // sotto "Quando lo pubblico?": resta qui, come "lascia stare"
@@ -201,7 +201,7 @@ extension ChatStore {
     /// Parte il prossimo messaggio, se si puo'. Si richiama ogni volta che qualcosa finisce.
     func avanti() {
         guard corrente == nil, let store = negozio,
-              let i = Smistamento.prossimo(coda, inPausa: codaInPausa, libera: store.busy == nil, tuttoLibero: store.libero) else { return }
+              let i = Smistamento.prossimo(coda, inPausa: codaInPausa, libera: store.busy == nil, tuttoLibero: store.libero, aspettaVideo: sospesi.map(\.conversazione)) else { return }
         let x = coda.remove(at: i)
         sbloccaSeVuota()
         salvaConversazioni()
@@ -234,8 +234,19 @@ extension ChatStore {
         return await rispostaIstruzioni(t, vista: vista, store: store)
     }
 
+    /// Il lavoro di questo messaggio adesso sta solo aspettando che il telefono si raffreddi: va avanti da se', come un video chiesto dall'Editor, e la chat risponde agli altri. Finisce, si vede e si ferma come prima.
+    func lasciaCorrere() {
+        guard let x = corrente, x.id == ContestoChat.messaggio, !fermando else { return }
+        sospesi.append(x)
+        libera()
+    }
+
     private func finito(_ id: UUID) {
+        if sospesi.contains(where: { $0.id == id }) { sospesi.removeAll { $0.id == id }; avanti(); return }
         guard corrente?.id == id else { return }   // abbandonato da ferma(): non tocca il lavoro nuovo
+        libera()
+    }
+    private func libera() {
         corrente = nil
         UserDefaults.standard.removeObject(forKey: Self.tastoInCorso)
         caricoInMano = nil
@@ -350,7 +361,7 @@ extension ChatStore {
             scrivi(testo, in: c)
             Task { await perform(ChatBrain.Action(name: v == .stato ? "stato" : "mostra"), store: store, said: testo) }
         case .pubblica:
-            let p = Smistamento.pubblicaAspetta(inCorso: corrente, coda: codaInPausa ? coda.filter { $0.dopoPausa == true } : coda, conversazione: c)   // quelli in pausa non contano
+            let p = Smistamento.pubblicaAspetta(inCorso: corrente ?? sospesi.first { $0.conversazione == c }, coda: codaInPausa ? coda.filter { $0.dopoPausa == true } : coda, conversazione: c)   // quelli in pausa non contano
             scrivi(testo, in: c)
             let a = ChatBrain.Action(name: "pubblica")
             // il video nuovo e' rimasto fermo dopo Stop: "pubblica" non lo fa ripartire e non manda online quello di prima

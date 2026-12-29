@@ -52,7 +52,7 @@ actor Pittore {
 
     /// Disegna le descrizioni (in inglese) a `lato` x `alto` (nil = un quadrato): PNG nello stesso ordine. Il seme cresce di uno a ogni figura: stesso elenco e stesso seme, stessi disegni.
     /// `avanza(fatte, tutte)`: quante figure sono finite. Se il lavoro viene fermato lancia CancellationError alla fine del blocco che sta calcolando.
-    /// `cosa`: come si chiama nella scritta ("figura 2 di 5"). `basta`: se dopo una lunga attesa il telefono e' ancora caldo se ne fanno solo tante, dalle prime: torna meno immagini.
+    /// `cosa`: come si chiama nella scritta ("figura 2 di 5"). `basta`: se dopo una lunga attesa il telefono e' ancora caldo se ne fanno solo tante, dalle prime, e lo dice lanciando FermatoDalCaldo con quelle fatte.
     func disegna(_ descrizioni: [String], lato: Int, alto: Int? = nil, seme: UInt64, cosa: String = "disegno", basta: Int = .max, avanza: @Sendable (Int, Int) async -> Void) async throws -> [Data] {
         #if canImport(MLX)
         guard !descrizioni.isEmpty else { return [] }
@@ -69,8 +69,9 @@ actor Pittore {
             let foto = try await lavora(descrizioni.map(Self.pulita), misura(lato), misura(alto ?? lato), seme, leggero, cosa, max(1, basta), avanza, &presa)
             await chiudi(&presa)
             SegnoChiusura.disegno.riuscito()
+            if foto.count < descrizioni.count { throw FermatoDalCaldo(foto: foto) }
             return foto
-        } catch {
+        } catch let c as FermatoDalCaldo { throw c } catch {
             await chiudi(&presa)
             if error is CancellationError || Task.isCancelled { throw CancellationError() }
             throw Self.spiega(error)

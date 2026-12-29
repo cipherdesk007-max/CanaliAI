@@ -1,5 +1,11 @@
 import Foundation
 
+/// Il disegnatore si e' fermato perche' il telefono era ancora caldo dopo una lunga attesa: queste sono le figure fatte, le prime dell'elenco. Vanno tenute.
+struct FermatoDalCaldo: LocalizedError {
+    let foto: [Data]
+    var errorDescription: String? { "Il telefono era ancora caldo dopo una lunga attesa: ho disegnato solo le figure piu' importanti." }
+}
+
 /// Un disegno dell'AI che in un video manca, e perche'. Sta nel lavoro del video: la scheda lo dice e lo fa rifare a telefono fresco.
 struct DisegnoSaltato: Codable, Hashable, Sendable {
     enum Genere: String, Codable, Sendable { case figura, tondo, posto }
@@ -48,6 +54,17 @@ struct DisegnoSaltato: Codable, Hashable, Sendable {
             return n.joined(separator: ", ") + " (" + motivo + ")"
         }
         return "Disegni saltati: " + [Perche.caldo, .memoria, .riuscita, .guasto].compactMap(gruppo).joined(separator: "; ") + "."
+    }
+    /// Che cosa si vede al loro posto, guardando quello che c'e' davvero nel video. Le foto libere sono dei video di prima: adesso un disegno saltato non diventa una foto.
+    static func alPosto(_ l: [DisegnoSaltato]?, creati: [SoggettoCreato]) -> String {
+        guard let l, !l.isEmpty else { return "" }
+        let foto = l.filter { s in s.genere == .figura && creati.contains { $0.nome == s.cosa && $0.via == .foto && !$0.generata } }.map(\.cosa)
+        var out: [String] = []
+        if !foto.isEmpty { out.append("Al posto di \(foto.joined(separator: ", ")) c'è una foto.") }
+        if l.contains(where: { $0.genere == .figura && !foto.contains($0.cosa) }) { out.append("Il video è fatto con le altre figure.") }
+        if l.contains(where: { $0.genere == .tondo }) { out.append("Le figure senza 3D restano disegni piatti.") }
+        if l.contains(where: { $0.genere == .posto }) { out.append("Gli sfondi li fa il motore.") }
+        return out.joined(separator: " ")
     }
 }
 

@@ -211,7 +211,7 @@ struct ControlliGiro: View {
                 if let n = l.dubbi?.count, n > 0 { avviso("Frasi da controllare: \(n). Sono quelle col segno arancione nella striscia.", "questionmark.circle") }
                 if let k = l.immaginiSemplici, !k.isEmpty { avviso("\(k.count) frasi hanno un'immagine semplice: non so ancora far vedere bene questa cosa mentre succede. Il perché è nei dettagli della scena. Puoi cambiarle o andare avanti così. Il pilota automatico non pubblica questo video.", "photo.badge.exclamationmark") }
                 if let t = DisegnoSaltato.frase(l.saltati) {
-                    avviso(t + " Al loro posto ci sono le figure che avevo.", "paintbrush")
+                    avviso(t + " " + DisegnoSaltato.alPosto(l.saltati, creati: l.creatiUsati), "paintbrush")
                     Button { Task { await store.rifaiSaltati(projectId) } } label: { Label("Rifallo a telefono fresco", systemImage: "arrow.clockwise") }.disabled(store.working)
                 }
                 ForEach(l.creatiUsati, id: \.chiave) { c in CreatoRiga(projectId: projectId, creato: c, visto: l.creatiVisti == true, guardato: l.creatiGuardati?[c.chiave]) }

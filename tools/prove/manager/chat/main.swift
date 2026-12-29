@@ -6,6 +6,7 @@ setvbuf(stdout, nil, _IONBF, 0)
 var ok = 0, ko = 0
 func prova(_ n: String, _ c: Bool, _ x: @autoclosure () -> Any = "") { if c { ok += 1 } else { ko += 1; print("NO  \(n)  \(x())") } }
 UserDefaults.standard.set(false, forKey: "webResearch")
+Freno.prova = { nil }     // il disco pieno di chi prova non c'entra: sotto 1,5 GB l'app si ferma, e fa bene
 YouTubeExtra.base = "http://127.0.0.1:\(CommandLine.arguments[1])"
 
 let commenti = "risposta breve a un commento", titoloIdee = "\"topics\""

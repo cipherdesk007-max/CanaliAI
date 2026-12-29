@@ -201,6 +201,7 @@ extension AppStore {
     /// "Rifallo" e "Usa una foto": cambia solo il soggetto; le frasi restano, le immagini si riscelgono perche' le parti possono essere altre.
     /// `disegna`: lo rifa' il disegnatore dell'AI, da capo.
     func rifaiCreato(_ id: UUID, _ chiave: String, via: SoggettoCreato.Via, mia: Data? = nil, disegna: Bool = false) async {
+        guard RitmoVivo.video != nil else { return await RitmoVivo.$video.withValue(RitmoVivo.nessuno) { await rifaiCreato(id, chiave, via: via, mia: mia, disegna: disegna) } }
         guard busy == nil, let c = cartellaGiro(id), var l = c.lavoro, let vecchio = l.creati?[chiave], vecchio.cosa, let cat = Self.catalogoGiro, let g0 = giro(team) else { return }
         busy = "Rifaccio \(vecchio.nome)"; SchedeGiro.shared.lavoro[id] = busy; SchedeGiro.shared.saltati = []
         if disegna { RitmoVivo.ricomincia() }
@@ -254,6 +255,7 @@ extension AppStore {
 
     /// Il "Rifallo" dei disegni saltati: gli stessi passi di quando si scrive il video, solo per quelli che mancano. Quello che c'e' gia' non si tocca.
     func rifaiSaltati(_ id: UUID) async {
+        guard RitmoVivo.video != nil else { return await RitmoVivo.$video.withValue(RitmoVivo.nessuno) { await rifaiSaltati(id) } }
         guard busy == nil, let c = cartellaGiro(id), var l = c.lavoro, let da = l.saltati, !da.isEmpty, let g0 = giro(team, creati: l.creati, esclusi: l.esclusi ?? []) else { return }
         guard Pittore.pronto else { SchedeGiro.shared.avviso[id] = "Per disegnare serve il disegnatore: si scarica una volta da Impostazioni > Intelligenza artificiale."; return }
         busy = "Rifaccio i disegni saltati"; SchedeGiro.shared.lavoro[id] = busy; SchedeGiro.shared.avviso[id] = nil; SchedeGiro.shared.saltati = []

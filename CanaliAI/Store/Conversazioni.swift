@@ -208,8 +208,9 @@ enum ComandoVeloce: Equatable {
 
 enum Smistamento {
     /// Il primo messaggio che puo' partire. `libera`: nessun lavoro in corso adesso; `tuttoLibero`: nemmeno l'autopilota.
-    static func prossimo(_ coda: [InAttesa], inPausa: Bool, libera: Bool, tuttoLibero: Bool) -> Int? {
-        coda.firstIndex { (!inPausa || $0.dopoPausa == true) && ($0.tuttoLibero == true ? tuttoLibero : libera) }
+    /// `aspettaVideo`: le conversazioni con un video che aspetta il telefono fresco: li' "pubblica" vale per quello, e si fa dopo.
+    static func prossimo(_ coda: [InAttesa], inPausa: Bool, libera: Bool, tuttoLibero: Bool, aspettaVideo: [UUID] = []) -> Int? {
+        coda.firstIndex { !($0.azione?.name == "pubblica" && aspettaVideo.contains($0.conversazione)) && (!inPausa || $0.dopoPausa == true) && ($0.tuttoLibero == true ? tuttoLibero : libera) }
     }
 
     /// "pubblica" si fa subito o aspetta? Aspetta se in questa conversazione c'e' un video in lavorazione o altro in coda:

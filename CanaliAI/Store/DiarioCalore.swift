@@ -54,46 +54,52 @@ struct MisuraVideo: Codable, Equatable, Sendable {
 struct DiarioCalore: Codable, Sendable {
     static let massimo = 40
     private(set) var video: [MisuraVideo] = []
-    /// il video che si sta misurando adesso
+    /// I video che si stanno misurando adesso, dal primo aperto. Possono essere due: uno aspetta che il telefono si raffreddi e intanto se ne scrive un altro. nil = diario di prima.
+    private struct Aperto: Codable { var id: UUID, segno: Date, batteria: Double? }
+    private var aperti: [Aperto]?
+    /// l'ultimo aperto: a lui va quello che non dice di quale video e'
     private(set) var aperto: UUID?
-    private var ultimoSegno: Date?
-    private var ultimaBatteria: Double?
 
-    private mutating func cambia(_ f: (inout MisuraVideo) -> Void) {
-        guard let a = aperto, let i = video.firstIndex(where: { $0.id == a }) else { return }
+    private mutating func cambia(_ id: UUID?, _ f: (inout MisuraVideo) -> Void) {
+        guard let a = id ?? aperto, a == aperto || aperti?.contains(where: { $0.id == a }) == true, let i = video.firstIndex(where: { $0.id == a }) else { return }
         f(&video[i])
     }
+    private mutating func togli(_ id: UUID) {
+        aperti?.removeAll { $0.id == id }
+        aperto = aperti?.last?.id
+    }
 
-    /// Comincia (o riprende, per il rendering) la misura di un video. Quello rimasto aperto resta segnato come interrotto.
+    /// Comincia (o riprende, per il rendering) la misura di un video. Se ce n'e' un altro aperto va avanti anche lui: ognuno si chiude da se'.
     mutating func apri(_ id: UUID, lungo: Bool = false, calore: Calore, batteria: Double?, inCarica: Bool, ora: Date) {
-        if aperto != nil, aperto != id { chiudi(ora: ora, riuscito: false, perche: "e' cominciato un altro video") }
         if let i = video.firstIndex(where: { $0.id == id }) { video[i].interrotto = false; video[i].perche = nil; video[i].fine = nil } else {
             video.append(MisuraVideo(id: id, inizio: ora, lungo: lungo, caloreInizio: calore, caloreFine: calore, caloreMassimo: calore))
             video = Array(video.suffix(Self.massimo))
         }
+        let vivi = Set(video.map(\.id))
+        aperti = (aperti ?? []).filter { $0.id != id && vivi.contains($0.id) } + [Aperto(id: id, segno: ora, batteria: batteria)]
         aperto = id
-        ultimoSegno = ora
-        ultimaBatteria = batteria
-        cambia { $0.inCarica = $0.inCarica || inCarica; if batteria != nil, $0.batteria == nil { $0.batteria = 0 } }
+        cambia(id) { $0.inCarica = $0.inCarica || inCarica; if batteria != nil, $0.batteria == nil { $0.batteria = 0 } }
     }
 
-    /// Il tempo passato dall'ultimo segno va allo stato in cui era il telefono. Un buco lungo (app ferma dietro) non si conta.
-    mutating func segna(calore: Calore, batteria: Double?, inCarica: Bool, ora: Date) {
-        guard aperto != nil else { return }
-        let d = ora.timeIntervalSince(ultimoSegno ?? ora), prima = ultimaBatteria
-        ultimoSegno = ora
-        ultimaBatteria = batteria
-        cambia { v in
-            if d > 0, d < 900 { v.stati[v.caloreFine.rawValue] += d }
-            v.caloreFine = calore
-            v.caloreMassimo = max(v.caloreMassimo, calore)
-            v.inCarica = v.inCarica || inCarica
-            if !inCarica, let a = prima, let b = batteria, a > b { v.batteria = (v.batteria ?? 0) + (a - b) * 100 }
+    /// Il tempo passato dall'ultimo segno va allo stato in cui era il telefono. Un buco lungo (app ferma dietro) non si conta. `id` nil = tutti quelli aperti.
+    /// `fermi`: chi sta solo aspettando non consuma, se intanto lavora un altro.
+    mutating func segna(calore: Calore, batteria: Double?, inCarica: Bool, ora: Date, in id: UUID? = nil, fermi: Set<UUID> = []) {
+        for (k, a) in (aperti ?? []).enumerated() where id == nil || a.id == id {
+            let d = ora.timeIntervalSince(a.segno), fermo = fermi.contains(a.id) && (aperti?.count ?? 0) > 1
+            aperti?[k].segno = ora
+            aperti?[k].batteria = batteria
+            cambia(a.id) { v in
+                if d > 0, d < 900 { v.stati[v.caloreFine.rawValue] += d }
+                v.caloreFine = calore
+                v.caloreMassimo = max(v.caloreMassimo, calore)
+                v.inCarica = v.inCarica || inCarica
+                if !inCarica, !fermo, let a = a.batteria, let b = batteria, a > b { v.batteria = (v.batteria ?? 0) + (a - b) * 100 }
+            }
         }
     }
 
-    mutating func risposta(_ m: MisuraRisposta, modello: String, semplice: Bool = false) {
-        cambia { v in
+    mutating func risposta(_ m: MisuraRisposta, modello: String, semplice: Bool = false, in id: UUID? = nil) {
+        cambia(id) { v in
             v.chiamate += 1
             v.letti += m.tokenDomanda; v.riusati += m.tokenRiusati; v.scritti += m.tokenRisposta
             let riposo = m.secondiRiposo ?? 0
@@ -108,31 +114,31 @@ struct DiarioCalore: Codable, Sendable {
         }
     }
     /// Una risposta di cui si conosce solo il tempo (modelli importati): i token restano "non misurati", non zero.
-    mutating func risposta(secondi: Double, modello: String) {
-        cambia { v in
+    mutating func risposta(secondi: Double, modello: String, in id: UUID? = nil) {
+        cambia(id) { v in
             v.chiamate += 1
             v.secondiAI += max(0, secondi)
             v.modelli[modello, default: .init()].secondiAI += max(0, secondi)
             v.modelli[modello, default: .init()].principali += 1
         }
     }
-    mutating func caricato() { cambia { $0.caricamenti += 1 } }
-    mutating func riposato(_ s: Double) { cambia { $0.secondiRiposo += s } }
-    mutating func rendering(_ s: Double) { cambia { $0.secondiRendering += s } }
+    mutating func caricato(in id: UUID? = nil) { cambia(id) { $0.caricamenti += 1 } }
+    mutating func riposato(_ s: Double, in id: UUID? = nil) { cambia(id) { $0.secondiRiposo += s } }
+    mutating func rendering(_ s: Double, in id: UUID? = nil) { cambia(id) { $0.secondiRendering += s } }
     /// Seconda parte dello stesso video: i conti si sommano.
-    mutating func disegnato(_ quanti: Int = 1) { cambia { $0.disegniFatti = ($0.disegniFatti ?? 0) + quanti } }
-    mutating func saltato(_ perche: String) { cambia { $0.disegniFatti = $0.disegniFatti ?? 0; $0.disegniSaltati = ($0.disegniSaltati ?? [:]).merging([perche: 1], uniquingKeysWith: +) } }
-    mutating func disegno(secondi s: Double) { cambia { $0.secondiDisegno = ($0.secondiDisegno ?? 0) + max(0, s) } }
-    mutating func atteso(_ s: Double) { cambia { $0.secondiAttesa = ($0.secondiAttesa ?? 0) + max(0, s) } }
+    mutating func disegnato(_ quanti: Int = 1, in id: UUID? = nil) { cambia(id) { $0.disegniFatti = ($0.disegniFatti ?? 0) + quanti } }
+    mutating func saltato(_ perche: String, in id: UUID? = nil) { cambia(id) { $0.disegniFatti = $0.disegniFatti ?? 0; $0.disegniSaltati = ($0.disegniSaltati ?? [:]).merging([perche: 1], uniquingKeysWith: +) } }
+    mutating func disegno(secondi s: Double, in id: UUID? = nil) { cambia(id) { $0.secondiDisegno = ($0.secondiDisegno ?? 0) + max(0, s) } }
+    mutating func atteso(_ s: Double, in id: UUID? = nil) { cambia(id) { $0.secondiAttesa = ($0.secondiAttesa ?? 0) + max(0, s) } }
     /// `id`: il video, anche se adesso non e' aperto (l'ha fatto il Mac per conto suo).
     mutating func montato(_ id: UUID, telefono: Int, mac: Int) { if let i = video.firstIndex(where: { $0.id == id }) { video[i].attiTelefono = telefono; video[i].attiMac = mac; if telefono + mac > 0 { video[i].girato = true } } }
 
     /// `disegnati`: 0 se li ha fatti tutti il motore.
-    mutating func posti(_ s: Double, disegnati: Int) { cambia { $0.secondiPosti = ($0.secondiPosti ?? 0) + max(0, s); $0.posti = max($0.posti ?? 0, disegnati) } }
+    mutating func posti(_ s: Double, disegnati: Int, in id: UUID? = nil) { cambia(id) { $0.secondiPosti = ($0.secondiPosti ?? 0) + max(0, s); $0.posti = max($0.posti ?? 0, disegnati) } }
 
     /// `nuovo`: l'id vero del video, che si conosce solo quando e' scritto.
-    mutating func chiudi(ora: Date, riuscito: Bool, nuovo: UUID? = nil, scritto: Bool = false, girato: Bool = false, perche: String? = nil) {
-        cambia { v in
+    mutating func chiudi(ora: Date, riuscito: Bool, nuovo: UUID? = nil, scritto: Bool = false, girato: Bool = false, perche: String? = nil, in id: UUID? = nil) {
+        cambia(id) { v in
             v.fine = ora
             v.interrotto = !riuscito
             v.perche = riuscito ? nil : perche
@@ -140,13 +146,13 @@ struct DiarioCalore: Codable, Sendable {
             v.girato = v.girato || girato
             if let nuovo { v.id = nuovo }
         }
-        aperto = nil; ultimoSegno = nil; ultimaBatteria = nil
+        if let x = id ?? aperto { togli(x) }
     }
 
-    /// All'avvio: un video ancora aperto e' di quando l'app si e' chiusa. Si tiene quello che era misurato, senza inventare il resto.
+    /// All'avvio: chi e' ancora aperto e' di quando l'app si e' chiusa. Si tiene quello che era misurato, senza inventare il resto.
     mutating func riapre() {
-        cambia { $0.interrotto = true; $0.perche = "l'app si e' chiusa" }
-        aperto = nil; ultimoSegno = nil; ultimaBatteria = nil
+        for x in Set((aperti ?? []).map(\.id) + [aperto].compactMap { $0 }) { cambia(x) { $0.interrotto = true; $0.perche = "l'app si e' chiusa" } }
+        aperti = nil; aperto = nil
     }
 
     /// Perche' un video non e' arrivato in fondo, in poche parole fisse: il messaggio vero puo' nominare l'argomento, e nel rapporto non ci va.

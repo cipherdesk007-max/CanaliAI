@@ -130,7 +130,8 @@ private struct MossaRegia {
         guard cat.parte(sog, PianoVideo.resto(fine.parte))?.eventi["allontana"] != nil else { return [] }
         fine.evento = "allontana"; fine.vista.mossa = "esce"
         var out: [Prova] = []
-        if let u = f.immagini.last, camera(u), PianoVideo.nome(u.parte) == PianoVideo.nome(i.parte) {
+        // l'ultima frase parla di una parte precisa: si guarda quella, anche se il voto salirebbe
+        if let u = f.immagini.last, camera(u), PianoVideo.nome(u.parte) == PianoVideo.nome(i.parte), PianoVideo.resto(u.parte) == "insieme" || u.parte == i.parte {
             out.append(.init(scena: cambia(u.id) { $0.parte = fine.parte; $0.evento = fine.evento; $0.vista = fine.vista; $0.nascondi = fine.nascondi; $0.insieme = []; $0.dopo = fine.dopo; $0.etichette = [] }, gusto: 0.2))
         }
         return out

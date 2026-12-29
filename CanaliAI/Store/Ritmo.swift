@@ -119,43 +119,44 @@ struct AttesaFresco: Sendable, Equatable {
     /// Perche' si lavora anche se e' caldo: l'ha chiesto la persona, oppure si e' aspettato troppo.
     enum Insiste: Sendable { case no, persona, tempo }
     enum Fermo: Sendable { case no, critico, caldo, scende }
-    /// Secondi di attesa, tutti insieme, prima di andare avanti piano. Scelta di progetto, non una misura.
+    /// Secondi di attesa a caldo per tutto il video, anche se in mezzo si e' raffreddato: poi si va avanti piano. Scelta di progetto, non una misura.
     static let massimo = 1800.0
     /// Appena sceso a tiepido si riposa ancora un po': ripartendo subito tornerebbe caldo dopo un minuto.
     static let assesta = 60.0
 
+    /// "Vai avanti adesso" vale per tutto il video, "si e' aspettato troppo" solo finche' resta caldo.
     private(set) var insiste = Insiste.no
-    private(set) var attesi = 0.0
+    /// `attesi`: questa volta; `totale`: da quando e' cominciato il lavoro, senza il tempo a critico.
+    private(set) var attesi = 0.0, totale = 0.0
     private var aspetta = false, sceso = 0.0
 
     /// `secondi`: quanti ne sono passati ad aspettare dall'ultima volta (0 = si chiede e basta).
     mutating func guarda(_ c: Calore, _ secondi: Double, massima: Bool = false) -> Fermo {
-        // a critico quello che si era deciso prima non vale piu': quando scende si ricomincia ad aspettare
-        if c == .critico { self = .init(); aspetta = true; return .critico }
-        if c == .normale { self = .init(); return .no }
-        if c == .tiepido {
-            insiste = .no
-            guard aspetta else { attesi = 0; return .no }
-        } else {
+        // a critico quello che si era deciso prima non vale piu'
+        if c == .critico { (insiste, aspetta, attesi, sceso) = (.no, true, 0, 0); return .critico }
+        if insiste == .tempo, c < .caldo { insiste = .no }
+        if c == .caldo {
             sceso = 0
-            if massima || insiste != .no { aspetta = false; return .no }
-            aspetta = true
+            if insiste == .no, totale >= Self.massimo { insiste = .tempo }
+            if !massima, insiste == .no { aspetta = true } else { aspetta = false }
         }
-        attesi += secondi
+        guard aspetta, c != .normale else { (aspetta, attesi, sceso) = (false, 0, 0); return .no }
+        attesi += secondi; totale += secondi
         if c == .tiepido { sceso += secondi }
-        if attesi >= Self.massimo || c == .tiepido && sceso >= Self.assesta { insiste = c == .caldo ? .tempo : .no; aspetta = false; attesi = 0; sceso = 0; return .no }
-        return c == .caldo ? .caldo : .scende
+        guard totale >= Self.massimo || c == .tiepido && sceso >= Self.assesta else { return c == .caldo ? .caldo : .scende }
+        if c == .caldo { insiste = .tempo }
+        (aspetta, attesi, sceso) = (false, 0, 0)
+        return .no
     }
     /// "Vai avanti adesso". A critico non vale.
     mutating func vaiAvanti(_ c: Calore) {
         guard c != .critico else { return }
-        self = .init()
-        if c == .caldo { insiste = .persona }
+        (insiste, aspetta, attesi, sceso) = (.persona, false, 0, 0)
     }
     /// Troppo caldo per un lavoro pesante, senza contare niente.
-    func scotta(_ c: Calore, massima: Bool = false) -> Bool { c == .critico || c == .caldo && !massima && insiste == .no }
+    func scotta(_ c: Calore, massima: Bool = false) -> Bool { c == .critico || c == .caldo && !massima && insiste == .no && totale < Self.massimo }
     /// Si e' aspettato tanto ed e' ancora caldo: solo le cose che contano di piu'. Se l'ha chiesto la persona si fa tutto.
-    func soloIlMeglio(_ c: Calore) -> Bool { c >= .caldo && insiste == .tempo }
+    func soloIlMeglio(_ c: Calore) -> Bool { c >= .caldo && (insiste == .tempo || insiste == .no && totale >= Self.massimo) }
 
     static func frase(_ f: Fermo, attesi: Double, dove: String?) -> String? {
         let punto = dove.map { " Sono qui: \($0)." } ?? ""

@@ -472,6 +472,26 @@ await MainActor.run {
     prova("la voce si sente e i tasti restano", store.sentite == [sc.id] && chat.attivo(m3.tasti!.voci[0], ora(m3)) && chat.attivo(m3.tasti!.voci[1], ora(m3)))
     chat.tocca(m3.id, 1, store: store); chat.tocca(m3.id, 1, store: store); _ = await calma(); await ms(200)
     prova("Fallo: il video si gira e si chiede quando esce", store.projects.first { $0.id == sc.id }?.status == .rendered && ora(m3).tasti?.scelta == "Fallo" && chat.attivo(m3.tasti!.voci[0], ora(m3)) && !chat.attivo(m3.tasti!.voci[1], ora(m3)), ultimi())
+    // telefono caldo: il video aspetta, la chat no
+    store.modifica(sc.id) { $0.status = .draft }; store.scotta = true
+    await ContestoChat.$conversazione.withValue(ai.id) { await store.presentaScheda(sc, chat: chat) }
+    let m4 = chat.messages.last { $0.tasti?.tipo == .scheda }!, saliti = store.caricati.count
+    chat.tocca(m4.id, 1, store: store); await ms(60)
+    prova("Fallo a telefono caldo: aspetta senza occupare la chat", chat.corrente == nil && chat.sospesi.count == 1 && store.projects.first { $0.id == sc.id }?.status == .draft)
+    await MLXEngine.shared.imposta()
+    chat.invia("ciao, come stai?", in: Conversazione.generale, store: store); chat.invia("raccontami una cosa", in: ai.id, store: store); _ = await calma(); await ms(80)
+    prova("intanto risponde, qui e nelle altre conversazioni", testi(Conversazione.generale).last == "ok" && testi(ai.id).last == "ok" && chat.coda.isEmpty, (testi(Conversazione.generale).suffix(2), testi(ai.id).suffix(2)))
+    chat.invia("pubblica", in: ai.id, store: store); await ms(80)
+    prova("\"pubblica\" mentre aspetta: vale per questo video, non per quello di prima", store.caricati.count == saliti, testi(ai.id).suffix(2))
+    chat.coda.map(\.id).forEach(chat.togli)
+    store.scotta = false; _ = await finche { store.projects.first { $0.id == sc.id }?.status == .rendered && chat.sospesi.isEmpty }; await ms(200)
+    prova("raffreddato: il video si gira e si chiede quando esce", store.projects.first { $0.id == sc.id }?.status == .rendered && chat.sospesi.isEmpty && chat.messages.di(ai.id).contains { $0.date >= m4.date && $0.text.hasPrefix("Pronto!") }, testi(ai.id).suffix(3))
+    store.modifica(sc.id) { $0.status = .draft }; store.scotta = true
+    await ContestoChat.$conversazione.withValue(ai.id) { await store.presentaScheda(sc, chat: chat) }
+    chat.tocca(chat.messages.last { $0.tasti?.tipo == .scheda }!.id, 1, store: store); await ms(60)
+    chat.invia("ferma il video", in: ai.id, store: store); _ = await finche { chat.sospesi.isEmpty }; store.scotta = false; await ms(60)
+    prova("ferma il video mentre aspetta: si ferma", chat.sospesi.isEmpty && store.projects.first { $0.id == sc.id }?.status == .draft && store.inRendering == nil, testi(ai.id).suffix(3))
+    store.modifica(sc.id) { $0.status = .rendered }
     // scelte sulle regole e sui diritti
     chat.invia("da adesso niente musica nei video", in: ai.id, store: store); _ = await calma()
     if let q = chat.messages.last(where: { $0.tasti?.tipo == .regole }) { chat.tocca(q.id, 0, store: store); prova("regole: il tasto vale subito", ora(q).tasti?.scelta != nil && ora(q).tasti?.scelta != "") } else { prova("regole: ci sono i tasti", false, ultimi()) }

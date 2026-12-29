@@ -358,6 +358,8 @@ final class AppStore: ObservableObject {
     func createProject(channel: Channel, topic: String?, slot: Int = 0, kind: VideoKind? = nil, extraResearch: String = "", pagine: [LinkReader.Page] = [], guida: String = "", indicazioni: Indicazioni? = nil) async -> VideoProject? {
         // da qui in poi gli agenti seguono le regole di questo canale (Agents/RegoleVive.swift)
         guard RegoleVive.ora == channel.id else { return await RegoleVive.$ora.withValue(channel.id) { await createProject(channel: channel, topic: topic, slot: slot, kind: kind, extraResearch: extraResearch, pagine: pagine, guida: guida, indicazioni: indicazioni) } }
+        // il diario del calore: tempi e attese vanno a questo video anche se intanto ne aspetta un altro
+        guard let misura = RitmoVivo.video else { return await RitmoVivo.$video.withValue(UUID()) { await createProject(channel: channel, topic: topic, slot: slot, kind: kind, extraResearch: extraResearch, pagine: pagine, guida: guida, indicazioni: indicazioni) } }
         // tutti gli argomenti passano di qui: le note di formato e di canale ("(Short ShowGamers)") si tolgono prima di tutto, se no la voce le legge
         let nomi = channels.map(\.title)
         if let t = topic { let p = Indicazioni.senzaNote(t, canali: nomi); if p != t { return await createProject(channel: channel, topic: p, slot: slot, kind: kind, extraResearch: extraResearch, pagine: pagine, guida: guida, indicazioni: indicazioni) } }
@@ -377,7 +379,7 @@ final class AppStore: ObservableObject {
         var channel = regolato(self.channel(channel.id) ?? channel) // sempre la versione piu' recente (lezioni comprese), con le tue regole
         let kind = kind ?? nextKind(for: channel)
         let long = kind == .long
-        RitmoVivo.apri(UUID(), lungo: long, daSolo: autopilotRunning || ModalitaNotte.shared.attiva)   // il diario del calore: quanto costa questo video
+        RitmoVivo.apri(misura, lungo: long, daSolo: autopilotRunning || ModalitaNotte.shared.attiva)   // il diario del calore: quanto costa questo video
         defer { RitmoVivo.chiudi(riuscito: scritto != nil, nuovo: scritto, scritto: scritto != nil, perche: scritto != nil ? nil : DiarioCalore.perche(fermato: Task.isCancelled, detto: createFailure)) }
         let mine = projects.filter { $0.channelId == channel.id }
         // il video da imitare e' dello stesso tipo (uno Short insegna agli Short, un lungo ai lunghi)
@@ -736,12 +738,26 @@ final class AppStore: ObservableObject {
         return true
     }
 
+    /// L'attesa prima di voce e figure. Chi ha chiesto il video in chat intanto puo' scrivere altro. Col Mac al lavoro il telefono caldo non fa aspettare.
+    func primaDelVideo(colMac: Bool) async throws {
+        let inizio = Date(), libera = busy == nil
+        if RitmoVivo.impedimento != nil || !colMac && RitmoVivo.scotta { ChatStore.shared.lasciaCorrere() }
+        repeat {
+            // mentre si aspettava puo' essere cominciato un altro lavoro: uno alla volta
+            while libera, busy != nil {
+                try await Task.sleep(nanoseconds: 1_000_000_000)
+                if RitmoVivo.fermata(da: inizio) { throw CancellationError() }
+            }
+            if colMac { try await RitmoVivo.pronto() } else { try await RitmoVivo.fresco("comincio il video") }
+        } while libera && busy != nil
+    }
+
     private func rendi(_ project: VideoProject) async {
         // se l'app e' uscita dal primo piano a meta' video (schermo bloccato, telefonata), al ritorno si rifa' da solo
         var aVuoto = 0
         while aVuoto < 3 {
             let uscite = PrimoPiano.uscite, fuori = PrimoPiano.fuori
-            await renderUnaVolta(project)
+            await RitmoVivo.$video.withValue(project.id) { await renderUnaVolta(project) }
             guard projects.first(where: { $0.id == project.id })?.status == .failed, PrimoPiano.uscite != uscite, !Task.isCancelled else { return }
             log("Rendering", "l'app non era davanti: rifaccio il video appena torna")
             if PrimoPiano.fuori == fuori { aVuoto += 1 }       // le tue uscite non contano
@@ -780,7 +796,7 @@ final class AppStore: ObservableObject {
             RitmoVivo.chiudi(riuscito: ok, girato: ok, perche: ok ? nil : DiarioCalore.perche(fermato: fermato || Task.isCancelled, detto: ora?.lastError))
         }
         // col Mac al lavoro il telefono caldo non lo fa aspettare: gli atti li prende lui
-        do { if Insieme.shared.puoFarlo(giro: false) { try await RitmoVivo.pronto() } else { try await RitmoVivo.fresco("comincio il video") } } catch { fermato = true; return }
+        do { try await primaDelVideo(colMac: Insieme.shared.puoFarlo(giro: false)) } catch { fermato = true; return }
         // l'attesa puo' durare minuti: intanto il video puo' essere stato cambiato o cancellato
         guard let ora = projects.first(where: { $0.id == p.id }) else { return }
         if ora != project { guard let q = prepared(ora, channel: channel) else { return }; p = await conImmagini(q) }

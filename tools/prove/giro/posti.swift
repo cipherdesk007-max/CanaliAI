@@ -176,8 +176,7 @@ func provaPosti() async {
             r = try await banco { _, _ in bg }.riempi(r, cosa: [], seme: 5)
             ok("rifatto a telefono fresco: si disegnano solo quelli che mancavano", quante(r).count == 3 && B.testi.map(\.count) == [2] && r.disegnati == true, "\(B.testi.map(\.count))")
             // si scalda mentre disegna: il Pittore ne torna di meno
-            final class Fuoco: @unchecked Sendable { var caldo = false }; let C = Fuoco()
-            h = banco { _, _ in bg }; h.quanti = { F.quanti(ancoraCaldo: C.caldo) }; h.disegna = { t, _ in C.caldo = true; B.testi.append(t); return [Data([0, 0])] }; h.saltato = { d, p in B.note.append("SALTATO \(d) \(p.rawValue)") }
+            h = banco { _, _ in bg }; h.quanti = { F.quanti(ancoraCaldo: false) }; h.disegna = { t, _ in B.testi.append(t); throw FermatoDalCaldo(foto: [Data([0, 0])]) }; h.saltato = { d, p in B.note.append("SALTATO \(d) \(p.rawValue)") }
             r = try await h.riempi(tre, cosa: [], seme: 5)
             ok("caldo a meta': quello fatto resta, gli altri non si ridisegnano", quante(r) == ["P1"] && B.testi.count == 1 && r.disegnati == nil && B.note.filter { $0.hasPrefix("SALTATO") }.count == 2, "\(quante(r)) \(B.testi.count) \(B.note)")
         }

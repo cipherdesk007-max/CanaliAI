@@ -138,6 +138,8 @@ extension Giro {
             guard let k = p.lastIndex(where: { ["di", "del", "dello", "della", "dell", "dei", "degli", "delle", "d"].contains($0) }), k > 0 else { return true }
             return p[k - 1].range(of: #"^(?:piu|meno|fatt[oaie]|pien[oaie]|compost[oaie]|format[oaie]|copert[oaie]|ricopert[oaie]|rivestit[oaie]|tipo|forma|specie|sorta)$"#, options: .regularExpression) == nil
         }
+        /// Si parla proprio di quella cosa, e non di un posto o di un materiale: "a terra", "sotto terra", "di ferro", "in mare" sono modi di dire, senza articolo. Con l'articolo ("sulla Terra", "il ferro") e' lei.
+        func nominata(_ i: Int) -> Bool { vera(i) && !(i > 0 && ["a", "d", "di", "da", "in", "per", "sotto", "sopra", "su", "con", "verso", "contro", "raso"].contains(w[i - 1])) }
         /// Fa lei la cosa? Niente preposizione davanti: "le slitte portano" si', "con le slitte" no.
         func soggetto(_ i: Int) -> Bool { !w[max(0, i - 2)..<i].contains { Self.preposizioni.contains($0) } }
         /// "Le ali dell'ape": le ali sono dell'ape, non dell'altra cosa che ha le ali.

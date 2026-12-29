@@ -226,7 +226,10 @@ enum Keychain {
         let t = Task { await rendi(p) }; inRendering = t
         await withTaskCancellationHandler { await t.value } onCancel: { t.cancel() }; inRendering = nil
     }
+    /// Il telefono e' caldo: prima di cominciare si aspetta (AppStore.primaDelVideo).
+    var scotta = false
     func rendi(_ p: VideoProject) async {
+        if scotta { ChatStore.shared.lasciaCorrere(); while scotta, !Task.isCancelled { try? await Task.sleep(nanoseconds: 5_000_000) }; if Task.isCancelled { return } }
         let s = ChatStore.shared.apri(.rendering, "Video", canale: p.channelId, progetto: p.id)
         busy = "Faccio il video: \(p.youtubeTitle)"; progress = 0.43; defer { busy = nil }
         await MLXEngine.shared.turno.entraSempre(); defer { MLXEngine.shared.turno.esci() }
