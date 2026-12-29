@@ -340,3 +340,9 @@ A2 | stanza | giorno | metallo | metal kitchen with stainless steel fridge | una
 A3 | stanza | giorno | metallo | metal kitchen with stainless steel fridge | una cucina in metallo con frigorifero in acciaio
 A4 | stanza | giorno | metallo | metal kitchen with stainless steel fridge | una cucina in metallo con frigorifero in acciaio
 COSA: frigorifero = refrigerator
+
+=== Riparatore | a98f575dde61edf6 | creato_compressore = un compressore - creato_compressore.insieme (un compressore): allinea
+I10) frigorifero | schema.p2 | propaga | prima: prima: frigorifero dentro tubo, calore esce | dopo: frigorifero dentro tubo, calore esce | medio
+
+=== Riparatore | bb1b228f6d293b44 | creato_compressore = un compressore - creato_compressore.insieme (un compressore): allinea
+I10) frigorifero | schema.p2 | propaga | prima: frigorifero dentro tubo, calore entra | dopo: frigorifero dentro tubo, calore entra | medio
