@@ -3,8 +3,9 @@ import Foundation
 struct TempoInPiu { init(_ s: String) {}; func fine() {} }
 enum PrimoPiano { nonisolated(unsafe) static var vivaDietro = false; static var davanti = true }
 struct GoogleAuth { static let shared = GoogleAuth(); func accessToken(for c: Channel) async throws -> String { "t" } }
-enum YouTubeAPI {
-    nonisolated(unsafe) static var caricati: [String] = [], secondi = 0.3, rotto = false
+// sul filo principale: due caricamenti insieme scrivevano lo stesso elenco da due fili, e ogni tanto la prova cadeva
+@MainActor enum YouTubeAPI {
+    static var caricati: [String] = [], secondi = 0.3, rotto = false
     static func upload(file: URL, project: VideoProject, channel: Channel, token: String, progress: @escaping @Sendable (Double) -> Void) async throws -> String {
         try await Task.sleep(nanoseconds: UInt64(secondi * 1e9))
         if rotto { throw URLError(.timedOut) }
