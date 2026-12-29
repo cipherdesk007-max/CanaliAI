@@ -15,7 +15,7 @@ func dice(_ s: Scontorno) -> String { String(format: "area %.2f bordi %d unico %
 func chiave(_ d: FiguraGenerata.Difetto) -> String { String(describing: d).components(separatedBy: "(")[0] }
 do {
     if A[1] == "fondali" {
-        let P = try JSONDecoder().decode([Posto].self, from: Data(contentsOf: u("posti.json"))), T = P.map { A[2] == "a" ? Fondale.a($0) : Fondale.b($0) }
+        let P = try JSONDecoder().decode([Posto].self, from: Data(contentsOf: u("posti.json"))), T = P.map { A[2] == "a" ? Fondale.a($0) : A[2] == "b" ? Fondale.b($0) : Fondale.c($0) }
         for (p, t) in zip(P, T) { print("FRASE", dove, p.id, "|", t) }
         for (p, d) in zip(P, try await disegna(T, Fondale.largo, Fondale.alto, 7)) {
             try d.write(to: u("\(dove)/\(p.id).png"))

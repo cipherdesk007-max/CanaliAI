@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 100
     strategy:
       fail-fast: false
-      matrix: {che: ["fondali a", "fondali b"]}
+      matrix: {che: ["fondali c", "figure"]}
     name: ${{ matrix.che }}
     steps:
       - uses: actions/checkout@v4
@@ -30,4 +30,4 @@ jobs:
         run: r/posti ${{ matrix.che }}
       - name: Immagini
         if: always()
-        run: for d in fondali-a fondali-b figure; do if [ -d $d ]; then w/bin/python mostra.py $d; fi; done
+        run: for d in fondali-a fondali-b fondali-c figure; do if [ -d $d ]; then w/bin/python mostra.py $d; fi; done

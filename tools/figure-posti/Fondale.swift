@@ -34,4 +34,9 @@ enum Fondale {
     static func b(_ p: Posto) -> String {
         "Cinematic wide-angle establishing shot of \(luogo(p)), low camera, \(luce(p))\(orizzonte(p)). Foreground: \(sotto(p)). Middle and far distance: rich detail fading into atmospheric haze. Volumetric light, vivid saturated colors, sharp realistic textures, film still."
     }
+    /// C: le tre distanze e la macchina bassa di B con lo stile 3D pulito di A: "film still" e la nebbia di B avevano portato grana, bianchi bruciati e una sagoma di persona.
+    static func c(_ p: Posto) -> String {
+        let capo = p.tipo == "dentro" ? "Wide view of \(luogo(p))" : p.tipo == "stanza" ? "Wide view of an empty spacious \(p.inglese)" : "Wide view of a vast deserted \(p.inglese)"
+        return "\(capo), low camera, \(luce(p))\(orizzonte(p)). Foreground: \(sotto(p)). Middle and far distance: rich crisp detail in clear air. \(stile), vivid saturated colors, vertical composition."
+    }
 }
