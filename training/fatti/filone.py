@@ -65,7 +65,7 @@ def tema(t):
         r['catena'], r['catena_ok'] = catena(g)
         if r['catena_ok']: break
     if not r['catena_ok']: r['fermo'] = 'catena'; return r   # da una catena sbagliata non nasce un copione buono
-    return copione(t, r, range(int(os.environ.get('TENTATIVI', 2))))
+    return copione(t, r, range(int(os.environ.get('TENTATIVI', 4))))
 def copione(t, r, giri):
     """Dalla catena buona al copione; lascia anche gli esempi per Controllore e Riparatore."""
     cat = r['catena']; passi_ = len(N.leggi_catena(cat, t)[1]); prev = dif = None; r.setdefault('giri', [])
@@ -116,16 +116,22 @@ def finestre(v):
             F = F + P[j]; t = ' '.join(f[1] for f in F)
             if len(F) > 14 or len(t) > 1700: break
             n = sum(bool(FS.CAUSA.search(f[1])) for f in F)
-            if len(F) >= 5 and n >= 3: out.append((n / len(F) ** 0.5, i, j, F))
+            if len(F) >= 5 and n >= 2: out.append((n / len(F) ** 0.5, i, j, F))
     out.sort(key=lambda x: -x[0]); scelti = []
     for x in out:
         if all(x[2] < y[1] or x[1] > y[2] for y in scelti): scelti.append(x)
     return scelti[:3]
-def paragrafi():
+def nomi():
+    """Altri titoli di voci, quando quelli che ci sono finiscono: un giro per argomento."""
+    cat = M.CAT + [c for c in D.CAT2 if c not in M.CAT]; giri = int(os.environ.get('GIRI', 0)); da = 100 if os.environ.get('COLAB') else 10
+    R = corri('nomi', [(f'{c}#{s_}', (c, s_)) for s_ in range(da, da + giri) for c in cat], lambda x: dict(o=ask((M.NOTO, f"Scrivi 30 nomi di cose su questo tema: {x[0]}. Cose che tutti conoscono e che succedono o funzionano per un motivo curioso. Nomi come i titoli di un'enciclopedia, una o due parole: per esempio Geyser, Frizione, Ragnatela. Mai domande, mai frasi. Uno per riga, senza numeri."), 220, 0.9, x[1])))
+    return [l for r in R.values() for l in r.get('o', '').split('\n')]
+def paragrafi(lotto=10 ** 9):
     """Dalle fonti alle domande: prima il paragrafo che spiega qualcosa, poi la domanda che la gente si farebbe. Con le domande scritte a mente l'80% non trovava una fonte (29/12: 76 su 95)."""
-    V = [v for v, *_ in J('voci', [])] + [v for o in J('voci_nomi', {}).values() for l in o.split('\n') if (v := FS.trova(re.sub(r'^[\s\d.\-*•]+', '', l)))]
+    V = [v for v, *_ in J('voci', [])] + [v for l in [l for o in J('voci_nomi', {}).values() for l in o.split('\n')] + nomi() if (v := FS.trova(re.sub(r'^[\s\d.\-*•]+', '', l)))]
     V += [v for r in leggi('temi').values() for v in r.get('voci', [])]; FS.trova('Marea'); usate = {f[0] for t in D.V1 for f in t['facts']}
-    V = [v for v in dict.fromkeys(V) if v in FS._ix and v not in D.ESAMI_V and v not in usate]; X = [(v, w) for v in V if (w := finestre(v))]; X.sort(key=lambda x: -x[1][0][0]); print(len(V), 'voci,', len(X), 'con paragrafi che spiegano', flush=True)
+    V = [v for v in dict.fromkeys(V) if v in FS._ix and v not in D.ESAMI_V and v not in usate]; X = [(v, w) for v in V if (w := finestre(v))]; X.sort(key=lambda x: -x[1][0][0]); X = X[1::2] + X[::2] if os.environ.get('COLAB') else X[::2] + X[1::2]   # le due macchine cominciano da meta' diverse
+    fatti = leggi('paragrafi'); X = [x for x in X if x[0] not in fatti][:lotto]; print(len(V), 'voci,', len(X), 'con paragrafi che spiegano da guardare in questo lotto', flush=True)
     def one(x):
         v, w = x; o = ask((M.NOTO, f"Voce: {v}\n\n" + '\n\n'.join(f'[{k}] ' + ' '.join(f[1] for f in y[3]) for k, y in enumerate(w, 1)) + "\n\nScegli il brano che spiega meglio, dall'inizio alla fine, perché succede o come funziona una cosa che incuriosisce una persona qualunque. Scrivi la domanda a cui quel brano da solo risponde per intero: da 4 a 11 parole, semplici, comincia con Perché o Come, nomina la cosa, chiede una cosa sola. Niente termini tecnici che la gente non usa.\nUna riga sola: numero del brano | domanda\nSe nessun brano spiega una cosa così scrivi: NESSUNO"), 40, 0)
         m = re.search(r'\[?(\d)\]?\s*\|\s*((?:Perché|Come)\b[^\n?]+)', o); r = dict(o=o)
@@ -135,7 +141,7 @@ def paragrafi():
         if not ask(FS.basta(q, [f[1] for f in F]), 4, 0).strip().upper().startswith('S'): return dict(r, no='non basta')
         return dict(r, ok=True, q=q, voci=[v], pronti=F)
     corri('paragrafi', [(x[0], x) for x in X], one); R = [r for r in leggi('paragrafi').values() if r.get('ok')]; visti = {q for x in leggi('scelte_par').values() for q in x['L']}; Q = [r['q'] for r in R if r['q'] not in visti]; g = [Q[i:i + 15] for i in range(0, len(Q), 15)]
-    corri('scelte_par', [(x[0], x) for x in g], giudica); print(len(R), 'domande,', len(da_paragrafi()), 'scelte')
+    corri('scelte_par', [(x[0], x) for x in g], giudica); print(len(R), 'domande,', len(da_paragrafi()), 'scelte', flush=True); return len(X)
 def da_paragrafi():
     ok = set(scelte_('scelte_par')); out = {}
     for r in leggi('paragrafi').values():
@@ -169,7 +175,9 @@ def quesiti():
     W('quesiti', Q); print(len(Q), 'domande diverse')
     scelta()
 def domande_():
-    V = da_paragrafi(); V += [dict(id=q) for q in scelte_() if q not in {v['id'] for v in V}]; return V if os.environ.get('COLAB') else V + [t for t in J('domande', []) if t['id'] not in {v['id'] for v in V}]
+    V = da_paragrafi()
+    if not os.environ.get('A_MENTE'): return V   # le domande scritte a mente rendono la meta'
+    V += [dict(id=q) for q in scelte_() if q not in {v['id'] for v in V}]; return V if os.environ.get('COLAB') else V + [t for t in J('domande', []) if t['id'] not in {v['id'] for v in V}]
 def tutti_temi():
     """Con le fonti: quelli di v1, quelli lavorati qui, e in fondo le domande vecchie."""
     return {**{t['id']: pulito(t) for t in D.V1 + J('domande', [])}, **{k: r['tema'] for k, r in leggi('temi').items() if 'tema' in r}}
@@ -242,12 +250,13 @@ def conta():
     print('TEMI', n, {k: f'{v[0]} ({v[1] / v[0]:.0f} s)' for k, v in f.items()}); print('CONTO', {k: f'{v}/{META[k]}' for k, v in c.items()}, flush=True)
 def tutto():
     """Prima i copioni, finche' bastano o finisce il tempo. Il resto dopo, e solo quello che manca."""
-    if len(J('quesiti', [])) < 400: quesiti()
     while time.time() < fine:
-        temi(); c, X = conteggi()
+        n = paragrafi(45); temi(); c, X = conteggi()
         if c['autore'] >= META['autore'] or time.time() > fine: break
-        os.environ['GIRI'] = str(int(os.environ.get('GIRI', 6)) + 4); n = len(J('quesiti')); quesiti()
-        if len(J('quesiti')) < n + 20: break
+        if not n:   # voci finite: se ne cercano altre
+            g = int(os.environ.get('GIRI', 0)) + 1
+            if g > 12: break
+            os.environ['GIRI'] = str(g)
     for f in (passi, porta, chat):
         if time.time() < fine: f()
     doppioni(); monta(); conta()

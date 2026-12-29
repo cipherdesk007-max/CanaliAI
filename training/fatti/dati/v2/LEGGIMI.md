@@ -19,3 +19,7 @@ Il proprietario lavora una fase alla volta: prima si finisce l'app. Questa e' la
 Copioni nuovi: 26 prove su 17 domande diverse, in tre giri con controlli via via corretti: passati 0 su 8, 1 su 8, 4 su 10. Dei 5 passati ne restano 2: due tolti alla lettura perche' ripetitivi (finestre, api), uno buono (cuore) tolto per sbaglio mio e da rifare. Il controllo delle ripetizioni, aggiunto per ultimo, non ha ancora finito un copione. Restano 139 domande non provate su 156.
 
 **Per ripartire**: `/home/user/work/v2.sh` se la macchina c'e' ancora; se no riscaricare maestro e Wikipedia, copiare `grezzi/` nella cartella di lavoro (`CART`) e lanciare i passi nell'ordine: copioni, catene, catene2, porta, passi, chat, monta. Un posto solo nel server e `--cache-ram 0`: con due il 35B esce dalla memoria e va molto piu' piano.
+
+## Aggiornamento 29/12, pomeriggio
+`locale/` e' la copia del lavoro in corso di `filone.py` (temi finiti, paragrafi, domande scelte, copioni tolti a mano in `letti_no.json`): non sono ancora dati da addestrare. `train.jsonl` e `dev.jsonl` qui accanto sono vecchi e vanno rifatti con `monta`.
+Si parte dal paragrafo che spiega e poi si scrive la domanda: con le domande scritte a mente 76 su 95 non trovavano una fonte. Un tema con la catena buona ha fino a quattro tentativi di copione. Misura: 11 copioni accettati su 112 temi, 4 poi tolti alla lettura.
