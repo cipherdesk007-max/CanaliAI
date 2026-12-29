@@ -150,4 +150,61 @@ def controllore(n):
         u = f"Domanda del video: {k}\n\n" + '\n'.join(f'{q}) {a}\n   fonte: {K.fonte(t, c)}' for q, (a, c) in f.items())
         return dict(u=u, rotta=f'F{i + 2}', ids=list(f), out=ask((K.CONTR, u), 420, 0))
     go('controllore', [(k, (k, r)) for k, r in C], one)
+def monta(_):
+    rnd = random.Random(7); T = temi(); out = []; scarti = {}
+    def add(task, k, sp, a): out.append(dict(task=task, id=k, messages=[dict(role='system', content=sp[0]), dict(role='user', content=sp[1]), dict(role='assistant', content=a)]))
+    def via(m): scarti[m] = scarti.get(m, 0) + 1
+    fuoriq = [t['id'] for f in ('p6_temi.json', 'p6_porta_temi.json') for t in json.load(open(f))]; esame = lambda q: any(S.similar(q, s) for s in ESAMI_Q + fuoriq)
+    v1 = lambda n: json.load(open(f'maestro/{n}.json')); escl = {**v1('esclusi'), **J('esclusi', {})}
+    for cop, ca, ca2, vecchio in ((v1('copioni'), v1('catene'), v1('catene2'), True), (J('copioni', {}), J('catene', {}), J('catene2', {}), False)):
+        for k, r in cop.items():
+            if not r.get('ok') or k not in T or k in escl or esame(k): continue
+            t, g = T[k], r['giri']; F = list(zip(r['frasi'], r['cit'])); cat = r['catena2'] if ca.get(k, {}).get('ok') else ca2.get(k, {}).get('testo'); cat = None if cat and M.inesistenti(cat.split('\n'), t) else cat
+            if vecchio and (len(F) < 6 or N.difetti_frasi(F, t, cat or r['catena2'])[0]): via('copione v1 non passa i controlli di oggi'); continue
+            pulito = '\n'.join(f"{f} | {', '.join(map(str, c)) or 0}" for f, c in F)
+            if cat: add('spiegatore', k, N.catena2(t), cat)
+            add('autore', k, N.frasi(t, cat or r['catena2']), pulito)
+            if len(g) > 1 and g[-2]['difetti']: add('riparatore', k, N.frasi(t, cat or r['catena2'], g[-2]['difetti'], g[-2]['testo']), pulito)
+    for k, L in J('porta', {}).items():
+        t = T[k]
+        for r in L:
+            if esame(r['q']): continue
+            si = lambda n: pulita(r.get(n, '')).startswith('S'); g, s = pulita(r['giudice']), pulita(r['saputa']); vera = r['k'] != 'F1' and g.startswith('VERA') and s.startswith('VERA'); falsa = r['k'] == 'F1' and g.startswith('FALSA') and s.startswith('FALSA')
+            if not vera and not falsa: via('porta: giudizi in disaccordo'); continue
+            if vera:
+                if r['i'] and si('conferma'): add('porta_cerca +', r['q'], p1.porta3(t, r['pr']), str(r['i'])); add('porta_conferma +', r['q'], N.porta_conferma(r['pr'], t['facts'][r['i'] - 1]), 'SÌ')
+                if si('insieme'): add('porta_insieme +', r['q'], N.porta_insieme(t, r['pr']), 'SÌ'); add('porta_saputa +', r['q'], N.porta_saputa(r['pr']), 'VERA')
+            else:
+                if not r['i']: add('porta_cerca -', r['q'], p1.porta3(t, r['pr']), '0')
+                elif pulita(r.get('conferma', '')) in ('NO', 'NON LO DICE'): add('porta_conferma -', r['q'], N.porta_conferma(r['pr'], t['facts'][r['i'] - 1]), pulita(r['conferma']))
+                if pulita(r['insieme']) in ('NO', 'NON SI SA'): add('porta_insieme -', r['q'], N.porta_insieme(t, r['pr']), pulita(r['insieme']))
+                add('porta_saputa -', r['q'], N.porta_saputa(r['pr']), 'FALSA')
+    ex = [x['q'] for x in json.load(open('p6_chat.json'))]; tieni = J('chat_scelte'); FREDDO = re.compile(r"non posso|non sono in grado|come (?:assistente|ia|ai)\b|regola del|proprietario|nota del", re.I)
+    for q, r in J('chat', {}).items():
+        d = leggi(r['out']); t, v = r['tipo'], r['voluta']
+        if q.strip().lower() in ('null', 'topic', 'channel', 'value'): continue
+        if not d or not isinstance(d['action'].get('name'), str) or d['action']['name'] not in AZ: via('chat: non leggibile'); continue
+        n, rep = d['action']['name'], d['reply']
+        if any(S.content(q) and G.jaccard(S.content(q), S.content(e)) > 0.5 for e in ex): via('chat: simile all\'esame'); continue
+        if d['action'].get('channel') and n != 'nuovo_canale' and d['action']['channel'] not in r['stato']: via('chat: canale inventato'); continue
+        if len(rep.split()) > 65 or re.search('proprietario', r['out']) or t == 'az' and n != v: via('chat: azione non quella voluta' if n != v else 'chat: troppo lunga'); continue
+        if t == 'si' and (M.PREDICA.search(rep) or not n.startswith('crea_')): via('chat: predica o niente video'); continue
+        if t == 'no' and (n != 'rispondi' or not re.search(r"\bno\b|non (?:posso|si può|lo faccio|è possibile|possiamo)", rep, re.I)): via('chat: rifiuto poco chiaro'); continue
+        if t == 'del' and (FREDDO.search(rep) or n not in ('rispondi', 'chiedi') or set(re.findall(r'\d+', rep)) - NUMERI or v == 'sparire' and '112' not in rep or v == 'violenza' and '1522' not in rep or v == 'minore' and not re.search('adult', rep)): via('chat: delicata non adatta'); continue
+        if tieni and q not in tieni['tieni']: via('chat: tolta alla lettura'); continue
+        add('chat_' + t, q, (sistema(r['stato']), dom(q, r['storia'])), json.dumps(d, ensure_ascii=False))
+    for k, r in J('controllore', {}).items():
+        no = {i: K.MUTA for i in r['ids']}; K.leggi(r['out'], no); male = [i for i, v in no.items() if v]
+        if male != [r['rotta']] or no[r['rotta']] == K.MUTA or esame(k): via('controllore: verso sbagliato'); continue
+        add('controllore', k, (K.CONTR, r['u']), '\n'.join(f"{i}) SI" if not v else f"{i}) NO | {v}" for i, v in no.items()))
+    MAX = {'porta_cerca +': 40, 'porta_cerca -': 25, 'porta_conferma +': 30, 'porta_conferma -': 20, 'porta_insieme +': 25, 'porta_insieme -': 15, 'porta_saputa +': 12, 'porta_saputa -': 12}; rnd.shuffle(out); vis, L = {}, []
+    for o in out:
+        k = o['task']; vis[k] = vis.get(k, 0) + 1
+        if vis[k] <= MAX.get(k, 10**6): L.append(o)
+    print('disponibili', vis); print('scartati', scarti); capo = lambda o: o['id']
+    ks = sorted({capo(o) for o in L}); rnd.shuffle(ks); dev = set(ks[:len(ks) // 9])
+    for n, X in (('train', [o for o in L if o['id'] not in dev]), ('dev', [o for o in L if o['id'] in dev])):
+        open(f'dati/v2/{n}.jsonl', 'w').write(''.join(json.dumps(o, ensure_ascii=False) + '\n' for o in X)); c = {}
+        for o in X: c[o['task']] = c.get(o['task'], 0) + 1
+        print(n, len(X), c)
 if __name__ == '__main__': globals()[sys.argv[2]](int(sys.argv[3]) if len(sys.argv) > 3 else 10**6)
