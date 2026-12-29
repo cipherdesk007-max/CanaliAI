@@ -115,12 +115,12 @@ SI
 === Controllore | 6aba56be9382f655 | Domanda del video: Come fa un'ape a volare? Frase: Poi l'ape porta il polline sulle zampe
 SI
 
-=== Immagini | 9f7ced5d55464170 | Domanda del video: Come fa un'ape a volare? F5) Dentro il torace i muscoli tirano e lascia
-
-
 === Scenografo | 845f884a98334f7e | Un video spiega: "Come fa un'ape a volare?" E' diviso in 4 pezzi: A1: Come fa un'ape a vol
 A1 | cielo | giorno | aria | blue sky with flying bee | un cielo azzurro con un'ape che vola
 A2 | cielo | giorno | aria | blue sky with flying bee | un cielo azzurro con un'ape che vola
 A3 | cielo | giorno | aria | blue sky with flying bee | un cielo azzurro con un'ape che vola
 A4 | terra | giorno | erba | green field with flowers | un prato verde con fiori
 COSA: come fa un'ape a volare = how a bee flies
+
+=== Immagini | dbb0ec5619639064 | Domanda del video: Come fa un'ape a volare? La voce dice: Dentro il torace i muscoli tiran
+1

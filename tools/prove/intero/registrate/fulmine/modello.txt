@@ -41,74 +41,6 @@ Quando la carica è troppa, una scarica scende dalla nuvola verso il suolo. | 5
 Il fulmine scalda l'aria fino a circa 30000 gradi. | 6
 L'aria caldissima si allarga di colpo, e si sente il tuono. | 7
 
-=== Controllore | eeaa2be09a4a9a64 | Domanda del video: Come nasce un fulmine? F2) Dentro la nuvola il vento spinge in alto i c
-F2) SI
-F3) SI
-F5) SI
-F7) SI
-F8) SI
-
-=== Immagini | e67d691014ae01bf | Un video spiega: "Come nasce un fulmine?" Sullo schermo c'e' gia': una nuvola sopra il mar
-1 | grandine
-1 | ghiaccio
-
-=== Scultore | b0e367a9efcf6695 | Che cos'e': ghiaccio? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'alt
-1
-
-=== Scultore | 1cb7cff0d18aba78 | Che cos'e': grandine? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'alt
-1
-
-=== Scultore | 73e7d606abb8cfb0 | Un video spiega: "Come nasce un fulmine?" Mentre si vede la figura, la voce dice: "Il ghia
-CAPIRE: com'e' fatta
-PARTI: corpo
-PARTI IN INGLESE: main body
-
-=== Scultore | 96cc0f2f58fbeed1 | A video explains: "Come nasce un fulmine?" The narrator says: "Il ghiaccio e la grandine s
-NAME: ice
-COLOUR: natural colours
-
-=== Scultore | c0edbd85d4bafc08 | A video explains: "Come nasce un fulmine?" The picture shows one ice. For each part write
-1. main body | natural | the whole shape
-
-=== Scultore | 9b689c5de33e9233 | The main body of a ice (the whole shape): is it on the outside, or hidden inside? Answer O
-OUTSIDE
-
-=== Scultore | 1b30dcc171338b6a | Un video spiega: "Come nasce un fulmine?" Mentre si vede la figura, la voce dice: "Il ghia
-CAPIRE: com'e' fatta
-PARTI: corpo
-PARTI IN INGLESE: main body
-
-=== Scultore | ead5392409da0568 | A video explains: "Come nasce un fulmine?" The narrator says: "Il ghiaccio e la grandine s
-NAME: hail
-COLOUR: natural colours
-
-=== Scultore | 40d047ec4172facd | A video explains: "Come nasce un fulmine?" The picture shows one hail. For each part write
-1. main body | natural | the whole shape
-
-=== Scultore | 747990503adb5f58 | The main body of a hail (the whole shape): is it on the outside, or hidden inside? Answer
-OUTSIDE
-
-=== Occhio | dc4c12c7d9415896 | What is shown in this image? Answer only with the English name of the thing, one or two wo
-ice
-
-=== Occhio | a7cc3231afd9c3bc | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
-1. ghiaccio
-2. SI
-3. SI
-4. NO
-
-=== Occhio | bfd8befa40a03c82 | Oltre a un ghiaccio, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'omb
-NO
-
-=== Occhio | dc12c21dedc95d77 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
-NO
-
-=== Occhio | 21b2fd41a3672875 | Questa foto mostra un ghiaccio. Trova queste sue parti: corpo. Salta quelle che non si ved
-[]
-
-=== Occhio | 9c4fe1959f84d871 | What is shown in this image? Answer only with the English name of the thing, one or two wo
-white ball
-
 === Scenografo | 81ee624cd3571197 | Un video spiega: "Come nasce un fulmine?" E' diviso in 4 pezzi: A1: Come nasce un fulmine?
 A1 | cielo | giorno | nessuna | clear blue sky | cielo azzurro
 A2 | cielo | giorno | nessuna | clear blue sky | cielo azzurro
@@ -116,11 +48,20 @@ A3 | cielo | giorno | nessuna | clear blue sky | cielo azzurro
 A4 | terra | giorno | erba | green grassy field | campo erboso
 COSA: fulmine = lightning
 
-=== Occhio | a03a122ccf4f9823 | Che cosa si vede in questa immagine? Rispondi solo col nome della cosa in italiano, una o
-palla bianca
+=== Controllore | 3dc7d54b55523a1b | Domanda del video: Come nasce un fulmine? Frase: Dentro la nuvola il vento spinge in alto
+SI
 
-=== Occhio | 9c4fe1959f84d871 | What is shown in this image? Answer only with the English name of the thing, one or two wo
-white ball
+=== Controllore | 0b5668a4eeca1132 | Domanda del video: Come nasce un fulmine? Frase: Il ghiaccio e la grandine si scontrano, e
+SI
 
-=== Occhio | a03a122ccf4f9823 | Che cosa si vede in questa immagine? Rispondi solo col nome della cosa in italiano, una o
-palla bianca
+=== Controllore | 6e00cc93a20361ee | Domanda del video: Come nasce un fulmine? Frase: Quando la carica è troppa, una scarica sc
+SI
+
+=== Controllore | ef1e8848611c9944 | Domanda del video: Come nasce un fulmine? Frase: L'aria caldissima si allarga di colpo, e
+SI
+
+=== Controllore | 8e13063f56819364 | Domanda del video: Come nasce un fulmine? Frase: Il fulmine nasce quando nella nuvola si a
+SI
+
+=== Immagini | e814bc37e01d780d | Domanda del video: Come nasce un fulmine? La voce dice: Dentro la nuvola il vento spinge i
+2

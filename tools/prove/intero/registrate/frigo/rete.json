@@ -11,6 +11,12 @@
     "stato" : "200",
     "tipo" : "application/json"
   },
+  "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=back grille&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
+    "corpo" : "{\"batchcomplete\": true}",
+    "nota" : "pagina non presa per la prova: l'app fa senza",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
   "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&generator=images&gimlimit=50&titles=bread&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Restrictions" : {
     "corpo" : "{\"batchcomplete\": true}",
     "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
@@ -74,6 +80,12 @@
   "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Frigorifero" : {
     "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"ns\": 0, \"title\": \"Frigorifero\", \"pageid\": 1000, \"extract\": \"Il frigorifero è un mobile chiuso che tiene freddi i cibi.\\n\\n== Funzionamento ==\\nUn gas gira in un tubo chiuso fra l'interno e il retro del frigorifero. Dietro, in basso, il compressore schiaccia il gas, che perciò si scalda. Nella griglia sul retro il gas cede il calore all'aria della cucina. Poi il gas si allarga e diventa freddissimo, quindi assorbe il calore dei cibi. Quando la porta resta aperta entra aria calda, perciò il compressore lavora di più.\", \"fullurl\": \"https://it.wikipedia.org/wiki/Frigorifero\", \"description\": \"elettrodomestico\", \"pageprops\": {\"wikibase_item\": \"Q9000\"}, \"langlinks\": [{\"lang\": \"en\", \"title\": \"Refrigerator\"}]}]}}",
     "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Griglia" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Griglia\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "pagina non presa per la prova: l'app fa senza",
     "stato" : "200",
     "tipo" : "application/json"
   },

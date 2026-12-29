@@ -77,6 +77,12 @@
     "stato" : "200",
     "tipo" : "application/json"
   },
+  "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Muro" : {
+    "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Muro\", \"missing\": true, \"ns\": 0}]}}",
+    "nota" : "pagina non presa per la prova: l'app fa senza",
+    "stato" : "200",
+    "tipo" : "application/json"
+  },
   "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageprops|description|langlinks&lllang=en&lllimit=500&ppprop=wikibase_item|disambiguation&titles=Router" : {
     "corpo" : "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"title\": \"Router\", \"missing\": true, \"ns\": 0}]}}",
     "nota" : "testo scritto per la prova, in forma di voce di enciclopedia",

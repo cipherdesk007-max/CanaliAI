@@ -112,8 +112,8 @@ struct TempiScena: Codable, Hashable, Sendable {
 /// `catalogo.json`: lo scrive tools/build-scene.sh insieme alla pagina. Qui non ci sono elenchi di costruttori, parti, eventi o tinte.
 struct Catalogo: Codable, Sendable {
     struct Piano: Codable, Sendable { var copre: Double }
-    struct Colore: Codable, Sendable { var stato: String, evoca: [String]? }
-    struct Evento: Codable, Sendable { var tipo: String, durata: [Double]?, suono: String?, parole: [String]? = nil }
+    struct Colore: Codable, Sendable { var stato: String, evoca: [String]?, hex: String? = nil }
+    struct Evento: Codable, Sendable { var tipo: String, durata: [Double]?, suono: String?, parole: [String]? = nil, persiste: Bool? = nil }
     struct Parametro: Codable, Sendable {
         var tipo: String, min: Double?, max: Double?, predefinito: Valore?, valori: [String]?, fra: [String]?, facoltativo: Bool?
         var obbligatorio: Bool { predefinito == nil && facoltativo != true }

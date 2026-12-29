@@ -389,9 +389,3 @@ NO
 
 === Occhio | 1ac3e8a8a262ad29 | Sono 1 ritagli della stessa foto di martelli, in ordine. Per ognuno scrivi SI se fa vedere
 1. NO
-
-=== Riparatore | 69dd4cf1c4975854 | creato_barche = un barche - creato_barche.insieme (un barche): allinea, assorbe, cade, for
-I17) slitte | schema.p3 | propaga | prima: prima: slitte sopra rampe, insieme | dopo: slitte sopra rampe, insieme | medio
-
-=== Riparatore | ddbb0914ce2f6187 | creato_barche = un barche - creato_barche.insieme (un barche): allinea, assorbe, cade, for
-I17) slitte | schema.p3 | propaga | prima: slitte sopra rampe, insieme | dopo: slitte sopra rampe, insieme | medio

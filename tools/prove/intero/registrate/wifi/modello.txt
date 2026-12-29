@@ -50,34 +50,6 @@ A ogni muro una parte dell'onda viene assorbita, e il segnale diventa più debol
 Il metallo riflette le onde radio. | 6
 Per questo dietro un frigorifero il segnale non arriva. | 6
 
-=== Controllore | e0d1eb767b2a5245 | Domanda del video: Perché il wi-fi passa attraverso i muri? F2) Il router manda onde radio
-F2) SI
-F4) SI
-F5) SI
-F6) SI
-
-=== Riparatore | 14b9af61a2a9e788 | Domanda del video: Perché il wi-fi passa attraverso i muri? F3) Il telefono riceve quelle
-F3) Il telefono riceve le onde radio mandate dal router.
-
-=== Immagini | 3e2e7eb3ab22ad8e | Domanda del video: Perché il wi-fi passa attraverso i muri? F1) Perché il wi-fi passa attr
-F1 1
-F2 1
-F3 1
-F4 1
-F5 1
-F6 1
-
-=== Immagini | dc564b4d14d6334b | Un video spiega: "Perché il wi-fi passa attraverso i muri?" Sullo schermo c'e' gia': uno s
-1 | muri
-5 | muro
-2 | router
-3 | telefono
-6 | metallo
-4 | mattone
-
-=== Scultore | 2c6b4f489abea72d | Che cos'e': muri? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altra c
-1
-
 === Scultore | 98ac2009a4fca25b | Che cos'e': router? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altra
 1
 
@@ -86,24 +58,6 @@ F6 1
 
 === Scultore | 8694704a501000dc | Che cos'e': metallo? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altr
 1
-
-=== Scultore | 676ee7fa55e69224 | Che cos'e': mattone? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altr
-1
-
-=== Scultore | bf585377c339ed79 | Un video spiega: "Perché il wi-fi passa attraverso i muri?" Mentre si vede la figura, la v
-CAPIRE: com'e' fatta
-PARTI: corpo
-PARTI IN INGLESE: main body
-
-=== Scultore | 8f8dad798cb9e1ac | A video explains: "Perché il wi-fi passa attraverso i muri?" The narrator says: "Perché il
-NAME: wall
-COLOUR: natural colours
-
-=== Scultore | c9619986058e2744 | A video explains: "Perché il wi-fi passa attraverso i muri?" The picture shows one wall. F
-1. main body | natural | the whole shape
-
-=== Scultore | e8e47cd2f3bf1172 | The main body of a wall (the whole shape): is it on the outside, or hidden inside? Answer
-OUTSIDE
 
 === Scultore | 463595f19c7a64e5 | Un video spiega: "Perché il wi-fi passa attraverso i muri?" Mentre si vede la figura, la v
 CAPIRE: com'e' fatta e che cosa le succede
@@ -150,38 +104,11 @@ COLOUR: natural colours
 === Scultore | c8fc3b6e1d21e6eb | The main body of a metal plate (the whole shape): is it on the outside, or hidden inside?
 OUTSIDE
 
-=== Scultore | 160b34ccd57bb4c4 | Un video spiega: "Perché il wi-fi passa attraverso i muri?" Mentre si vede la figura, la v
-CAPIRE: com'e' fatta
-PARTI: corpo
-PARTI IN INGLESE: main body
-
-=== Scultore | ef8b36a8cbbdac2a | A video explains: "Perché il wi-fi passa attraverso i muri?" The narrator says: "Le onde r
-NAME: brick
-COLOUR: natural colours
-
-=== Scultore | 93e12f6b4fb8035f | A video explains: "Perché il wi-fi passa attraverso i muri?" The picture shows one brick.
-1. main body | natural | the whole shape
-
-=== Scultore | b2c82e840f21455d | The main body of a brick (the whole shape): is it on the outside, or hidden inside? Answer
-OUTSIDE
-
 === Occhio | 93f77c927421e7ff | What is shown in this image? Answer only with the English name of the thing, one or two wo
 wall
 
-=== Occhio | afeb76ceae8d247c | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
-1. muro
-2. SI
-3. SI
-4. NO
-
-=== Occhio | 35a83d1d43142910 | Oltre a muri, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'ombra? Ris
-NO
-
 === Occhio | 604c593a7aec3b0a | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
 NO
-
-=== Occhio | 9642ee91b3760925 | Questa foto mostra muri. Trova queste sue parti: corpo. Salta quelle che non si vedono. No
-[]
 
 === Occhio | 7e386ce76f22b042 | What is shown in this image? Answer only with the English name of the thing, one or two wo
 router
@@ -239,26 +166,61 @@ NO
 === Occhio | 26601c5e57fa6ff6 | Questa foto mostra un metallo. Trova queste sue parti: corpo. Salta quelle che non si vedo
 []
 
-=== Occhio | 604c24e6c5b7c7b8 | What is shown in this image? Answer only with the English name of the thing, one or two wo
-brick
-
-=== Occhio | d9d4b95e9f4c0d01 | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
-1. mattone
-2. SI
-3. SI
-4. NO
-
-=== Occhio | 20cc8d5730dff0bb | Oltre a un mattone, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'ombr
-NO
-
-=== Occhio | 72a417ce7d84a595 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
-NO
-
-=== Occhio | 0f3bf416552414a0 | Questa foto mostra un mattone. Trova queste sue parti: corpo. Salta quelle che non si vedo
-[]
-
 === Scenografo | 04b97c17f8330f3b | Un video spiega: "Perché il wi-fi passa attraverso i muri?" E' diviso in 3 pezzi: A1: Perc
 A1 | stanza | giorno | legno | wooden room with open walls | una stanza di legno con muri aperti
 A2 | stanza | giorno | legno | wooden room with thick walls | una stanza di legno con muri spessi
 A3 | stanza | giorno | metallo | metal room with steel walls | una stanza di metallo con muri in acciaio
 COSA: wi-fi = wireless
+
+=== Controllore | 9142b44f56030c53 | Domanda del video: Perché il wi-fi passa attraverso i muri? Frase: Il router manda onde ra
+SI
+
+=== Controllore | d32cb0594b73b638 | Domanda del video: Perché il wi-fi passa attraverso i muri? Frase: Le onde radio sono molt
+SI
+
+=== Controllore | 7e2c9c71bed09875 | Domanda del video: Perché il wi-fi passa attraverso i muri? Frase: A ogni muro una parte d
+SI
+
+=== Controllore | e1d649d1597eb79c | Domanda del video: Perché il wi-fi passa attraverso i muri? Frase: Il metallo riflette le
+SI
+
+=== Riparatore | acfbf14bbfa757b7 | Domanda del video: Perché il wi-fi passa attraverso i muri? F3) Il telefono riceve quelle
+F3) Il router manda onde radio in tutte le direzioni.
+
+=== Immagini | 68bada4e82914f6f | Domanda del video: Perché il wi-fi passa attraverso i muri? F1) Perché il wi-fi passa attr
+F1 2
+F2 2
+F3 2
+F5 1
+F6 1
+
+=== Immagini | 3cacb76a91e59733 | Un video spiega: "Perché il wi-fi passa attraverso i muri?" Sullo schermo c'e' gia': uno s
+1 | onda radio
+2 | router
+3 | telefono
+4 | muro
+5 | metallo
+
+=== Scultore | 9a7af1712f47c623 | Che cos'e': muro? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altra c
+1
+
+=== Scultore | 869888c8447d0561 | Un video spiega: "Perché il wi-fi passa attraverso i muri?" Mentre si vede la figura, la v
+CAPIRE: Il muro assorbe parte del segnale Wi-Fi, rendendolo più debole.
+PARTI: muro, muro, muro
+PARTI IN INGLESE: wall, wall, wall
+
+=== Scultore | b01294baadd3da4e | A video explains: "Perché il wi-fi passa attraverso i muri?" The narrator says: "Perché il
+NAME: wall
+COLOUR: rough grey concrete
+
+=== Occhio | 57dd31e322765e79 | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+muro
+SI
+SI
+NO
+
+=== Occhio | 811f2ad004ccbff9 | Oltre a un muro, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'ombra?
+NO
+
+=== Occhio | e284e6f0da08d80d | Questa foto mostra un muro. Trova 4 sue parti che si vedono bene, mai la cosa intera. Nomi
+[]

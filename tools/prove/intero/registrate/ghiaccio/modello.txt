@@ -64,16 +64,6 @@ SI
 === Controllore | 31ea526bfc8c88f2 | Domanda del video: Perché il ghiaccio galleggia sull'acqua Frase: Il ghiaccio resta a gall
 SI
 
-=== Immagini | 3021b2c4237b3d8a | Domanda del video: Perché il ghiaccio galleggia sull'acqua F1) Perché il ghiaccio galleggi
-Ecco le scelte:
-F1 1
-F3 1
-F6 1
-F7 1
-
-=== Immagini | b3bf20ce433a7695 | Un video spiega: "Perché il ghiaccio galleggia sull'acqua" Sullo schermo c'e' gia': le mol
-NESSUNA
-
 === Scenografo | 29bf1f06a092ef1a | Un video spiega: "Perché il ghiaccio galleggia sull'acqua" E' diviso in 4 pezzi: A1: Perch
 A1 | terra | giorno | acqua | frozen lake surface at sunrise | una superficie di lago ghiacciata al mattino
 A2 | terra | giorno | acqua | frozen lake surface at sunrise | una superficie di lago ghiacciata al mattino
@@ -81,14 +71,14 @@ A3 | terra | giorno | acqua | frozen lake surface at sunrise | una superficie di
 A4 | terra | giorno | acqua | frozen lake surface at sunrise | una superficie di lago ghiacciata al mattino
 COSA: ghiaccio che galleggia = floating ice
 
-=== Riparatore | a974ea3c0888a595 | molecole = le molecole d'acqua da vicinissimo - molecole.insieme (tutto il soggetto): solo
-I3) dispongono | molecole.reticolo | avvicina | prima: le molecole d'acqua da vicinissimo, da lontano | dopo: le molecole d'acqua da vicinissimo, da vicino | medio
-I5) molecole | molecole.reticolo | avvicina | prima: le molecole d'acqua da vicinissimo, da lontano | dopo: le molecole d'acqua da vicinissimo, da vicino | intero
-I6) acqua | molecole.reticolo | raffredda | prima: la griglia del ghiaccio, piena di vuoti, prima | dopo: la griglia del ghiaccio, piena di vuoti: raffredda | medio
-I7) spazio | molecole.reticolo | avvicina | prima: le molecole d'acqua da vicinissimo, da lontano | dopo: le molecole d'acqua da vicinissimo, da vicino | medio
-I10) ghiaccio | molecole.insieme | allontana | prima: le molecole d'acqua da vicinissimo, da vicino | dopo: le molecole d'acqua da vicinissimo, da lontano | medio
+=== Immagini | bd2b2576fb5d4adf | Domanda del video: Perché il ghiaccio galleggia sull'acqua La voce dice: Perché il ghiacci
+3
 
-=== Riparatore | 27755cc7bd35ddb6 | molecole = le molecole d'acqua da vicinissimo - molecole.insieme (tutto il soggetto): solo
-I3) dispongono | molecole.reticolo | avvicina | prima: le molecole d'acqua da vicinissimo, da lontano | dopo: le molecole d'acqua da vicinissimo, da vicino | medio
-I6) acqua | molecole.reticolo | raffredda | prima: la griglia del ghiaccio, piena di vuoti, prima | dopo: la griglia del ghiaccio, piena di vuoti: raffredda | medio
-I7) spazio | molecole.reticolo | avvicina | prima: le molecole d'acqua da vicinissimo, da lontano | dopo: le molecole d'acqua da vicinissimo, da vicino | medio
+=== Immagini | 6745d89510451844 | Domanda del video: Perché il ghiaccio galleggia sull'acqua La voce dice: Dentro ogni anell
+1
+
+=== Immagini | e607cc125057afcc | Domanda del video: Perché il ghiaccio galleggia sull'acqua La voce dice: Del ghiaccio che
+3
+
+=== Immagini | 28666439489a3edb | Domanda del video: Perché il ghiaccio galleggia sull'acqua La voce dice: Il ghiaccio resta
+3

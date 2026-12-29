@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "fb99d28d0efcf782",
+ "impronta": "47193866c225a22c",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -4220,7 +4220,12 @@
      "parole": [
       "cubetto",
       "iceberg"
-     ]
+     ],
+     "dicono": {
+      "galleggia": [
+       "galla"
+      ]
+     }
     }
    },
    "stati": {

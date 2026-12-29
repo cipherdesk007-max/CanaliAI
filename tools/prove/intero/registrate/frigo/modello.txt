@@ -189,116 +189,17 @@ Poi il gas si allarga e diventa freddissimo. | 4
 Così assorbe il calore dei cibi dentro il frigorifero. | 4
 Se la porta resta aperta entra aria calda, e il compressore lavora di più. | 5
 
-=== Controllore | d4506a86cf08989d | Domanda del video: Come fa un frigorifero a raffreddare? F3) In basso il compressore schia
-F3) SI
-F5) SI
-F6) SI
-F7) SI
-
-=== Riparatore | c9360af8bb3858c6 | Domanda del video: Come fa un frigorifero a raffreddare? F8) Il frigorifero porta fuori il
-F8) Il frigorifero porta fuori il calore dei cibi con un gas che gira in un tubo.
-
-=== Immagini | 5299ee39ec027154 | Domanda del video: Come fa un frigorifero a raffreddare? F3) In basso il compressore schia
-
-
-=== Immagini | b7eead1c9c754cc0 | Un video spiega: "Come fa un frigorifero a raffreddare?" Sullo schermo c'e' gia': un frigo
-5 | cibi
-
-=== Scultore | 246158cc90fd81ff | "compressore" e' una cosa che esiste davvero e ha una forma, oppure un concetto astratto?
-COSA
-
 === Scultore | 4e66eb76608ef801 | "porta" e' una cosa che esiste davvero e ha una forma, oppure un concetto astratto? Rispon
 COSA
 
 === Scultore | 02a99f3d55c24eaf | "tubo" e' una cosa che esiste davvero e ha una forma, oppure un concetto astratto? Rispond
 COSA
 
-=== Scultore | 8c6c12d47a3d566b | Che cos'e': cibi? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altra c
-1
-
-=== Scultore | 26b618c7f0cd82f6 | Che cos'e': compressore? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'
-1
-
 === Scultore | cf786151b7141018 | Che cos'e': porta? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altra
 1
 
 === Scultore | 1a0d1617471cb384 | Che cos'e': tubo? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altra c
 1
-
-=== Scultore | faf88e29a219c01c | Un video spiega: "Come fa un frigorifero a raffreddare?" Mentre si vede la figura, la voce
-CAPIRE: com'e' fatta
-PARTI: corpo
-PARTI IN INGLESE: main body
-
-=== Scultore | 49a980a5151e35bd | A video explains: "Come fa un frigorifero a raffreddare?" The narrator says: "Così assorbe
-NAME: bread
-COLOUR: natural colours
-
-=== Scultore | 24b7f9b41ac4ab0b | A video explains: "Come fa un frigorifero a raffreddare?" The picture shows one bread. For
-1. main body | natural | the whole shape
-
-=== Scultore | 1fd8740a9bca61a8 | The main body of a bread (the whole shape): is it on the outside, or hidden inside? Answer
-OUTSIDE
-
-=== Scultore | 91593575494c2485 | Un video spiega: "Come fa un frigorifero a raffreddare?" Mentre si vede la figura, la voce
-CAPIRE: com'e' fatta e che cosa le succede
-PARTI: motore
-PARTI IN INGLESE: motor
-
-=== Scultore | d7bb9cbba1f918d0 | A video explains: "Come fa un frigorifero a raffreddare?" The narrator says: "In basso il
-NAME: compressor
-COLOUR: gray metal
-
-=== Scultore | e75cb368d4ccb904 | A video explains: "Come fa un frigorifero a raffreddare?" The picture shows one compressor
-1. motor | gray metal | in the middle
-
-=== Scultore | 54c3a04b95945a5e | Un video spiega: "Come fa un frigorifero a raffreddare?" Mentre si vede la figura, la voce
-CAPIRE: com'e' fatta
-PARTI: corpo
-PARTI IN INGLESE: main body
-
-=== Scultore | 40d7fefc0f52a9ba | A video explains: "Come fa un frigorifero a raffreddare?" The narrator says: "Se la porta
-NAME: door
-COLOUR: natural colours
-
-=== Scultore | 47df5472a68d83cd | A video explains: "Come fa un frigorifero a raffreddare?" The picture shows one door. For
-1. main body | natural | the whole shape
-
-=== Scultore | 2c81d27e632d4876 | The main body of a door (the whole shape): is it on the outside, or hidden inside? Answer
-OUTSIDE
-
-=== Scultore | b2b2fc40a9271554 | Un video spiega: "Come fa un frigorifero a raffreddare?" Mentre si vede la figura, la voce
-CAPIRE: com'e' fatta
-PARTI: corpo
-PARTI IN INGLESE: main body
-
-=== Scultore | e47a0e44f232cfa0 | A video explains: "Come fa un frigorifero a raffreddare?" The narrator says: "Un gas gira
-NAME: pipe
-COLOUR: natural colours
-
-=== Scultore | 61ce1a82fcd5c271 | A video explains: "Come fa un frigorifero a raffreddare?" The picture shows one pipe. For
-1. main body | natural | the whole shape
-
-=== Scultore | a17a99b6c31ad0ba | The main body of a pipe (the whole shape): is it on the outside, or hidden inside? Answer
-INSIDE
-
-=== Occhio | 676e136827f1900f | What is shown in this image? Answer only with the English name of the thing, one or two wo
-bread
-
-=== Occhio | 91190c16bc66398e | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
-1. cibo
-2. SI
-3. SI
-4. NO
-
-=== Occhio | f1f270a0bc39a772 | Oltre a cibi, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'ombra? Ris
-NO
-
-=== Occhio | d9b4e9e335a0e73a | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
-NO
-
-=== Occhio | cd3b0f8b9304fefb | Questa foto mostra cibi. Trova queste sue parti: corpo. Salta quelle che non si vedono. No
-[]
 
 === Occhio | baaed9fb2910a08b | What is shown in this image? Answer only with the English name of the thing, one or two wo
 door
@@ -315,40 +216,125 @@ NO
 === Occhio | 8014a13ba028797e | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
 NO
 
-=== Occhio | ad735d7e39003ac8 | Questa foto mostra una porta. Trova queste sue parti: corpo. Salta quelle che non si vedon
+=== Controllore | cbe289e0a08b27fa | Domanda del video: Come fa un frigorifero a raffreddare? Frase: In basso il compressore sc
+SI
+
+=== Controllore | 35d944e61cd81b58 | Domanda del video: Come fa un frigorifero a raffreddare? Frase: Poi il gas si allarga e di
+SI
+
+=== Controllore | ad70c467da59a7af | Domanda del video: Come fa un frigorifero a raffreddare? Frase: Così assorbe il calore dei
+SI
+
+=== Controllore | 8d7f13ffcf3ca02e | Domanda del video: Come fa un frigorifero a raffreddare? Frase: Se la porta resta aperta e
+SI
+
+=== Riparatore | 6d4945578549eddc | Domanda del video: Come fa un frigorifero a raffreddare? F8) Il frigorifero porta fuori il
+F8) Il frigorifero porta il calore dei cibi dentro con un gas che gira in un tubo.
+
+=== Controllore | 706c577def3fcfe9 | Domanda del video: Come fa un frigorifero a raffreddare? Frase: Il frigorifero porta il ca
+NO: la frase dice che il gas porta il calore "dentro" (all'interno), mentre la fonte specifica che il gas gira "fra l'interno e il retro", indicando un movimento di scambio tra le due
+
+=== Immagini | 9cc724dbfb2bc35d | Domanda del video: Come fa un frigorifero a raffreddare? La voce dice: In basso il compres
+1
+
+=== Immagini | 36800108bd3b4cc6 | Domanda del video: Come fa un frigorifero a raffreddare? La voce dice: Nella griglia sul r
+1
+
+=== Immagini | 327836cf73b6bd23 | Domanda del video: Come fa un frigorifero a raffreddare? La voce dice: Se la porta resta a
+3
+
+=== Immagini | a2215d5102e1b151 | Un video spiega: "Come fa un frigorifero a raffreddare?" Sullo schermo c'e' gia': un compr
+1 | gas
+2 | aria
+3 | gas
+4 | calore
+5 | aria
+6 | gas
+
+=== Scultore | f5c0b8c2b41fa758 | "griglia" e' una cosa che esiste davvero e ha una forma, oppure un concetto astratto? Risp
+COSA
+
+=== Scultore | 5889896d2df25e09 | Che cos'e': griglia? 1. un oggetto, un animale, una pianta, un cibo, un edificio o un'altr
+1
+
+=== Scultore | 4b98cd9b98975d15 | Un video spiega: "Come fa un frigorifero a raffreddare?" Mentre si vede la figura, la voce
+CAPIRE: come il calore entra nel frigorifero quando la porta è aperta.
+MANIGLIO, MANTELLO, BORDO
+HANDLE, DOOR PANEL, FRAME
+
+=== Scultore | 6a674897e2581b33 | A video explains: "Come fa un frigorifero a raffreddare?" The narrator says: "Se la porta
+NAME: door
+COLOUR: white painted metal
+
+=== Scultore | c8403fbbd4e8db57 | Un video spiega: "Come fa un frigorifero a raffreddare?" Mentre si vede la figura, la voce
+CAPIRE: Come un gas circola in un tubo per spostare il calore dal cibo verso il retro del frigorifero.
+PARTI: tubo interno, tubo esterno, tubo di collegamento
+PARTI IN INGLESE: inner tube, outer tube, connecting tube
+
+=== Scultore | 97bb2215c438dd37 | A video explains: "Come fa un frigorifero a raffreddare?" The narrator says: "Un gas gira
+NAME: tube
+COLOUR: shiny silver metal
+
+=== Scultore | f0d809ec7da22c34 | Un video spiega: "Come fa un frigorifero a raffreddare?" Mentre si vede la figura, la voce
+CAPIRE: Il gas riscaldata dal compressore deve disperdere il calore nell'aria della cucina.
+PARTI: griglia, ventola, diffusori posteriori
+PARTI IN INGLESE: grille, fan, rear diffusers
+
+=== Scultore | f16f685702650735 | A video explains: "Come fa un frigorifero a raffreddare?" The narrator says: "Nella grigli
+NAME: back grille
+COLOUR: black metal mesh
+
+=== Scultore | 7c89a4e7f4ab7eb0 | A video explains: "Come fa un frigorifero a raffreddare?" The picture shows one back grill
+1. grille | black metal mesh | covering the entire back surface
+2. fan | dark grey plastic blades | centered in the middle
+3. rear diffusers | black plastic vents | located at the bottom
+
+=== Scultore | 1585188ffb3957ce | The grille of a back grille (covering the entire back surface): is it on the outside, or h
+OUTSIDE
+
+=== Scultore | 6949aeb6b460d398 | The rear diffusers of a back grille (located at the bottom): is it on the outside, or hidd
+OUTSIDE
+
+=== Occhio | 1aef4a42f6fdc8a9 | Questa foto mostra una porta. Trova 4 sue parti che si vedono bene, mai la cosa intera. No
 []
 
-=== Occhio | 0c7a69bec69bb9a8 | What is shown in this image? Answer only with the English name of the thing, one or two wo
-pipe
+=== Occhio | 96e560a5dd7abe69 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+tube
 
-=== Occhio | 255c708c91196719 | Oltre a un tubo, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'ombra?
+=== Occhio | 2d182f566bcc5446 | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+tubo
+SI
+SI
 NO
 
-=== Occhio | aded503e7492cb65 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+=== Occhio | 8be8bcd5923b6a40 | Oltre a un tubo, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'ombra?
 NO
 
-=== Occhio | 46bbbd380e7fe8a6 | Questa foto mostra un tubo. Trova queste sue parti: corpo. Salta quelle che non si vedono.
+=== Occhio | 7f80953df1db35b0 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | bc0da247acb2cdaa | Questa foto mostra un tubo. Trova 4 sue parti che si vedono bene, mai la cosa intera. Nomi
 []
 
-=== Occhio | f71f46291044ffe1 | Describe in at most 15 words what is visible in this picture: only shapes, colours and ope
-A single clean object with a clear shape.
+=== Occhio | 64e50d5b9efa69d3 | What is shown in this image? Answer only with the English name of the thing, one or two wo
+back grille
 
-=== Occhio | 0c7a69bec69bb9a8 | What is shown in this image? Answer only with the English name of the thing, one or two wo
-pipe
-
-=== Occhio | 255c708c91196719 | Oltre a un tubo, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'ombra?
+=== Occhio | 544dc29b173e41ba | Scrivi quattro righe. 1. il nome della cosa piu' grande che si vede, una o due parole 2. S
+griglia
+SI
+SI
 NO
 
-=== Occhio | aded503e7492cb65 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+=== Occhio | 3b68b174dd5ce330 | Oltre a una griglia, sotto o attorno si vede altro: acqua, terreno, un piedistallo, un'omb
 NO
 
-=== Occhio | 46bbbd380e7fe8a6 | Questa foto mostra un tubo. Trova queste sue parti: corpo. Salta quelle che non si vedono.
+=== Occhio | d47b4ea323ce7936 | Si legge una marca, un logo o una scritta? Rispondi NO, oppure SI e che cosa c'e' scritto.
+NO
+
+=== Occhio | 0443624efc904f51 | Questa foto mostra una griglia. Trova queste sue parti: diffusori posteriori. Salta quelle
 []
 
-=== Occhio | f71f46291044ffe1 | Describe in at most 15 words what is visible in this picture: only shapes, colours and ope
-A single clean object with a clear shape.
-
-=== Scenografo | 1562f4c4209a981b | Un video spiega: "Come fa un frigorifero a raffreddare?" E' diviso in 4 pezzi: A1: Come fa
+=== Scenografo | 5b68144233f77602 | Un video spiega: "Come fa un frigorifero a raffreddare?" E' diviso in 4 pezzi: A1: Come fa
 A1 | stanza | giorno | legno | wooden attic with round windows | una soffitta di legno
 A2 | stanza | giorno | metallo | metal kitchen with stainless steel fridge | una cucina in metallo con frigorifero in acciaio
 A3 | stanza | giorno | metallo | metal kitchen with stainless steel fridge | una cucina in metallo con frigorifero in acciaio

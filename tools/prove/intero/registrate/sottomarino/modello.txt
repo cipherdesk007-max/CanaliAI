@@ -241,9 +241,6 @@ F12) Nelle cabine del sottomarino i marinai dormono al caldo sul fondo del mare.
 === Controllore | 10047218c0890feb | Domanda del video: Come fa un sottomarino a scendere e a risalire? Frase: Nelle cabine del
 NO | la fonte non parla di cabine né di marinai
 
-=== Immagini | 5a632a5d8576df2f | Domanda del video: Come fa un sottomarino a scendere e a risalire? Chi ha chiesto il video
-F9 1
-
 === Scultore | 280c2489b57f4ebb | "sfoghi" e' una cosa che esiste davvero e ha una forma, oppure un concetto astratto? Rispo
 COSA
 
@@ -461,3 +458,6 @@ A6 | sottacqua | giorno | roccia | rocky underwater cave with sunlight | una gro
 A7 | acqua | giorno | sabbia | sunlit sandy beach with clear water | una spiaggia sabbiosa al sole
 A8 | acqua | giorno | sabbia | sunlit sandy beach with clear water | una spiaggia sabbiosa al sole
 COSA: sottomarino = submarine
+
+=== Immagini | 63ad5614659b6249 | Domanda del video: Come fa un sottomarino a scendere e a risalire? Chi ha chiesto il video
+1
