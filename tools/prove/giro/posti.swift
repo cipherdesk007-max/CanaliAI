@@ -30,14 +30,17 @@ func provaPosti() async {
     let vecchia = try! JSONDecoder().decode(Scena.self, from: file("esempio-finestrino.scena.json")), nomi = vecchia.atti.map(\.id)
 
     // le tabelle: ogni combinazione e' valida e passa lo schema della pagina
+    let cartone = "Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors"
     var guaste: [String] = []
     for t in Posto.Tipo.allCases { for o in Posto.Ora.allCases { for m in Posto.Materia.allCases {
         let p = Posto(t, o, m); if !p.guasti.isEmpty { guaste.append("\(t) \(o) \(m): \(p.guasti)") }
         var s = vecchia; s.posti = ["P1": p]; for a in s.atti.indices { s.atti[a].posto = "P1" }
         if let e = controllo.forma(s) { guaste.append("\(t) \(o) \(m): \(e.messaggio)") }
         let x = F.testo(p)
+        if !x.contains(cartone) { guaste.append("stile: " + x) }
         if FiguraGenerata.vietata(x) || x.range(of: #"\b(?:no|without|text|letters?|people)\b"#, options: .regularExpression) != nil || x.count > 700 { guaste.append(x) }
     } } }
+    ok("stile: il cartone leggero e' solo dei posti, le figure restano come prima", FiguraGenerata.stile.hasPrefix("Polished 3D render, smooth detailed materials, rich natural colors, plain blank"))
     ok("posti: tutti quelli della tabella sono validi, per noi, per lo schema e per chi disegna", guaste.isEmpty, "\(guaste.prefix(3))")
 
     // dati storti

@@ -59,8 +59,8 @@ struct Fondali: Sendable {
         if p.tipo == .spazio || p.tipo == .dentro { return "glowing colorful light" }
         return p.ora == .notte ? "blue moonlight" : p.ora == .tramonto ? "golden sunset light" : "bright daylight"
     }
-    /// Lo stesso stile delle figure, senza la parte sul fondo bianco: sembrano dello stesso autore.
-    static let stile = FiguraGenerata.stile.components(separatedBy: ", plain blank")[0]
+    /// Un cartone leggero, scelto guardando i disegni veri. Solo per i posti: con queste parole le figure perdono dei pezzi (le zampe dell'ape, i colori dei vasi del cuore) e restano col loro stile.
+    static let stile = "Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors"
     /// Sempre in positivo: scrivere "niente persone" a questi modelli le fa comparire.
     static func testo(_ p: Posto, corregge d: Difetto? = nil) -> String {
         var n = p.inglese ?? Posto.nomeInglese(p.tipo, p.materia), piu = ""
