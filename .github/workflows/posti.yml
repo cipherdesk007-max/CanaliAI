@@ -1,0 +1,33 @@
+# Fondali e figure col disegnatore vero dell'app. Non pubblica niente: numeri e immagini (base64) nel registro.
+name: Prova posti
+on:
+  push:
+    branches: ["figure/posti"]
+concurrency: {group: "figure-posti-${{ github.sha }}", cancel-in-progress: true}
+permissions:
+  contents: read
+defaults: {run: {working-directory: tools/figure-posti}}
+jobs:
+  disegna:
+    runs-on: macos-26
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix: {che: ["fondali a", "fondali b"]}
+    name: ${{ matrix.che }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Compila
+        run: |
+          set -o pipefail; X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); sudo xcode-select -s "$X/Contents/Developer"; python3 prepara.py
+          C=$(xcodebuild -list 2>/dev/null | sed -n '/Schemes:/,$p' | grep -i 'posti' | sort | tail -1 | xargs); echo "schema $C"
+          xcodebuild -scheme "$C" -configuration Release -destination 'platform=macOS,arch=arm64' -derivedDataPath dd -skipMacroValidation -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -E "error:|fatal" build.log | sort -u | head -40; tail -5 build.log; exit 1; }
+          ln -s dd/Build/Products/Release r; brew install -q uv >/dev/null 2>&1; uv venv -q -p 3.12 w; uv pip install -q -p w/bin/python pillow; sysctl -n machdep.cpu.brand_string
+      - name: Modello dai nostri pezzi
+        run: python3 scarica.py
+      - name: Disegna
+        run: r/posti ${{ matrix.che }}
+      - name: Immagini
+        if: always()
+        run: for d in fondali-a fondali-b figure; do if [ -d $d ]; then w/bin/python mostra.py $d; fi; done

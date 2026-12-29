@@ -1,0 +1,12 @@
+[{"id":"01-deserto-cava","tipo":"terra","ora":"tramonto","materia":"sabbia","inglese":"desert stone quarry"},
+{"id":"02-temporale-mare","tipo":"acqua","ora":"giorno","materia":"acqua","inglese":"stormy sea under dark thunderclouds"},
+{"id":"03-prato-fiorito","tipo":"terra","ora":"giorno","materia":"erba","inglese":"blooming flower meadow"},
+{"id":"04-cucina","tipo":"stanza","ora":"giorno","materia":"piastrelle","inglese":"home kitchen"},
+{"id":"05-fondale-marino","tipo":"sottacqua","ora":"giorno","materia":"sabbia","inglese":"coral reef seabed"},
+{"id":"06-officina","tipo":"stanza","ora":"giorno","materia":"asfalto","inglese":"mechanic workshop"},
+{"id":"07-spazio","tipo":"spazio","ora":"notte","materia":"nessuna","inglese":"outer space with stars and a nebula"},
+{"id":"08-laboratorio","tipo":"stanza","ora":"giorno","materia":"piastrelle","inglese":"science laboratory"},
+{"id":"09-dentro-il-corpo","tipo":"dentro","ora":"giorno","materia":"nessuna","inglese":"blood vessel"},
+{"id":"10-citta-antica","tipo":"terra","ora":"tramonto","materia":"roccia","inglese":"ancient roman city"},
+{"id":"11-montagna-neve","tipo":"terra","ora":"giorno","materia":"neve","inglese":"snowy mountain valley"},
+{"id":"12-bosco","tipo":"terra","ora":"giorno","materia":"terriccio","inglese":"forest clearing"}]
