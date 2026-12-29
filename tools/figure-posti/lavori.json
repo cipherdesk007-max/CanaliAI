@@ -32,72 +32,6 @@
      "testo": "Detailed textbook cutaway illustration of a single gray steel submarine, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. A thick double hull, a big empty tank in the nose and a big empty tank in the tail, small rooms with machines in the middle, conning tower on top, golden propeller at the tail. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     }
    ]
-  },
-  {
-   "nome": "sub",
-   "largo": 512,
-   "alto": 512,
-   "seme": 7926,
-   "sagoma": true,
-   "voci": [
-    {
-     "id": "sub1",
-     "testo": "A single modern gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top in the middle, one big bronze propeller at the far end of the tail, cross-shaped tail fins just in front of the propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "sub2",
-     "testo": "A single gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top with two flat horizontal fins, tapered tail with four large tail fins and a big golden seven-blade propeller, clean smooth steel plates. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "sub3",
-     "testo": "A single toy-like gray steel submarine, the entire object centered and fully visible with empty margin on every side, seen exactly from the side, long and horizontal, suspended in empty space, its full underside visible. Short chunky hull, round nose on the right, conning tower on top, large golden propeller and tail rudders on the left end. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "sub4",
-     "testo": "A single gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top in the middle, one big bronze propeller at the far end of the tail, cross-shaped tail fins just in front of the propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "elica",
-     "testo": "A single submarine stern, the entire object centered and fully visible with empty margin on every side, side view, close. The tapered tail end of a gray steel submarine with one big golden seven-blade propeller and four large tail fins. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "subdentro1",
-     "testo": "Detailed textbook cutaway illustration of a single gray steel submarine, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. A thick double hull, a big empty tank in the nose and a big empty tank in the tail, small rooms with machines in the middle, conning tower on top, golden propeller at the tail. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    }
-   ]
-  },
-  {
-   "nome": "sub",
-   "largo": 512,
-   "alto": 512,
-   "seme": 31,
-   "sagoma": true,
-   "voci": [
-    {
-     "id": "sub1",
-     "testo": "A single modern gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top in the middle, one big bronze propeller at the far end of the tail, cross-shaped tail fins just in front of the propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "sub2",
-     "testo": "A single gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top with two flat horizontal fins, tapered tail with four large tail fins and a big golden seven-blade propeller, clean smooth steel plates. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "sub3",
-     "testo": "A single toy-like gray steel submarine, the entire object centered and fully visible with empty margin on every side, seen exactly from the side, long and horizontal, suspended in empty space, its full underside visible. Short chunky hull, round nose on the right, conning tower on top, large golden propeller and tail rudders on the left end. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "sub4",
-     "testo": "A single gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top in the middle, one big bronze propeller at the far end of the tail, cross-shaped tail fins just in front of the propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "elica",
-     "testo": "A single submarine stern, the entire object centered and fully visible with empty margin on every side, side view, close. The tapered tail end of a gray steel submarine with one big golden seven-blade propeller and four large tail fins. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "subdentro1",
-     "testo": "Detailed textbook cutaway illustration of a single gray steel submarine, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. A thick double hull, a big empty tank in the nose and a big empty tank in the tail, small rooms with machines in the middle, conning tower on top, golden propeller at the tail. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    }
-   ]
   }
  ],
  "b": [
@@ -388,6 +322,76 @@
     {
      "id": "monte1",
      "testo": "Wide view of a vast deserted high snowy mountain summit with sharp peaks, low camera, bright daylight, horizon slightly above the middle. Foreground: open flat clear snow across the lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    }
+   ]
+  }
+ ],
+ "e": [
+  {
+   "nome": "sub",
+   "largo": 512,
+   "alto": 512,
+   "seme": 7926,
+   "sagoma": true,
+   "voci": [
+    {
+     "id": "sub1",
+     "testo": "A single modern gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top in the middle, one big bronze propeller at the far end of the tail, cross-shaped tail fins just in front of the propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "sub2",
+     "testo": "A single gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top with two flat horizontal fins, tapered tail with four large tail fins and a big golden seven-blade propeller, clean smooth steel plates. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "sub3",
+     "testo": "A single toy-like gray steel submarine, the entire object centered and fully visible with empty margin on every side, seen exactly from the side, long and horizontal, suspended in empty space, its full underside visible. Short chunky hull, round nose on the right, conning tower on top, large golden propeller and tail rudders on the left end. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "sub4",
+     "testo": "A single gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top in the middle, one big bronze propeller at the far end of the tail, cross-shaped tail fins just in front of the propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "elica",
+     "testo": "A single submarine stern, the entire object centered and fully visible with empty margin on every side, side view, close. The tapered tail end of a gray steel submarine with one big golden seven-blade propeller and four large tail fins. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "subdentro1",
+     "testo": "Detailed textbook cutaway illustration of a single gray steel submarine, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. A thick double hull, a big empty tank in the nose and a big empty tank in the tail, small rooms with machines in the middle, conning tower on top, golden propeller at the tail. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    }
+   ]
+  }
+ ],
+ "f": [
+  {
+   "nome": "sub",
+   "largo": 512,
+   "alto": 512,
+   "seme": 31,
+   "sagoma": true,
+   "voci": [
+    {
+     "id": "sub1",
+     "testo": "A single modern gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top in the middle, one big bronze propeller at the far end of the tail, cross-shaped tail fins just in front of the propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "sub2",
+     "testo": "A single gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top with two flat horizontal fins, tapered tail with four large tail fins and a big golden seven-blade propeller, clean smooth steel plates. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "sub3",
+     "testo": "A single toy-like gray steel submarine, the entire object centered and fully visible with empty margin on every side, seen exactly from the side, long and horizontal, suspended in empty space, its full underside visible. Short chunky hull, round nose on the right, conning tower on top, large golden propeller and tail rudders on the left end. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "sub4",
+     "testo": "A single gray steel submarine, the entire object centered and fully visible with empty margin on every side, exact flat side profile view at eye level, suspended in empty space, its full underside visible. Long slender rounded hull, conning tower on top in the middle, one big bronze propeller at the far end of the tail, cross-shaped tail fins just in front of the propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "elica",
+     "testo": "A single submarine stern, the entire object centered and fully visible with empty margin on every side, side view, close. The tapered tail end of a gray steel submarine with one big golden seven-blade propeller and four large tail fins. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "subdentro1",
+     "testo": "Detailed textbook cutaway illustration of a single gray steel submarine, side view, half of it removed so the whole inside is exposed, the entire object centered and fully visible with empty margin on every side. A thick double hull, a big empty tank in the nose and a big empty tank in the tail, small rooms with machines in the middle, conning tower on top, golden propeller at the tail. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
     }
    ]
   }
