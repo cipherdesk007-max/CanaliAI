@@ -202,7 +202,7 @@ extension Giro {
             func suo(_ n: LettoreSchema.Nome) -> SoggettoCreato? { disegno(n) ?? lavorata(n, f.testo) }
             // "blocchi" e "blocchi di pietra" sono la stessa figura: un nome solo, una foto sola (piu' foto = piu' peso, e le ultime resterebbero una scritta)
             let N = L(f.testo) + Self.attrezzi(f.testo).filter { a in !L(f.testo).contains { $0.h == a.h } } + [manda, riceve].compactMap { $0 }, nome = { (n: LettoreSchema.Nome) -> String in suo(n)?.nome ?? n.testo }
-            let presi = N.filter { q.passo.nomi.contains($0.testo) }
+            let presi = N.filter { q.passo.nomi.contains($0.testo) && !(vista != nil && $0.testo == q.passo.cosa) }     // l'aria, il gas: li disegna il motore
             q.passo.chiama(Dictionary(presi.map { ($0.testo, nome($0)) }, uniquingKeysWith: { (a: String, _: String) in a }))
             var O: [OggettoCreato] = []
             for n in presi where !O.contains(where: { $0.nome == nome(n) }) {

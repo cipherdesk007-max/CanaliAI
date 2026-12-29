@@ -200,6 +200,8 @@ struct AzioneVisibile: Hashable {
             if p.da != nil, let m = tutte.first(where: { [.solleva, .abbassa].contains($0.che) && $0.chi == nil && $0.cosa == x.chi }) { p.verso = m.che == .solleva ? .su : .giu }
             // "la cabina sale, il contrappeso scende": tutti e due nella stessa scena
             if [.solleva, .abbassa].contains(x.che), p.da == nil, p.cosa == nil, let y = tutte.first(where: { $0.verbo > x.verbo && $0.che == x.che.contraria && $0.chi == nil && $0.cosa != x.cosa && corpo($0.cosa) }) { p.voci = [y.cosa.testo] }
+            // "va su e giu'": tutti e due i versi, uno dopo l'altro
+            if x.che == .solleva, p.da == nil, p.cosa == nil, L.f.dropFirst(x.verbo + 1).prefix(3) == ["su", "e", "giu"] { p.verso = .alterna; p.voci = nil }
             guard SchemaVideo.completo(p) else { continue }
             var punti = p.cosa != nil ? 3 : 1
             if p.da != nil && p.a != nil || p.voci != nil { punti = 4 }
@@ -214,6 +216,7 @@ struct AzioneVisibile: Hashable {
     static func dice(_ p: SchemaVideo.Passo) -> String {
         let a = p.a ?? p.cosa ?? "", d = p.da, m = p.a == nil ? nil : p.cosa, chi = d ?? m, per = chi.map { ", per: \($0)" } ?? "", v = p.verso.map { $0 == .su ? " (che sale)" : " (che scende)" } ?? ""
         switch p.esito {
+        case .solleva where p.verso == .alterna: return "\(a) va su e giu', piu' volte"
         case .solleva: return "\(a) va in alto" + (p.voci?.first.map { ", \($0) va in basso" } ?? per)
         case .abbassa: return "\(a) va in basso" + (p.voci?.first.map { ", \($0) va in alto" } ?? per)
         case .spinge: return "\(a) viene spinto" + per

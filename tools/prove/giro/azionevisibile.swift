@@ -19,6 +19,7 @@ func provaAzioni() {
         ("Lo scoppio spinge il pistone verso il basso.", "abbassa a:pistone cosa:scoppio"), ("Dal tubo esce il vapore.", "fuori da:tubo cosa:vapore"), ("La pompa spinge l'acqua nel radiatore.", "trasferisce da:pompa a:radiatore cosa:acqua"),
         ("L'inchiostro si trasferiva dal legno al foglio di carta bianco.", "trasferisce da:legno a:foglio di carta cosa:inchiostro"), ("I polmoni si riempiono di aria.", "riempie a:polmoni cosa:aria"),
         ("Se la cabina sale, il contrappeso scende.", "solleva a:cabina e:contrappeso"),
+        ("Nel motore ci sono dei cilindri, e dentro ognuno un pistone va su e giù.", "solleva a:pistone alterna"),
         // quello che la frase nega, chiede o non dice non si disegna
         ("Il magnete non attira il rame.", "-"), ("La serratura non si apre.", "-"), ("Nessuna forza ferma il treno.", "-"), ("Senza la chiave la porta resta chiusa.", "-"), ("Per aprire la porta serve la chiave.", "-"), ("Come fa il ragno a sollevare la mosca?", "-"),
         ("Il coperchio impedisce al vapore di uscire.", "-"), ("Il treno passa sotto il ponte.", "-"), ("Due calamite uguali si respingono.", "-"), ("Il fulmine scalda l'aria.", "-"),

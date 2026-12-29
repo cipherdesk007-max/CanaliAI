@@ -10,7 +10,7 @@ struct SchemaVideo: Codable, Hashable, Sendable {
         case attrezzi
         /// Le azioni che si vedono (AzioneVisibile.swift): `a` cambia, `da` agisce o e' il posto, `cosa` non ha una forma sua.
         case solleva, abbassa, spinge, tira, respinge, entra, fuori, comprime, allarga, scoppia, divide, scalda, raffredda, attacca, stacca, urta, preme, gira, ferma, apre, chiude, riempie, svuota, bagna, trasferisce, percorre, appeso }
-    enum Verso: String, Codable, Sendable { case su, giu }
+    enum Verso: String, Codable, Sendable { case su, giu, alterna }
     struct Passo: Codable, Hashable, Sendable {
         var id: String, azione: Azione
         var cosa: String? = nil, da: String? = nil, a: String? = nil, porta: String? = nil, voci: [String]? = nil, esito: Esito? = nil
