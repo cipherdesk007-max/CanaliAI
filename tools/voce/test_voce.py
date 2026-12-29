@@ -18,7 +18,8 @@ CASI = {
  "www.canale.it": "canale punto it", "0,50€": "cinquanta centesimi", "$1": "un dollaro", "-": "", "🔥🔥": "", "Prima – poi": "Prima, poi",
  "24/7": "ventiquattro ore su ventiquattro", "2024-2025": "duemilaventiquattro duemilaventicinque", "10x": "dieci volte", "50 %": "cinquanta per cento",
  "30°C": "trenta gradi", "1.234,56": "milleduecentotrentaquattro virgola cinquantasei", "iPhone 15 Pro Max": "aifon quindici Pro Max", "COVID-19": "covid diciannove",
- "<breath> Ciao": "<breath> Ciao", "": "", "Costa 3 €.": "Costa tre euro.", "ore 21.15": "ore ventuno e quindici", "5 kg di pane": "cinque chili di pane", "2 milioni di euro": "due milioni di euro",
+ "<breath> Ciao": "<breath> Ciao",  "La piramide di Cheope, non di Chefren!": "La piramide di Kéope, non di Kéfren!", "l'opera d'Euclide e di ERATOSTENE.": "l'opera d'Euclìde e di Eratòstene.", "Chèope": "Chèope", "Pitagora": "Pitagora",
+ "": "", "Costa 3 €.": "Costa tre euro.", "ore 21.15": "ore ventuno e quindici", "5 kg di pane": "cinque chili di pane", "2 milioni di euro": "due milioni di euro",
 }
 def main():
     bad = [(k, N.spoken(k), v) for k, v in CASI.items() if N.spoken(k) != v]

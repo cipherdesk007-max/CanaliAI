@@ -134,6 +134,8 @@ enum SpeechText {
         case "€": return "euro" + tail
         default: break
         }
+        // da qui passa anche il testo per il Mac
+        if let v = ItalianTextNormalizer.nome(s) { return head + v + tail }
         let low = s.lowercased()
         // "ai" minuscolo e' la preposizione ("ai canali"); la sigla e' tutta maiuscola
         if low != "ai" && low != "ia" && low != "usa" || s == s.uppercased(), let v = say[low] { return head + v + tail }

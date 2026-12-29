@@ -234,6 +234,11 @@ enum ItalianTextNormalizer {
         parse(raw.trimmingCharacters(in: CharacterSet(charactersIn: open + close + end + "+-−"))) != nil
     }
 
+    /// Nomi propri che la voce italiana sbaglia: "Cheope" usciva "Chiaope". Qui solo quelli sentiti sbagliati al riascolto e che scritti cosi' tornano giusti: l'accento dove cade, la k dove il ch da solo si ammorbidiva.
+    /// Vale solo per il testo detto, mai per i sottotitoli. Chi l'accento lo ha gia' scritto lo tiene.
+    private static let nomi: [String: String] = ["cheope": "Kéope", "chefren": "Kéfren", "eratostene": "Eratòstene", "euclide": "Euclìde"]
+    static func nome(_ s: String) -> String? { nomi[s.lowercased()] }
+
     // MARK: - Una parola
 
     /// Come si legge il cuore di una parola, senza la punteggiatura ai lati.
@@ -244,6 +249,7 @@ enum ItalianTextNormalizer {
         if s == "%" || s == "‰" { return measures[s]?.0 ?? "" }
         let low = s.lowercased()
         if let v = accents[low] { return low == "e'" && first == "E" ? "È" : v }
+        if let v = nome(s) { return v }
         if let v = sayCaps[s] ?? say[low] ?? english[low] { return v }
         if first == "#", s.count > 1 {
             let w = String(s.dropFirst())

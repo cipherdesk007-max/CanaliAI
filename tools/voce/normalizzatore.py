@@ -177,6 +177,9 @@ def is_numeric(raw):
 
 def spell(s): return " ".join(LETTERS[c] for c in s.upper() if c in LETTERS)
 
+# nomi propri che la voce sbaglia, sentiti al riascolto
+NOMI = {"cheope":"Kéope","chefren":"Kéfren","eratostene":"Eratòstene","euclide":"Euclìde"}
+
 def core(s, prev, nxt):
     """Come si legge il cuore di una parola (senza punteggiatura ai lati)."""
     if not s: return ""
@@ -185,6 +188,7 @@ def core(s, prev, nxt):
     if s in ("%", "‰"): return MEASURES[s][0]
     low = s.lower()
     if low in ACCENT: return ("È" if s[0] == "E" else ACCENT[low]) if low == "e'" else ACCENT[low]
+    if low in NOMI: return NOMI[low]
     if s in SAY_CAPS: return SAY_CAPS[s]
     if low in SAY: return SAY[low]
     if low in ENGLISH: return ENGLISH[low]

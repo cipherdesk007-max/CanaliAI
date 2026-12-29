@@ -89,7 +89,7 @@ func runChecks() async throws {
     // testo
     let say: [(String, String)] = [("l'acqua è 3,5 volte", "l'acqua è tre virgola cinque volte"), ("100 euro", "cento euro"), ("80%", "ottanta per cento"),
         ("1.000", "mille"), ("nel 1998", "nel millenovecentonovantotto"), ("l'AI", "l'ei ai"), ("ai canali", "ai canali"), ("GPU.", "gi pi u."), ("20€", "venti euro"),
-        ("alle 10:30", "alle dieci e trenta"), ("23", "ventitré"), ("ECCO", "ecco"), ("E' vero", "È vero"), ("5km", "cinque chilometri"), ("180", "centottanta"), ("3D", "tre di"), ("2.500.000", "due milioni e cinquecentomila"), ("0,05", "zero virgola zero cinque"), ("GPT-4", "gi pi ti quattro"), ("Perché?", "Perché?")]
+        ("alle 10:30", "alle dieci e trenta"), ("23", "ventitré"), ("ECCO", "ecco"), ("di Cheope, e d'Euclide.", "di Kéope, e d'Euclìde."), ("E' vero", "È vero"), ("5km", "cinque chilometri"), ("180", "centottanta"), ("3D", "tre di"), ("2.500.000", "due milioni e cinquecentomila"), ("0,05", "zero virgola zero cinque"), ("GPT-4", "gi pi ti quattro"), ("Perché?", "Perché?")]
     for (x, y) in say { let z = SpeechText.tokens(x, language: "it-IT").map(\.spoken).joined(separator: " "); check(z == y, "testo: \(x) -> \(z)") }
     let tk = SpeechText.tokens("Ciao 🚀 mondo! Come va?", language: "it-IT")
     check(tk.count == 5 && tk[1].spoken.isEmpty, "testo: l'emoji resta nei sottotitoli e non si legge")
