@@ -19,7 +19,7 @@ Regola del proprietario: esce solo se batte la base in P5 e non perde nell'esame
 ## T4 contro la macchina di qui: come si decide (scritto il 29/12 alle 18:13 UTC, prima di vedere i risultati della T4)
 1. Velocita': temi lavorati all'ora in `temi.jsonl` e `paragrafi.jsonl`, dal primo all'ultimo, senza la preparazione. In un'ora i copioni sono pochi, i temi di piu': la velocita' si misura sui temi.
 2. Resa: copioni che passano i controlli E la lettura uno per uno, sul totale dei temi, contando insieme le due macchine (stesso maestro, stessi controlli). Se la T4 da sola ha una resa molto diversa si cerca il motivo prima di usarla.
-3. Copioni buoni all'ora = velocita' per resa. Qui, con il controllo anticipato, circa 2,7 l'ora.
+3. Copioni buoni all'ora = velocita' per resa. Qui, con il controllo anticipato, circa 2 l'ora (7 buoni in 3,4 ore).
 4. Ore che mancano = (300 - buoni) / (buoni all'ora di T4 e qui insieme):
    - almeno 12 l'ora sulla T4: si va a 300 come chiesto, con sessioni piu' lunghe (ORE 9);
    - da 5 a 12: 300 si puo', ma in piu' giorni; si dice quanti e decide il proprietario;
