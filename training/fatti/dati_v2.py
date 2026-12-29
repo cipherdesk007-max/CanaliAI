@@ -1,7 +1,7 @@
 """Dataset v2: scritto dal maestro aperto (maestro/LEGGIMI.md), con le istruzioni che l'app usa oggi (metodo2.py, dati/v2/chat_app.json). Nessuna risposta scritta a mano o da altri modelli.
   python dati_v2.py 8101 voci|domande|copioni|catene|catene2|porta|chat|controllore|monta [quanti]     si puo' fermare e rilanciare: dati/v2/*.json"""
 import json, os, re, sys, random, glob, time
-os.environ['CART'] = 'dati/v2'; os.environ['POSTI'] = '1'
+os.environ.setdefault('CART', '/home/user/work/v2dati')   # lavoro in corso fuori dal repository; si copia in dati/v2 a tappe; os.environ['POSTI'] = '1'
 import maestro as M, metodo2 as N, p1, wiki, grounding as G, script_ref as S, controllo as K
 J, W, ask, go = M.J, M.W, M.ask, M.go
 # ---- fuori tutti gli esami: domande e voci di ogni file di temi, piu' le domande gia' usate in v1 (rientrano a parte)
