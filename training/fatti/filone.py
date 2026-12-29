@@ -58,13 +58,15 @@ def tema(t):
     def catena(seme):
         c = ask(N.catena2(t), 560, 0.3, seme, **kw); ris, P = N.leggi_catena(c, t); no = 0
         if len(P) < 3 or not ris or any(not n for _, n in P): return c, False
+        o, intera = D.completa(t, [x for x, _ in P] + [ris])   # 29/12: catene intere 12 copioni su 16, le altre 3 su 22 con 76 tentativi buttati
+        if not intera: r['manca'] = o.strip()[:120]; return c, False
         for x, n in P:
             f = K.fonte(t, n); v = N.esito(ask(N.controlla(t['id'], x, f), 45, 0)); v = appello(t['id'], x, f, v) if v else v; no += v is not None; r['visti'].append([x, f, v, 'catena'])
         return c, not no and not D.ignote([ris] + [x for x, _ in P], t)
     for g in (0, 1):
         r['catena'], r['catena_ok'] = catena(g)
         if r['catena_ok']: break
-    if not r['catena_ok']: r['fermo'] = 'catena'; return r   # da una catena sbagliata non nasce un copione buono
+    if not r['catena_ok']: r['fermo'] = 'catena' + (' non intera' if r.get('manca') else ''); return r   # da una catena sbagliata non nasce un copione buono
     return copione(t, r, range(int(os.environ.get('TENTATIVI', 4))))
 def copione(t, r, giri):
     """Dalla catena buona al copione; lascia anche gli esempi per Controllore e Riparatore."""
