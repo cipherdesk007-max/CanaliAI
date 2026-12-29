@@ -43,6 +43,11 @@ def due(frase, fonte):
     """Secondo parere, con altre parole: la frase dice solo cose della fonte?"""
     return bool(re.match(r'S[ÌI]', ask((M.ESAMINA, f"Fonte: {fonte}\nFrase: {frase}\n\nLa Frase dice solo cose che la Fonte dice, anche con altre parole o piu' in breve? Lasciare fuori qualcosa non e' un errore. Attento a cause, direzioni, quantità e a chi fa che cosa. Rispondi SÌ oppure NO."), 4, 0).strip().upper()))
 OMETTE = re.compile(r'\b(?:omett\w+|tralasc\w+|non (?:specific|menzion|cita|nomina|include)\w*|manca\w*|generic\w+)\b', re.I)
+def appello(q, frase, fonte, motivo):
+    """Il Controllore ha detto NO. Vale se lo conferma un secondo parere; se i due non vanno d'accordo decide un terzo. Lasciare fuori un dettaglio non e' un errore."""
+    if not due(frase, fonte): return None if OMETTE.search(motivo) and due(frase, fonte + ' ') else motivo
+    if OMETTE.search(motivo): return None
+    return motivo if N.esito(ask(N.controlla(q, frase, fonte), 45, 0.4, 7, **kw)) is not None else None
 def tema(t):
     r = dict(visti=[], riparate=[])
     if any(S.similar(t['id'], s) for s in FUORI): r['fermo'] = 'domanda d\'esame'; return r
@@ -53,7 +58,7 @@ def tema(t):
         c = ask(N.catena2(t), 560, 0.3, seme, **kw); ris, P = N.leggi_catena(c, t); no = 0
         if len(P) < 3 or not ris or any(not n for _, n in P): return c, False
         for x, n in P:
-            f = K.fonte(t, n); v = N.esito(ask(N.controlla(t['id'], x, f), 45, 0)); no += v is not None; r['visti'].append([x, f, v, 'catena'])
+            f = K.fonte(t, n); v = N.esito(ask(N.controlla(t['id'], x, f), 45, 0)); v = appello(t['id'], x, f, v) if v else v; no += v is not None; r['visti'].append([x, f, v, 'catena'])
         return c, not no and not D.ignote([ris] + [x for x, _ in P], t)
     for g in (0, 1):
         r['catena'], r['catena_ok'] = catena(g)
@@ -66,10 +71,10 @@ def tema(t):
             L = [f for f, _ in F]; tutti_ = N.difetti_frasi(F, t, cat)[0]; d = [x for x in tutti_ if not x.startswith(("l'ultima frase non risponde", 'la spiegazione non e'))] + [f'parola inesistente: {w}' for w in D.ignote(L, t)]; no, inu, com = {}, [], ''
             if not d and len(L) - 2 > passi_ + 2: d = [f'il testo ripete: la spiegazione ha {passi_} passi e le frasi in mezzo sono {len(L) - 2}. Una frase per passo, senza ridire']   # api regine: otto frasi per dire "pappa reale"
             if not d:
-                com, c = D.completa(t, L)
+                com, c = D.completa(t, L)   # severo: ferma anche qualche testo buono. Un appello provato il 29/12 salvava 2 buoni ma faceva passare 2 deboli su 4: tolto
                 if not c: d = ['chi legge non ha la risposta intera. ' + com.strip()[:120]] + [y for y in tutti_ if y.startswith('la spiegazione non e')][:2]
             if not d:
-                cit, no = D.guarda(t, F); u, b, inu = M.utile(t, L); inu = sorted(k for k in set([] if b else inu) | set(D.ripete(L)) if 1 < k <= len(L))
+                cit, no = D.guarda(t, F); no = {k: v for k, m in no.items() if (v := appello(t['id'], L[k - 1], K.fonte(t, cit[k - 1]), m) if cit[k - 1] else m)}; u, b, inu = M.utile(t, L); inu = sorted(k for k in set([] if b else inu) | set(D.ripete(L)) if 1 < k <= len(L))
                 for k, (f, _) in enumerate(F, 1):
                     if cit[k - 1]: r['visti'].append([f, K.fonte(t, cit[k - 1]), no.get(k), 'copione'])
             if 'difetti' not in giro: giro['difetti'] = d + [f'la fonte non dice questo ({m}): "{L[k - 1]}"' for k, m in no.items()] + [f'frase inutile, ripetuta o scritta male: "{L[k - 1]}"' for k in inu if k not in no]
@@ -94,6 +99,14 @@ def conteggi():
     for L in leggi('porta2').values():
         for x in L.get('righe', []): c['porta_si' if x['vera'] else 'porta_no'] += 1
     return c, X
+def scelta():
+    """A gruppi di 15: restano solo le domande scritte bene, vere, che la gente si fa e che un'enciclopedia spiega."""
+    Q = [q for q in J('quesiti', []) if q not in {x for r in leggi('scelte').values() for x in r['L']}]; g = [Q[i:i + 15] for i in range(0, len(Q), 15)]
+    corri('scelte', [(x[0], x) for x in g if len(x) == 15 or os.environ.get('RESTO')], lambda L: dict(L=L, o=ask((M.ESAMINA, '\n'.join(f'{k}. {q}' for k, q in enumerate(L, 1)) + "\n\nQuali di queste domande vanno bene tutte e quattro le cose: sono in italiano corretto e si capiscono da sole; danno per vera una cosa vera; una persona qualunque se la farebbe davvero; la risposta è una causa o un meccanismo che un'enciclopedia spiega? Sii severo: di solito meno della metà. Scrivi solo i numeri, prima le migliori, separati da virgole."), 45, 0)))
+def scelte_():
+    out = []
+    for r in leggi('scelte').values(): out += [(n, r['L'][int(x) - 1]) for n, x in enumerate(dict.fromkeys(re.findall(r'\d+', r['o']))) if 1 <= int(x) <= len(r['L'])]
+    return [q for _, q in sorted(out, key=lambda x: x[0])]   # prima le prime di ogni gruppo
 def domande_():
     # su Colab si lasciano stare le domande che sta gia' facendo l'altra macchina
     via = {t['id'] for t in json.load(open('dati/v2/grezzi/domande.json'))} if os.environ.get('COLAB') else set(); V = {t['id']: pulito(t) for t in J('domande', []) if t['id'] not in via}; v = J('interesse', {}); num = lambda k: int(m[0]) if (m := re.search(r'\d+', v.get(k, ''))) else 0; return sorted(V.values(), key=lambda t: -num(t['id'])) if v else list(V.values())
@@ -111,8 +124,9 @@ def quesiti():
             if q in par or not re.match(r'(Perché|Come)\b.*\?$', q) or not 4 <= len(q.split()) <= 12 or not c or any(G.jaccard(c, x) >= 0.6 for x in par.values()) or any(S.similar(q, s) for s in FUORI): continue
             par[q] = c; Q.append(q)
     W('quesiti', Q); print(len(Q), 'domande diverse')
+    scelta()
 def domande_():
-    V = [dict(id=q) for q in J('quesiti', [])]; return V if os.environ.get('COLAB') else V + [t for t in J('domande', []) if t['id'] not in {v['id'] for v in V}]
+    V = [dict(id=q) for q in scelte_()]; return V if os.environ.get('COLAB') else V + [t for t in J('domande', []) if t['id'] not in {v['id'] for v in V}]
 def tutti_temi():
     """Con le fonti: quelli di v1, quelli lavorati qui, e in fondo le domande vecchie."""
     return {**{t['id']: pulito(t) for t in D.V1 + J('domande', [])}, **{k: r['tema'] for k, r in leggi('temi').items() if 'tema' in r}}
