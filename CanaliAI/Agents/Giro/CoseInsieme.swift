@@ -183,7 +183,15 @@ extension Giro {
         }
         let manda = ruolo("^(?:mand|invi[ao]|trasmett|emett)"), riceve = ruolo("^(?:ricev|cattur)")
         for f in scena.frasi {
-            let q = Self.insieme(f.testo, manda: manda, riceve: riceve) { n, tutti in
+            // prima di tutto l'azione che la frase dice, se si puo' far vedere e il modello legge la stessa cosa
+            var vista = AzioneVisibile.passo(f.testo) { n in !Self.senzaForma(n.testa) && !AzioneVisibile.sciolta(n) && (disegno(n) != nil || cat.oggetti?.quale(n.testo, fra: L(f.testo).map(\.testo)) != nil) }
+            if let v = vista {
+                let d = AzioneVisibile.domanda(f.testo, v.passo)
+                // un modello che non risponde non ferma il video: resta la scena di prima
+                let r = (try? await chiedi("Immagini", AzioneVisibile.sistema, d.testo, .init(tetto: 6, temperatura: 0))) ?? ""
+                if Attrezzista.numeri(r).first != d.giusta { await log("Immagini", "\(f.id): \(AzioneVisibile.dice(v.passo)): il modello legge un'altra cosa, resta la scena di prima"); vista = nil }
+            }
+            let q = vista ?? Self.insieme(f.testo, manda: manda, riceve: riceve) { n, tutti in
                 guard !Self.senzaForma(n.testa) else { return nil }
                 return (disegno(n) ?? lavorata(n, f.testo))?.chiave ?? cat.oggetti?.quale(n.testo, fra: tutti)
             }

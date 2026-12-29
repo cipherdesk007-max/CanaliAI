@@ -7,12 +7,17 @@ struct SchemaVideo: Codable, Hashable, Sendable {
         /// Due o tre cose vere nella stessa scena (azione .fa): che cosa passa fra loro, o come stanno.
         case onde, passa, rimbalza, sopra, esce, stati
         /// Quello che si lavora (`a`, se ha un corpo) e gli attrezzi con cui lo si fa (`voci`).
-        case attrezzi }
+        case attrezzi
+        /// Le azioni che si vedono (AzioneVisibile.swift): `a` cambia, `da` agisce o e' il posto, `cosa` non ha una forma sua.
+        case solleva, abbassa, spinge, tira, respinge, entra, fuori, comprime, allarga, scoppia, divide, scalda, raffredda, attacca, stacca, urta, preme, gira, ferma, apre, chiude, riempie, svuota, bagna, trasferisce, percorre, appeso }
+    enum Verso: String, Codable, Sendable { case su, giu }
     struct Passo: Codable, Hashable, Sendable {
         var id: String, azione: Azione
         var cosa: String? = nil, da: String? = nil, a: String? = nil, porta: String? = nil, voci: [String]? = nil, esito: Esito? = nil
         /// "diviso in due parti": quanti pezzi, se la frase lo dice. Da 2 a 6.
         var quante: Int? = nil
+        /// Da che parte va chi agisce: "risale e comprime".
+        var verso: Verso? = nil
         /// Tutte le parole scritte sui blocchi.
         /// In un confronto `porta` e' la misura ("velocita'"): un titolo, non una cosa.
         var nomi: [String] { [cosa, da, a, azione == .confronta ? nil : porta].compactMap { $0 } + (voci ?? []) }
@@ -54,6 +59,7 @@ struct SchemaVideo: Codable, Hashable, Sendable {
         case .confronta, .attacca: return n == 2
         case .passaggi, .elenca, .collega, .rompe, .cresce, .cala, .ripete, .mostra: return n >= 1
         case .fa where p.esito == .attrezzi: return n >= (p.a == nil ? 2 : 1)
+        case .fa where p.esito.map(Esito.visibili.contains) == true: return (p.a != nil || p.cosa != nil && p.da != nil) && (p.da != nil || !Esito.inDue.contains(p.esito!)) && n <= 1
         case .fa: return p.porta != nil && (p.da != nil || p.a != nil) || p.da != nil && p.a != nil
         case .riempie: return p.cosa != nil || p.a != nil
         case .svuota: return p.cosa != nil || p.da != nil
@@ -139,7 +145,7 @@ struct LettoreSchema {
         (.ripete, "", #"(?:ripet\w+|ricominci\w+|riparte|ripartono)"#), (.aspetta, "", #"(?:aspett(?:a|ano|are)|attend\w+)"#),
     ]
     /// Dopo "la" e "le" sono quasi sempre nomi, non verbi col pronome davanti.
-    private static let nomiVerbo = insieme("porta parte copia cifra legge spesa vendita ordine cerca scritta scelta raccolta salita consegna manda? entrata uscita lettera lettere letture ricevuta divisione unita lega apertura copie parti porte leggi forma forme spinta spinte stretta caduta cattura pressa scossa scoperta perdita tira goccia fusione rottura crescita produzione formazione batteria ruota ruote")
+    private static let nomiVerbo = insieme("porta parte copia cifra legge spesa vendita ordine cerca scritta scelta raccolta salita consegna manda? entrata uscita lettera lettere letture ricevuta divisione unita lega apertura copie parti porte leggi forma forme spinta spinte stretta caduta cattura pressa scossa scoperta perdita tira goccia fusione rottura crescita produzione formazione batteria ruota ruote pompa pompe")
 
     // MARK: lettura
 
@@ -827,6 +833,7 @@ struct LettoreSchema {
         case .fa where p.esito == .stati: return "\(p.da ?? ""): \(p.cosa ?? "") a confronto con \(p.porta ?? "")"
         case .fa where p.esito == .sopra: return "\(p.da ?? "") sopra \(p.a ?? ""), insieme"
         case .fa where p.esito == .esce: return "\(p.a ?? "") dentro \(p.da ?? "")" + (p.cosa.map { ", \($0) esce" } ?? "")
+        case .fa where p.esito.map(SchemaVideo.Esito.visibili.contains) == true: return AzioneVisibile.dice(p)
         case .fa: return [p.da, p.porta, p.a].compactMap { $0 }.joined(separator: " > ")
         case .mostra: return "solo i nomi: \(e)"
         case .spinge: return p.da.map { "\($0) spinge: \(p.a ?? "")" } ?? "\(p.a ?? "") viene spinto"

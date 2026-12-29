@@ -3,6 +3,7 @@
 import { THREE, V, maglia, istanze, palla } from './scienza-mat.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { bottega, contesto, quale } from './cs-oggetti.js';
+import { scenaAzione, VISTE } from './cs-azioni.js';
 import { cala as scende, salita, testaSu, capovolto, pende, inclinata } from './cs-appoggio.js';
 const c01 = (x) => Math.min(1, Math.max(0, x)), lerp = (a, b, k) => a + (b - a) * k, s01 = (x) => { x = c01(x); return x * x * (3 - 2 * x); }, fase = (k, a, b) => s01((k - a) / (b - a)), molla = (x) => { x = c01(x); return x === 0 || x === 1 ? x : 1 - Math.exp(-5.5 * x) * Math.cos(9 * x); }, sali = (x) => 1 - (1 - c01(x)) ** 3, giu = (x) => c01(x) ** 2;
 const piega = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -195,6 +196,7 @@ function attrezzi(P, cx, i) {
 export function scenaConOggetti(P, p, i, passi) {
   const cx = Object.assign(contesto(passi.flatMap(nomiDi)), P.A.creati), q = { ...p, voci: p.voci || [] }; /* giri di verbi ("legge, calcola, scrive"): non e' la legge */ if (p.azione === 'ripete' && q.voci.length > 1 && q.voci.some((v) => piega(v) === 'legge')) return null; const frase = p.azione === 'passaggi' && q.voci.length > 1; /* chi sale va dal basso in alto: la regia con gli oggetti lo sa fare solo quando manca la partenza */ if ((p.esito === 'su' && !(p.azione === 'viaggia' && p.a && !p.da)) || frase || !REGIE[p.azione] || !(p.azione === 'fa' || nomiDi(q).some((n) => quale(n, cx)))) return null;
   const K = attrezzi(P, cx, i); if (p.azione === 'fa' && INSIEME[p.esito]) return INSIEME[p.esito](K, q);
+  if (p.azione === 'fa' && VISTE.includes(p.esito)) { const pose = P.A.pose || (P.A.pose = new Map()), s = scenaAzione(P, K, p, pose.get(i - 1)); pose.set(i, s.fine); return s; }
   return REGIE[p.azione](K, q);
 }
 /** Azioni della natura (spinge, scalda, gira...): la regia resta quella dei blocchi, ma la cosa che ha un corpo prende il posto del suo blocco. [altezza, quanto si scosta dal centro perche' i due si tocchino senza entrare uno nell'altro] */

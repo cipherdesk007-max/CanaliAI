@@ -196,13 +196,13 @@ extension Giro {
         guard passi.count < SchemaVideo.massimo, let nuovo = (1...99).map({ "p\($0)" }).first(where: { n in !passi.contains { $0.id == n } }) else { return nil }
         var p = q.passo; p.id = nuovo; passi.append(p)
         var schema = SoggettoCreato.schema(passi); schema.schema?.oggetti = Self.tieni(l.creati?[chiave]?.schema?.oggetti, passi)
-        let d = LettoreSchema.dice(p)
+        let d = LettoreSchema.dice(p), vista = p.azione == .fa && p.esito.map(SchemaVideo.Esito.visibili.contains) == true     // un'azione fra cose vere: di faccia, e per tutta la frase
         let passo = Scena.Immagine(id: "I0", parola: q.parola, parte: SchemaVideo.nome + "." + nuovo, evento: p.azione.evento, prima: String(("prima: " + d).prefix(80)), dopo: String(d.prefix(80)), taglio: "frase",
-                                   vista: .init(piano: "medio", ambiente: "vuoto", lato: ["davanti", "tre_quarti", "fianco"][passi.count % 3], mossa: "entra"))
+                                   vista: .init(piano: "medio", ambiente: "vuoto", lato: vista ? "davanti" : ["davanti", "tre_quarti", "fianco"][passi.count % 3], mossa: "entra"))
         let w = ControlloScena.taglia(f.testo).map(ControlloScena.norma)
         func dove(_ x: String) -> Int { w.firstIndex(of: ControlloScena.norma(x)) ?? 0 }
         // "Il ciclone tropicale si forma quando il vapore condensa e rilascia calore": prima la figura, poi il passo; o il contrario
-        let figura = f.immagini.first { !SchemaVideo.suo($0.parte) }.flatMap { m in TempiScena.stima([f.testo]) - 1.1 > Compilatore.fermaAlMassimo + 0.6 && abs(dove(m.parola) - dove(q.parola)) >= 5 && !(l.senzaImmagine ?? []).contains(id) ? m : nil }
+        let figura = vista ? nil : f.immagini.first { !SchemaVideo.suo($0.parte) }.flatMap { m in TempiScena.stima([f.testo]) - 1.1 > Compilatore.fermaAlMassimo + 0.6 && abs(dove(m.parola) - dove(q.parola)) >= 5 && !(l.senzaImmagine ?? []).contains(id) ? m : nil }
         for con in figura == nil ? [nil] : [figura, nil] {
             var x = l, s = s0
             s.soggetti[SchemaVideo.nome] = .init(costruttore: chiave, parametri: [:])

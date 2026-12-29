@@ -833,8 +833,11 @@ extension Giro {
         guard !frasi.isEmpty else { return await insiemi(l, []) }
         let ho = Set(scena.soggetti.values.map(\.costruttore)).sorted().compactMap { catalogo.con(l.creati).costruttori[$0]?.dice }
         let mio = con(catalogo.con(l.creati))
+        // le azioni che le frasi dicono, con le loro due cose: chi ne fa parte passa avanti
+        let azioni = scena.frasi.compactMap { f in AzioneVisibile.passo(f.testo) { !Self.senzaForma($0.testa) && !AzioneVisibile.sciolta($0) }.map { (f: f, nomi: [$0.passo.da, $0.passo.a].compactMap { $0 } + ($0.passo.voci ?? [])) } }
+        func agisce(_ cosa: String) -> Int { azioni.filter { $0.nomi.contains { Creatore.stessa($0, cosa) } }.count }
         /// Quanto conta: le frasi che la nominano, e il doppio quelle in cui fa lei l'azione.
-        func peso(_ c: FiguraChiesta) -> Int { let capo = ScriptParser.content(c.cosa).first.map { ScriptParser.fold($0) } ?? ""; return c.frasi.count + frasi.filter { f in c.frasi.contains(f.id) && Self.protagonista(f.testo).map { Catalogo.nomina($0, capo) } == true }.count }
+        func peso(_ c: FiguraChiesta) -> Int { let capo = ScriptParser.content(c.cosa).first.map { ScriptParser.fold($0) } ?? ""; return c.frasi.count + frasi.filter { f in c.frasi.contains(f.id) && Self.protagonista(f.testo).map { Catalogo.nomina($0, capo) } == true }.count + agisce(c.cosa) }
         var chieste: [FiguraChiesta] = []
         if posti > 0 {
             var tutte = mio.leggiFigure(try await chiedi("Immagini", Self.figureSystem, Self.figurePrompt(l.domanda, frasi.map(\.testo), ho: ho, posti: posti + 1), .init(tetto: 80, temperatura: 0.1)), frasi, l, posti: posti + 1)
@@ -871,6 +874,19 @@ extension Giro {
                     if chieste.count >= posti { if k == 0, let j = chieste.lastIndex(where: { peso($0) <= 1 && !ferri.contains($0.cosa) }) { chieste.remove(at: j) } else if inPiu > 0 { inPiu -= 1 } else { continue } }
                     chieste.append(.init(cosa: c.cosa, frasi: [f.id])); ferri.append(c.cosa)
                 }
+            }
+        }
+        // "il ragno cammina sui fili": c'e' il ragno e mancano i fili. Una sola cosa in piu', e solo se c'e' posto o se ne prende il posto a una che non fa niente
+        if posti > 0 {
+            func ce(_ n: String) -> Bool { chieste.contains { Creatore.stessa($0.cosa, n) } || (l.creati ?? [:]).values.contains { $0.foto != nil && Creatore.stessa($0.nome, n) } }
+            let mancano = azioni.filter { $0.nomi.count == 2 }.compactMap { x -> (String, Scena.Frase)? in let via = x.nomi.filter { !ce($0) }; return via.count == 1 ? (via[0], x.f) : nil }
+            for (n, f) in mancano.sorted(by: { agisce($0.0) > agisce($1.0) }).prefix(3) {
+                guard let c = mio.leggiFigure("1 | \(n)", [(f.id, f.testo)], l, posti: 1).first, !chieste.contains(where: { Creatore.stessa($0.cosa, c.cosa) }) else { continue }
+                let via = chieste.count < posti ? nil : chieste.lastIndex { agisce($0.cosa) == 0 && peso($0) <= 1 }
+                guard chieste.count < posti || via != nil else { break }
+                if try await Creatore.idea(c.cosa, chiedi) { continue }
+                if let via { chieste.remove(at: via) }
+                chieste.append(c); await log("Immagini", "\(c.cosa): serve per far vedere l'azione in \(f.id)"); break
             }
         }
         var pronte: [String: SoggettoCreato] = [:]
