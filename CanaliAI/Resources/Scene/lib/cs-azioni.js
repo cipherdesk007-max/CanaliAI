@@ -77,12 +77,12 @@ const SCENE = {
     return (k, t) => { const u = fase(k, 0.18, 0.75), x = A ? lerp(0.35, 1.0, u) : lerp(-0.35, 0.6, u), arriva = fase(k, 0, 0.18); B.in(Z, x); Z.ruota(-0.07 * Math.sin(Math.PI * c01(u * 1.3)) * (u < 1 ? 1 : 0)); if (A) B.in(A, x - d - 0.45 * (1 - arriva)); f(fase(k, 0.12, 0.45)); m?.((i, r) => { const s = (r[0] + t * 0.55) % 1; return [lerp(-2.0, x - Z.w * 0.4, s), TERRA + 0.25 + r[1] * Math.max(0.8, Z.h - 0.3), 0.3, Math.sin(Math.PI * s)]; }, arriva); };
   },
   tira(B, p) {
-    const A = p.da ? B.metti(p.da, fianco, 2.3) : null, Z = B.metti(p.a, A ? 1.6 : 2.3, 2.1, 0.1), d = A ? tocca(A, Z) : 0, y = Math.min(1.8, TERRA + Math.max(A?.h || 0, Z.h) + 0.32), f = B.freccia([V(1.55, y, 0.6), V(-0.4, y, 0.6)]);
+    const A = p.da ? B.metti(p.da, fianco, 2.3) : null, Z = B.metti(p.a, A ? 1.75 : 2.3, 2.3, 0.1), d = A ? tocca(A, Z) : 0, y = Math.min(1.8, TERRA + Math.max(A?.h || 0, Z.h) + 0.32), f = B.freccia([V(1.55, y, 0.6), V(-0.4, y, 0.6)]);
     return (k) => { const u = fase(k, 0.12, 0.72), xa = -0.98; if (A) B.in(A, xa); B.in(Z, A ? lerp(1.08, xa + d, u) : lerp(0.7, -0.6, u)); Z.ruota(0.07 * Math.sin(Math.PI * u)); f(fase(k, 0.06, 0.42)); };
   },
   respinge(B, p) {
-    const A = B.metti(p.da, fianco, 2.3), Z = B.metti(p.a, 1.6, 2.1, 0.1), d = tocca(A, Z), y = Math.min(1.8, TERRA + Math.max(A.h, Z.h) + 0.32), f = B.freccia([V(-0.2, y, 0.6), V(1.55, y, 0.6)]);
-    return (k) => { const u = fase(k, 0.12, 0.7); B.in(A, -1.0); B.in(Z, lerp(-1.0 + d, 1.1, u)); Z.ruota(-0.08 * Math.sin(Math.PI * u)); f(fase(k, 0.08, 0.42)); };
+    const A = B.metti(p.da, fianco, 2.3), Z = B.metti(p.a, 1.75, 2.3, 0.1), d = tocca(A, Z), y = Math.min(1.8, TERRA + Math.max(A.h, Z.h) + 0.32), f = B.freccia([V(-0.6, y, 0.6), V(1.6, y, 0.6)]);
+    return (k) => { const u = fase(k, 0.12, 0.7); B.in(A, -1.0); B.in(Z, lerp(-1.0 + d, 1.3, u)); Z.ruota(-0.08 * Math.sin(Math.PI * u)); f(fase(k, 0.08, 0.42)); };
   },
   entra(B, p, K, verso = 1) {
     const A = B.metti(p.da, 3.0, 2.9, -0.35), h = TERRA + A.h * 0.55, moto = p.verso ? (p.verso === 'su' ? 1 : -1) : 0, X = verso > 0 ? -1.5 : 1.45, c = new THREE.CatmullRomCurve3([V(X, 1.95, 0.7), V(X * 0.72, 1.35, 0.75), V(X * 0.25, h + 0.35, 0.6), V(0, h, 0.35)]);
