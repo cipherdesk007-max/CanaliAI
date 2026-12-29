@@ -6,6 +6,7 @@ import dati_v2 as D, fonti_scelte as FS
 if not os.path.isdir(D.M.CART): os.makedirs(D.M.CART)
 M, N, K, p1, G, S, SI = D.M, D.N, D.K, D.p1, D.G, D.S, D.SI_; ask, J, W, kw = M.ask, M.J, M.W, D.kw; CART = M.CART
 META = dict(autore=300, spiegatore=150, autore_bis=100, controllore_no=120, controllore_si=80, riparatore=100, porta_si=40, porta_no=40, chat=120)
+if os.environ.get('COLAB'): META['autore'] = 520   # accettati dai controlli: alla lettura uno per uno ne resta circa la meta'
 fine = time.time() + 3600 * float(os.environ.get('ORE', 99)); LUC = threading.Lock()
 def leggi(n):
     f = f'{CART}/{n}.jsonl'; out = {}
@@ -133,7 +134,9 @@ def paragrafi(lotto=10 ** 9):
     V = [v for v, *_ in J('voci', [])] + [v for l in [l for o in J('voci_nomi', {}).values() for l in o.split('\n')] + nomi() if (v := FS.trova(re.sub(r'^[\s\d.\-*•]+', '', l)))]
     V += [v for r in leggi('temi').values() for v in r.get('voci', [])]; FS.trova('Marea'); usate = {f[0] for t in D.V1 for f in t['facts']}
     V = [v for v in dict.fromkeys(V) if v in FS._ix and v not in D.ESAMI_V and v not in usate]; X = [(v, w) for v in V if (w := finestre(v))]; X.sort(key=lambda x: -x[1][0][0]); X = X[1::2] + X[::2] if os.environ.get('COLAB') else X[::2] + X[1::2]   # le due macchine cominciano da meta' diverse
-    fatti = leggi('paragrafi'); X = [x for x in X if x[0] not in fatti][:lotto]; print(len(V), 'voci,', len(X), 'con paragrafi che spiegano da guardare in questo lotto', flush=True)
+    fatti = set(leggi('paragrafi'))
+    if os.environ.get('COLAB') and os.path.exists('dati/v2/locale/paragrafi.jsonl'): fatti |= {json.loads(l)['id'] for l in open('dati/v2/locale/paragrafi.jsonl')}   # le voci gia' guardate dall'altra macchina
+    X = [x for x in X if x[0] not in fatti][:lotto]; print(len(V), 'voci,', len(X), 'con paragrafi che spiegano da guardare in questo lotto', flush=True)
     def one(x):
         v, w = x; o = ask((M.NOTO, f"Voce: {v}\n\n" + '\n\n'.join(f'[{k}] ' + ' '.join(f[1] for f in y[3]) for k, y in enumerate(w, 1)) + "\n\nScegli il brano che spiega meglio, dall'inizio alla fine, perché succede o come funziona una cosa che incuriosisce una persona qualunque. Scrivi la domanda a cui quel brano da solo risponde per intero: da 4 a 11 parole, semplici, comincia con Perché o Come, nomina la cosa, chiede una cosa sola. Niente termini tecnici che la gente non usa.\nUna riga sola: numero del brano | domanda\nSe nessun brano spiega una cosa così scrivi: NESSUNO"), 40, 0)
         m = re.search(r'\[?(\d)\]?\s*\|\s*((?:Perché|Come)\b[^\n?]+)', o); r = dict(o=o)
@@ -211,6 +214,22 @@ def uguali_esami():
         if any(k not in d for d in N_): out[k] = 'da controllare'
         else: out.update({k: d[k]['come'] for d in N_ if d[k].get('come') or d[k].get('errore')})
     return out
+def stessa_fonte():
+    """Copioni nati dallo stesso brano, anche con domande diverse (le due macchine, o due domande sulla stessa voce): ne resta uno. -> {tolto: tenuto}"""
+    tolti = set(J('letti_no', [])) | set(uguali_esami()); X = [(k, {b for _, b in r['tema']['facts']}) for k, r in leggi('temi').items() if r.get('ok') and k not in tolti]; tenuti, via = [], {}
+    for k, f in X:
+        q = next((a for a, g in tenuti if len(f & g) * 2 >= min(len(f), len(g))), None)
+        if q: via[k] = q
+        else: tenuti.append((k, f))
+    return via
+def unisci():
+    """python filone.py 8101 unisci CARTELLA: aggiunge il lavoro di un'altra macchina. Un tema fatto da tutte e due: vale quello riuscito."""
+    da = sys.argv[3]
+    for n in ('paragrafi', 'scelte_par', 'nomi', 'temi', 'passi2', 'porta2'):
+        if not os.path.exists(f'{da}/{n}.jsonl'): continue
+        qui = leggi(n); nuovi = [r for r in (json.loads(l) for l in open(f'{da}/{n}.jsonl', encoding='utf-8') if l.strip()) if r['id'] not in qui or n == 'temi' and r.get('ok') and not qui[r['id']].get('ok')]
+        with open(f'{CART}/{n}.jsonl', 'a', encoding='utf-8') as f: [f.write(json.dumps(dict(r, da='colab'), ensure_ascii=False) + '\n') for r in nuovi]
+        print(n, 'qui', len(qui), 'aggiunti', len(nuovi))
 def monta():
     """Tutti gli esempi, compresi quelli di prima (dati_v2.monta), con divisione per tema, controllo degli esami e massimi per compito."""
     T = tutti_temi(); out = []
@@ -220,7 +239,7 @@ def monta():
         B = r.get('buone', [])
         if B:
             q = random.Random(k); n = [1] * (q.random() < 0.55); n = sorted(n + q.sample(range(2, 13), len(B) - len(n))); add('riparatore', k, N.ripara(k, [(f'F{e}', x, m, f) for e, (x, m, f, _) in zip(n, B)]), '\n'.join(f'F{e}) {b[3]}' for e, b in zip(n, B)))
-    U = uguali_esami(); print('temi uguali a domande d\'esame, o non controllati, tolti:', len(U), list(U.items())[:5]); esclusi = set(U) | set(J('letti_no', []))   # tolti alla lettura uno per uno
+    U = uguali_esami(); print('temi uguali a domande d\'esame, o non controllati, tolti:', len(U), list(U.items())[:5]); esclusi = set(U) | set(J('letti_no', [])) | set(SF := stessa_fonte()); print('stessa fonte di un altro copione, tolti:', len(SF))   # tolti alla lettura uno per uno
     for k, r in leggi('temi').items():
         if k in esclusi or r.get('errore') or 'tema' not in r: continue
         t = r['tema']; coppie(k, r)

@@ -25,3 +25,6 @@ Regola del proprietario: esce solo se batte la base in P5 e non perde nell'esame
    - da 5 a 12: 300 si puo', ma in piu' giorni; si dice quanti e decide il proprietario;
    - meno di 5: la T4 gratuita non basta; si propone un numero piu' basso, mai controlli piu' larghi.
 La gratuita di Colab puo' fermarsi quando vuole: le ore si contano come ore di scheda, non come giorni promessi.
+
+## Prima prova sulla T4 (29/12)
+Un'ora di lavoro: 494 voci guardate, 129 temi, 37 copioni accettati (qui circa 3 l'ora). La lettura uno per uno e' in corso; la soglia di 12 buoni l'ora chiede che ne reggano almeno 12 su 37, tolti anche gli uguali agli esami e quelli nati da un brano gia' usato.
