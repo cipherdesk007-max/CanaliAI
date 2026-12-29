@@ -1,6 +1,6 @@
 """Quello che fa il quaderno Colab, una parola per cella:  python colab.py prepara | genera | addestra | zip
 Salva ogni tre minuti nella cartella scelta (Google Drive se l'utente ha detto si', se no solo nello zip). Riparte sempre da dove era. Non chiede password e non tiene sveglia la sessione."""
-import hashlib, json, os, shutil, subprocess as sp, sys, threading, time, urllib.request, zipfile
+import hashlib, json, os, re, shutil, subprocess as sp, sys, threading, time, urllib.request, zipfile
 from pathlib import Path
 QUI = Path(__file__).resolve().parent; os.chdir(QUI); L = Path(os.environ.get('LAVORO', '/content/lavoro')); S = Path(os.environ.get('SALVA', '/content/salvataggi')); CART = L / 'dati'
 GGUF = 'https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/resolve/a483e9e6/Qwen3.6-35B-A3B-UD-IQ3_S.gguf'; GSHA = '66a3ca888ce13482b40c333db2432c0ebde3a7b13754fc29f0c6f5e89703ec66'
@@ -37,6 +37,17 @@ def con_salvataggi(c):
     stop = threading.Event(); t = threading.Thread(target=ogni, args=(stop,), daemon=True); t.start()
     try: return sp.run(c, env=amb).returncode
     finally: stop.set(); t.join(); salva()
+def con_percentuale(c, registro):
+    """Costruisce e ogni due minuti dice a che punto e': senza scritte sembrava bloccato."""
+    t0 = time.time(); ultimo = t0
+    with open(registro, 'w') as f:
+        p = sp.Popen(c, stdout=f, stderr=sp.STDOUT)
+        while p.poll() is None:
+            time.sleep(1)
+            if time.time() - ultimo >= 120:
+                ultimo = time.time(); v = re.findall(r'^\[\s*(\d+)%\]', Path(registro).read_text(errors='replace'), re.M); g = L / 'maestro.gguf.parte'; m = round((ultimo - t0) / 60)
+                dice(f'costruzione al {v[-1] if v else 0}%, {m} minuti (in tutto circa 90)' + (f'; maestro scaricato: {g.stat().st_size / 1e9:.1f} GB su 13,7' if g.exists() else ''))
+    if p.returncode: print(Path(registro).read_text(errors='replace')[-3000:]); sys.exit('La costruzione non e\' riuscita: mandami una foto di questa scritta.')
 def motore():
     b = L / 'llama-server'; c = S / f'llama-server-{LLAMA[:8]}.zip'
     if b.exists(): return b
@@ -44,9 +55,10 @@ def motore():
         zipfile.ZipFile(c).extractall(L); os.chmod(b, 0o755)
         if sp.run([str(b), '--version'], capture_output=True).returncode == 0: return b
         b.unlink(); dice('il motore salvato non parte qui, lo rifaccio')
-    r = L / 'llama.cpp'; dice('costruisco il motore: SOLO la prima volta, puo\' volerci anche mezz\'ora')
+    r = L / 'llama.cpp'; dice('costruisco il motore: SOLO la prima volta, ci vuole circa un\'ora e mezza. La percentuale esce ogni due minuti e a volte sta ferma: e\' normale')
     if not r.exists(): fai(f'git init -q {r} && cd {r} && git fetch -q --depth 1 https://github.com/ggml-org/llama.cpp {LLAMA} && git checkout -q FETCH_HEAD')
-    fai(f'cmake -S {r} -B {r}/b -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75 -DGGML_NATIVE=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_UI=OFF -DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF > {L}/cmake.log && cmake --build {r}/b --target llama-server -j {os.cpu_count()} > {L}/build.log')
+    fai(f'cmake -S {r} -B {r}/b -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75 -DGGML_NATIVE=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_UI=OFF -DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF > {L}/cmake.log')
+    con_percentuale(['cmake', '--build', f'{r}/b', '--target', 'llama-server', '-j', str(os.cpu_count())], f'{L}/build.log')
     shutil.copy(r / 'b/bin/llama-server', b); S.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(f'{c}.t', 'w', zipfile.ZIP_DEFLATED) as z: z.write(b, 'llama-server')
     os.replace(f'{c}.t', c); return b
@@ -65,7 +77,7 @@ def accendi():
     for n in (4, 3, 2):   # richieste insieme: quante ne regge la scheda. --fit sposta da solo in RAM quello che non entra
         p = sp.Popen([str(L / 'llama-server'), '-m', str(L / 'maestro.gguf'), '--host', '127.0.0.1', '--port', '8101', '-np', str(n), '-c', str(n * 6656), '--jinja', '--cache-ram', '0', '--ctx-checkpoints', '3', '--fit', 'on'], stdout=open(L / 'server.log', 'w'), stderr=sp.STDOUT)
         for _ in range(200):
-            if acceso(): (L / 'posti').write_text(str(n)); dice('maestro acceso,', n, 'richieste insieme'); return p, n
+            if acceso(): (L / 'posti').write_text(str(n)); dice('maestro acceso,', n, 'richieste insieme'); dice('memoria della scheda:', sp.run('nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader', shell=True, capture_output=True, text=True).stdout.strip() or '?', '|', *[l.strip()[-90:] for l in (L / 'server.log').read_text(errors='replace').split('\n') if 'offloaded' in l][:1]); return p, n
             if p.poll() is not None: break
             time.sleep(3)
         p.kill(); p.wait(); dice('non entra con', n)
