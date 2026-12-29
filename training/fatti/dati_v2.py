@@ -45,11 +45,19 @@ def guarda(t, F):
         v = N.esito(ask(N.controlla(t['id'], f, K.fonte(t, sorted(x))), 45, 0)) if x else 'la fonte non lo dice'
         if v is not None: no[k] = v or 'la fonte non dice questo'
     return cit, no
+def ripete(L):
+    """Le frasi di mezzo che ridicono una cosa gia' detta: parole in comune, o giudizio del maestro. L'ultima puo' riassumere, le altre no."""
+    x = {k for k in range(3, len(L)) if any(SI_.gia_detto(L[k - 1], L[j - 1]) >= 0.6 for j in range(2, k))}
+    o = ask((M.ESAMINA, "Testo:\n" + '\n'.join(f'{k}. {f}' for k, f in enumerate(L, 1)) + f"\n\nQuali frasi, fra la 3 e la {len(L) - 1}, ridicono con altre parole la stessa idea di una frase PRIMA, senza aggiungere un passo nuovo? Solo i numeri separati da virgole, oppure NESSUNA."), 24, 0)
+    return sorted(x | {int(v) for v in re.findall(r'\d+', o) if 3 <= int(v) < len(L)})
+def ignote(L, t):
+    """Parole mai viste, ma non le forme di parole note: "appiccicano" c'e', se c'e' "appiccicare"."""
+    w = M.inesistenti(L, t); return [x for x in w if len(x) < 8 or not any(v.startswith(x[:-3]) for v in M.VOC)]
 def tutto(t, F, cat):
     """-> (r, tolte dal controllo, inutili, completo, difetti di forma)"""
-    L = [f for f, _ in F]; d = [x for x in N.difetti_frasi(F, t, cat)[0] if not x.startswith(("l'ultima frase non risponde", 'la spiegazione non e'))] + [f'parola inesistente: {w}' for w in M.inesistenti(L, t)]   # se risponde e se c'e' tutto lo giudica `completa`, non le parole in comune
+    L = [f for f, _ in F]; d = [x for x in N.difetti_frasi(F, t, cat)[0] if not x.startswith(("l'ultima frase non risponde", 'la spiegazione non e'))] + [f'parola inesistente: {w}' for w in ignote(L, t)]   # se risponde e se c'e' tutto lo giudica `completa`, non le parole in comune
     if d: return dict(frasi=L), {}, [], False, d
-    cit, no = guarda(t, F); r = dict(frasi=L, cit=cit); r['utile'], b, inu = M.utile(t, L); r['completa'], c = completa(t, L); return r, no, [] if b else [k for k in inu if k > 1], c, []
+    cit, no = guarda(t, F); r = dict(frasi=L, cit=cit); r['utile'], b, inu = M.utile(t, L); r['completa'], c = completa(t, L); rip = ripete(L); r['ripete'] = rip; inu = sorted(set(inu if not b else []) | set(rip)); b = not inu; return r, no, [] if b else [k for k in inu if k > 1], c, []
 def rattoppa(t, F, cit, no, inu):
     """Come l'app: si riscrivono solo le frasi che non vanno (Riparatore) e si tolgono le inutili."""
     q = [(f'F{k}', F[k - 1][0], m, K.fonte(t, cit[k - 1] or F[k - 1][1])) for k, m in no.items() if k not in inu]; new = {}
@@ -73,7 +81,7 @@ def copioni(n):
             r.setdefault('persi', []).append(dict(d=d, no=no, inu=inu, c=x.get('completa')))
         return r
     v = go('interesse', [(t['id'], t) for t in J('domande')], lambda t: ask((M.ESAMINA, f"Domanda per un video breve: {t['id']}\n\nDa 1 a 10, quanta gente comune se la farebbe davvero, e capirebbe subito di che cosa parla? Solo il numero."), 4, 0)); num = lambda k: int(m[0]) if (m := re.search(r'\d+', v[k])) else 0
-    R = go('copioni', [(t['id'], t) for t in sorted(J('domande'), key=lambda t: -num(t['id'])) if num(t['id']) >= 5][:n], one); R = {k: r for k, r in R.items() if not r.get('saltato')}; W('copioni', R); print('tenuti', sum(bool(r.get('ok')) for r in R.values()), 'su', len(R))
+    R = go('copioni', [(t['id'], t) for t in sorted(J('domande'), key=lambda t: -num(t['id']))][:n], one); R = {k: r for k, r in R.items() if not r.get('saltato')}; W('copioni', R); print('tenuti', sum(bool(r.get('ok')) for r in R.values()), 'su', len(R))
 catene, catene2 = M.catene, M.catene2
 def temi(): return {t['id']: t for t in V1 + J('domande', [])}
 def pulita(o): return o.strip(' .\n').upper()
