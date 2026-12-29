@@ -46,15 +46,40 @@ enum RitaglioPulito {
         let alta = Double(y1 - y0 + 1)
         func inFondo(_ g: [Int]) -> Bool { let y = g.map { $0 / w }; return (Double(y.reduce(0, +)) / Double(g.count) - Double(y0)) / alta > 0.55 && Double(y.max()! - y.min()!) < 0.55 * alta }
 
+        // il fondo arriva fino alla cornice, la cosa no: sta in mezzo. Un pezzo della sagoma che tocca la cornice ed e' ancora fondo (un grigio che schiarisce piano verso il pavimento) si toglie fin dove il colore salta
+        var tolto = [Bool](repeating: false, count: n); pila = m.indices.filter { m[$0] && ($0 % w == 0 || $0 % w == w - 1 || $0 < w || $0 >= n - w) && sfondo($0) }
+        func sfondo(_ i: Int) -> Bool { luce[i] > 0.8 && luce[i] < 1.25 && scarto[i] < 5 }
+        for i in pila { tolto[i] = true }
+        while let i = pila.popLast() { vicini(i) { j in if m[j], !tolto[j], sfondo(j), abs(luce[j] - luce[i]) < 0.016 { tolto[j] = true; pila.append(j) } } }
+        if tolto.contains(true) { for i in 0..<n where tolto[i] { m[i] = false } }
+
         // 2. l'ombra per terra: fondo piu' scuro, dentro la sagoma, in basso. Se e' tanta non e' un'ombra: e' l'oggetto, che ha il colore del fondo
         for g in gruppi({ m[$0] && acqua[$0] && luce[$0] < 0.985 }) where g.count > n / 20_000 && inFondo(g) && Double(g.count) < 0.6 * prima { for i in g { m[i] = false }; out.ombra += Double(g.count) / prima }
+        // l'ombra di un sole finto: bordo netto e azzurrina, come fuori sotto il cielo. Si toglie solo se sta per terra, sporge da un lato, e la cosa di azzurro non ha altro
+        func celeste(_ i: Int) -> Bool { let q = i * 3, k = luce[i]; return k > 0.3 && k < 0.93 && scarto[i] > 8 && scarto[i] < 75 * k && liscia[q + 2] - k * fondo[2] > 5 && liscia[q] - k * fondo[0] < -4 }
+        let celesti = gruppi({ m[$0] && celeste($0) }), azzurro = celesti.reduce(0) { $0 + $1.count }, mezzo = m.indices.lazy.filter { m[$0] }.map { Double($0 % w) }.reduce(0, +) / prima
+        for g in celesti where g.count > n / 5_000 && Double(g.count) < 0.12 * prima && Double(azzurro - g.count) < 0.03 * prima && inFondo(g) {
+            var orla = 0, fuori = 0, salto: Float = 0
+            for i in g { var b = false, f = false; vicini(i) { j in if !m[j] { f = true }; if !celeste(j) || !m[j] { b = true } else { salto += abs(luce[j] - luce[i]) } }; if b { orla += 1 }; if f { fuori += 1 } }
+            let x = g.reduce(0.0) { $0 + Double($1 % w) } / Double(g.count)
+            if fuori * 10 > orla * 3, salto / Float(4 * g.count) < 0.03, abs(x - mezzo) > 0.2 * alta {
+                for i in g { m[i] = false; tolto[i] = true }
+                // e la penombra del suo bordo, pochi punti piu' chiari dell'ombra: resterebbe un filo
+                let media = g.reduce(Float(0)) { $0 + luce[$1] } / Float(g.count); var orlo = g
+                for _ in 0..<4 { var altri: [Int] = []; for i in orlo { vicini(i) { j in let q = j * 3, k = luce[j]; if m[j], k > media, liscia[q + 2] - k * fondo[2] > 1, liscia[q] - k * fondo[0] < -1 { m[j] = false; tolto[j] = true; altri.append(j) } } }; orlo = altri }
+                out.ombra += Double(g.count) / prima
+            }
+        }
+        // l'orlo sfumato di quel che si e' tolto: se torna dentro (qui sotto, 3) gli fa un anello attorno, e il passo 4 lo richiude come un buco
+        var orlo = tolto.indices.filter { tolto[$0] }
+        for _ in 0..<2 where !orlo.isEmpty { var altri: [Int] = []; for i in orlo { vicini(i) { j in if !m[j], !tolto[j] { tolto[j] = true; altri.append(j) } } }; orlo = altri }
         // il fondo pari pari rimasto dentro: un alone si toglie; se e' tanto, l'acqua e' entrata in una cosa che ha il colore del fondo
         let alone = m.indices.filter { m[$0] && acqua[$0] && luce[$0] >= 0.985 && scarto[$0] < 8 }
         if Double(alone.count) > 0.2 * prima { out.guasto = .bordo } else { for i in alone { m[i] = false } }
 
         func vuoti(_ g: [Int]) -> Int { g.reduce(0) { $0 + (abs(luce[$1] - 1) < 0.03 && scarto[$1] < 9 ? 1 : 0) } }
         // 3. un pezzo lasciato fuori: attaccato alla sagoma, e del fondo non ha niente
-        for g in gruppi({ !m[$0] && !acqua[$0] }) where Double(g.count) > 0.004 * prima && Double(g.count) < prima {
+        for g in gruppi({ !m[$0] && !acqua[$0] && !tolto[$0] }) where Double(g.count) > 0.004 * prima && Double(g.count) < prima {
             guard g.contains(where: { i in var t = false; vicini(i) { if m[$0] { t = true } }; return t }) else { continue }
             if vuoti(g) * 10 >= g.count * 7 { continue }                         // fondo pari pari chiuso dentro: si guarda sotto
             let ombra = g.reduce(0) { $0 + (luce[$1] < 1.2 && scarto[$1] < 24 ? 1 : 0) }
@@ -94,6 +119,8 @@ enum RitaglioPulito {
             vicini(i) { if m[$0] { uno = true } else { tutti = false } }
             if tutti { out.maschera[i] = 255 } else if m[i], !uno { out.maschera[i] = 0 } else if m[i] != (sagoma[i] > 127) { var s = Int(netta[i]) * 2, t = 2; vicini(i) { s += Int(netta[$0]); t += 1 }; out.maschera[i] = UInt8(s / t) }
         }
+        // attorno a quel che si e' tolto restava il bordo sfumato di prima: un filo chiaro nel vuoto
+        for i in 0..<n where tolto[i] && !m[i] && out.maschera[i] > 0 { var t = false; vicini(i) { if m[$0] { t = true } }; if !t { out.maschera[i] = 0 } }
         return out
     }
 

@@ -45,6 +45,19 @@ func provaUnione() async {
         ok("ritaglio: bianco sul bianco, il bordo non si vede e si dice", ed.guasto != nil, "\(ed.guasto as Any)")
         let g = quadro(fondo: 160, oggetto: (247, 247, 247), ombra: true) { _, _, d, o in d || o }, eg = RitaglioPulito.pulisci(g.0, g.1, w, h)
         ok("ritaglio: la stessa cosa bianca sul grigio va bene", eg.guasto == nil && quanti(eg.maschera, 42..<118, 32..<118) == 76 * 86 && quanti(eg.maschera, 0..<w, 126..<h) < 80, "\(eg.guasto as Any) \(quanti(eg.maschera, 0..<w, 126..<h))")
+        // l'ombra di un sole finto: bordo netto, azzurrina, da un lato. Vision la lascia attaccata
+        func dipingi(_ c: inout [UInt8], _ m: inout [UInt8], _ x: Range<Int>, _ y: Range<Int>, _ v: (Int, Int, Int), dentro: Bool = true) { for b in y { for a in x where m[b * w + a] == 0 || !dentro { let i = b * w + a; c[i * 3] = UInt8(v.0); c[i * 3 + 1] = UInt8(v.1); c[i * 3 + 2] = UInt8(v.2); m[i] = 255 } } }
+        var az = quadro(fondo: 254, oggetto: (180, 150, 110), ombra: false) { _, _, d, _ in d }; dipingi(&az.0, &az.1, 14..<40, 108..<120, (139, 158, 189)); let eaz = RitaglioPulito.pulisci(az.0, az.1, w, h)
+        ok("ritaglio: l'ombra azzurra col bordo netto va via, la cosa resta", quanti(eaz.maschera, 0..<38, 0..<h) == 0 && quanti(eaz.maschera, 42..<118, 32..<118) == 76 * 86 && eaz.guasto == nil, "\(quanti(eaz.maschera, 0..<38, 0..<h)) \(eaz.ombra)")
+        // le parti azzurre vere restano: un piede sotto tutta la cosa, e una cosa azzurra con un pezzo che sporge di lato
+        var pi = quadro(fondo: 254, oggetto: (180, 150, 110), ombra: false) { _, _, d, _ in d }; dipingi(&pi.0, &pi.1, 30..<130, 112..<126, (139, 158, 189)); let epi = RitaglioPulito.pulisci(pi.0, pi.1, w, h)
+        var bl = quadro(fondo: 254, oggetto: (120, 150, 200), ombra: false) { _, _, d, _ in d }; dipingi(&bl.0, &bl.1, 14..<40, 108..<120, (139, 158, 189)); let ebl = RitaglioPulito.pulisci(bl.0, bl.1, w, h)
+        ok("ritaglio: le parti azzurre vere restano", quanti(epi.maschera, 32..<128, 114..<124) == 960 && quanti(ebl.maschera, 16..<38, 110..<118) == 176, "\(quanti(epi.maschera, 32..<128, 114..<124)) \(quanti(ebl.maschera, 16..<38, 110..<118))")
+        // un fondo grigio che schiarisce verso il pavimento, preso dentro la sagoma fino alla cornice; la cosa ha un'asta sottile e un pezzo bianco
+        var gr = quadro(fondo: 150, oggetto: (200, 60, 60), ombra: false) { _, _, d, _ in d }
+        for y in 0..<h { for x in 0..<w where gr.1[y * w + x] == 0 { let v = UInt8(140 + 0.22 * Double(y)); for k in 0..<3 { gr.0[(y * w + x) * 3 + k] = v }; if y > 90, x < 40 { gr.1[y * w + x] = 255 } } }
+        dipingi(&gr.0, &gr.1, 78..<81, 8..<30, (60, 40, 30)); dipingi(&gr.0, &gr.1, 90..<112, 60..<90, (250, 250, 250), dentro: false); let egr = RitaglioPulito.pulisci(gr.0, gr.1, w, h)
+        ok("ritaglio: il fondo che arriva alla cornice va via, l'asta sottile e il pezzo bianco restano", quanti(egr.maschera, 0..<38, 0..<h) == 0 && quanti(egr.maschera, 78..<81, 10..<30) == 60 && quanti(egr.maschera, 42..<118, 32..<118) == 76 * 86 && egr.guasto == nil, "\(quanti(egr.maschera, 0..<38, 0..<h)) \(quanti(egr.maschera, 78..<81, 10..<30)) \(egr.guasto as Any)")
         var r = SystemRandomNumberGenerator(); let sporco = (0..<w * h * 3).map { _ in UInt8.random(in: 0...255, using: &r) }
         ok("ritaglio: senza un fondo uguale, o con misure storte, non si tocca niente", RitaglioPulito.pulisci(sporco, a.1, w, h).maschera == a.1 && RitaglioPulito.pulisci([], a.1, w, h).maschera == a.1)
         var s = Scontorno(immagine: Data(), maschera: Data(), area: 0.4, bordi: 0, unico: 1, lato: 400)
