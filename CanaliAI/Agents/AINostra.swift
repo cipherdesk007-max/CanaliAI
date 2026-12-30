@@ -1,11 +1,5 @@
 import Foundation
 
-/// L'addestramento sul Mac: spento la' (ADDESTRA in training/pc/motore.py), quindi l'app non lo chiede e non lo promette. Si riaccendono insieme.
-enum AddestramentoMac {
-    static let acceso = false
-    static let spento = "Per ora l'addestramento sul Mac e' spento: non parte ne' da solo ne' se lo chiedi. Per scrivere uso il modello che ho gia'. I tuoi esempi e i 👍 restano salvati."
-}
-
 /// Le versioni nuove della nostra AI, dal progetto dei modelli su GitHub (ai.json; i pesi stanno nelle release, in pezzi sotto i 2 GB).
 /// Qui solo la scheda e i suoi controlli: scaricare, provare e cambiare lo fa Store/AggiornaAI.swift. Prove in tools/prove/main.swift.
 /// Una versione nuova prende il posto del 4B: stessa architettura (config.json), pesi nostri.

@@ -1,5 +1,11 @@
 import Foundation
 
+/// L'addestramento sul Mac: spento la' (ADDESTRA in training/pc/motore.py), quindi l'app non lo chiede e non lo promette. Si riaccendono insieme.
+enum AddestramentoMac {
+    static let acceso = false
+    static let spento = "Per ora l'addestramento sul Mac e' spento: non parte ne' da solo ne' se lo chiedi. Per scrivere uso il modello che ho gia'. I tuoi esempi e i 👍 restano salvati."
+}
+
 /// La chat con l'AI sul telefono: tu scrivi come a una persona, lei risponde e, se serve, fa un'azione
 /// nell'app (crea uno Short o un video lungo, lo pubblica, cambia le regole di un canale, impara una lezione…).
 /// Il modello risponde in JSON {"capito": "...", "action": {...}, "reply": "..."}: "capito" lo fa ragionare prima, e non si mostra. Se non risponde bene (o non c'e' il modello),
