@@ -63,7 +63,7 @@ enum TestoTuo {
         // col prompt completo si dicono solo le voci, e non si divide in due video da solo: le scene sono scritte per uno
         if let c = CopioneScene.leggi(testo) {
             let f = c.frasi.reduce(into: [String]()) { $0 += spezza($1.voce, $0.count) }, s = TempiScena.stima(f)
-            return .init(secondi: Int(s.rounded()), corto: s < ControlloScena.durate.lowerBound, lungo: s > ControlloScena.durate.upperBound || f.count > massimo, frasi: f.count, posti: massimo)
+            return .init(secondi: Int(s.rounded()), corto: s < ControlloScena.durate.lowerBound, lungo: s > ControlloScena.durate.upperBound || f.count > massimo, frasi: f.count, posti: massimo, scene: true, prima: c.frasi.indices.max { c.frasi[$0].voce.count < c.frasi[$1].voce.count }.map { $0 + 1 } ?? 1)
         }
         func quanto(_ t: String) -> (Double, Bool) { let f = frasi(t), s = TempiScena.stima(f); return (s, ControlloScena.durate.contains(s) && (3...massimo).contains(f.count)) }
         let (s, bene) = quanto(testo)

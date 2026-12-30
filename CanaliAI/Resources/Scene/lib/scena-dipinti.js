@@ -56,7 +56,7 @@ return vec4(cielo(d,true),0.);}`;
 const SOTTO = `
 float fo(vec2 p){vec2 s=p+uSe*17.;float a=smoothstep(7.,26.,length(p));return .10*(fb(s*.5,4)-.45)+a*(4.2*fb(s*.055,4)-1.3)+a*5.5*pow(cr(s*.045,5),1.6)*1.6;}
 float ca(vec2 p){float a=n2(p*1.3+2.*vec2(n2(p*.9),n2(p*.9+4.))),b=n2(p*1.7+3.+2.*vec2(n2(p*1.1+8.),n2(p)));return pow(max(0.,1.-abs(a-b)*1.6),9.);}
-vec4 posto(vec3 o,vec3 d){vec3 ac=mix(uOz*.62,uAl*1.15,smoothstep(-.05,.36,d.y+.05*n2(d.xy*9.)));vec3 c;float t=.4;bool si=false;for(int i=0;i<150;i++){vec3 p=o+d*t;float k=p.y-fo(p.xz);if(k<.002*t){si=true;break;}t+=max(k*.45,.008*t);if(t>95.)break;}float v=0.;
+vec4 posto(vec3 o,vec3 d){vec3 ac=mix(uOz*.62,uAl*1.15,smoothstep(-.05,.36,d.y+.05*n2(d.xy*9.)));vec3 c;float t=.4;bool si=false;/* mare aperto: niente fondale */if(uMat!=9)for(int i=0;i<150;i++){vec3 p=o+d*t;float k=p.y-fo(p.xz);if(k<.002*t){si=true;break;}t+=max(k*.45,.008*t);if(t>95.)break;}float v=0.;
 if(si){vec3 p=o+d*t;float e=.02+.002*t;vec3 n=normalize(vec3(fo(p.xz-vec2(e,0))-fo(p.xz+vec2(e,0)),2.*e,fo(p.xz-vec2(0,e))-fo(p.xz+vec2(0,e))));vec2 s=p.xz+uSe*17.;vec3 b=mix(uTe*(.7+.5*fb(s*2.,4)),mix(uTe,uOz,.5)*.42*(.6+.8*fb(s*3.,4)),smoothstep(.86,.6,n.y));c=b*(uLc*(.30+.7*max(n.y,0.))*(.55+1.5*ca(s*.9)*exp(-t*.03))+uAl*.35);v=clamp(3./t,0.,1.);c=mix(c,ac,1.-exp(-t*.050));}else c=ac;
 /* i raggi che scendono dalla superficie */vec2 u=vec2(d.x+.22*d.y,d.y);float an=(u.x+.35)/(1.35-u.y*1.1);float r=smoothstep(.42,.95,n2(vec2(an*17.+uSe,.3)))*.6+smoothstep(.5,.95,n2(vec2(an*41.+uSe,3.)))*.4;c+=mix(uLc,uAl,.35)*r*smoothstep(-.20,.32,u.y)*.42*(si?1.-exp(-t*.07):1.);
 c+=uLc*.35*pow(clamp(d.y*2.6,0.,1.),2.);return vec4(c,v);}`;

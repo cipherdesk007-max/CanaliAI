@@ -19,6 +19,8 @@ def vera(nome, t):
         n += "-dentro"
     if n and "the classic, most typical" in t and (VERE / f"{n}-rifatta.jpg").exists():      # il secondo tentativo
         n += "-rifatta"
+    if n and "suspended in empty space" in t and (VERE / f"{n}-sospeso.jpg").exists():      # rifatto perche' sotto c'era dell'acqua: FLUX.2 klein sul server col testo di FiguraGenerata.corretta(.attorno), non Bonsai sul telefono
+        n += "-sospeso"
     return n if n and (VERE / f"{n}.jpg").exists() else None
 
 

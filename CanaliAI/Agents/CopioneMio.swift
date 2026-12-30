@@ -13,7 +13,7 @@ enum CopioneMio {
     }
     enum Risposta { case leggi, fonte, no, nonChiaro }
     /// Quanto dura letto a voce, e come si dividerebbe se non sta in uno Short.
-    struct Misura: Hashable { var secondi: Int, corto = false, lungo = false, parti: [String] = [], frasi = 0, posti = 0 }
+    struct Misura: Hashable { var secondi: Int, corto = false, lungo = false, parti: [String] = [], frasi = 0, posti = 0, scene = false, prima = 1 }
 
     static let domanda = "Che cosa faccio con questo testo?\n1. Lo leggo nel video parola per parola\n2. Lo uso solo come fonte e il testo lo scrivo io\nScrivi 1 o 2."
 
@@ -106,6 +106,12 @@ enum CopioneMio {
     static func avviso(_ m: Misura) -> String? {
         if m.corto { return "Letto a voce il tuo testo dura circa \(m.secondi) secondi: per uno Short ne servono almeno 20. Aggiungi circa \(max(5, Int(Double(21 - m.secondi) * 2.4))) parole e rimandamelo. Se invece era solo l'argomento, scrivi \"fai uno Short su ...\" e il testo lo scrivo io." }
         guard m.lungo else { return nil }
+        // col prompt completo si dice che cosa togliere: le frasi lunghe sullo schermo contano due volte
+        if m.scene {
+            let secondi = max(0, m.secondi - 97), frasi = max(0, m.frasi - m.posti)
+            return (secondi > 0 ? "Letto a voce il tuo testo dura circa \(m.secondi) secondi: uno Short qui arriva a 100." : "Le tue frasi sullo schermo diventano \(m.frasi), e in uno Short ce ne stanno \(m.posti): quelle lunghe si dividono in due.")
+                + " Non taglio niente di nascosto. " + (secondi > 0 ? "Togli circa \(max(5, Int(Double(secondi) * 2.4))) parole" : frasi == 1 ? "Togli una frase, o accorcia la frase \(m.prima)" : "Togli \(frasi) frasi, o accorcia le piu' lunghe (la piu' lunga e' la \(m.prima))") + ", e rimandamelo."
+        }
         return (m.secondi > 100 ? "Letto a voce il tuo testo dura circa \(m.secondi) secondi: uno Short qui arriva a 100." : "Il tuo testo ha \(m.frasi) frasi: in uno Short ce ne stanno \(m.posti).") + " Non taglio niente di nascosto."
             + (m.parti.count > 1 ? " Posso dividerlo in \(m.parti.count) Short, con tutte le tue parole:\n" + m.parti.enumerated().map { "\($0 + 1). da \"\($1.split(separator: " ").prefix(6).joined(separator: " "))…\"" }.joined(separator: "\n") : " Accorcialo tu di circa \(max(5, Int(Double(m.secondi - 48) * 2.4))) parole e rimandamelo.")
     }

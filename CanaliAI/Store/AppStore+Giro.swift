@@ -183,7 +183,8 @@ extension AppStore {
         createFailure = ""
         guard busy == nil else { createFailure = "Sto lavorando: riprova quando ho finito."; avvisa(createFailure); return nil }
         if let no = senzaAI { createFailure = no; avvisa(no); return nil }
-        if let no = NoVero.trova(testo)?.risposta(testo) ?? Permessi.ora.ferma(testo).map(Permessi.spento) ?? CopioneMio.avviso(TestoTuo.misura(intero)) { createFailure = no; avvisa(no); return nil }
+        let daGuardare = CopioneScene.perControllo(testo) ?? testo
+        if let no = NoVero.trova(daGuardare)?.risposta(daGuardare) ?? Permessi.ora.ferma(daGuardare).map(Permessi.spento) ?? CopioneMio.avviso(TestoTuo.misura(intero)) { createFailure = no; avvisa(no); return nil }
         let scheda = chat.apri(.copione, "Preparo il tuo testo: \(nome)", canale: canale.id)
         busy = "Preparo il tuo testo"
         var p = VideoProject(channelId: canale.id, topic: nome), fatto = false
@@ -346,7 +347,7 @@ extension AppStore {
         let dubbi = cartellaGiro(p.id)?.lavoro?.dubbi?.count ?? 0, pronta = schedaPronta(p.id)
         let quante = cartellaGiro(p.id)?.lavoro?.immaginiSemplici?.count ?? 0
         let regia = cartellaGiro(p.id)?.lavoro?.regia
-        let figure: String = regia != nil ? " Ho seguito le tue scene." + (CopioneScene.dice(regia!.note).map { " Diverso da come l'hai scritto:\n\($0)\n" } ?? "") : quante == 0 ? "" : " Frasi con un'immagine semplice: \(quante), nella scheda c'e' scritto quali e perche'. Questo video il pilota automatico non lo pubblica."
+        let figure: String = regia != nil ? " Ho seguito le tue scene." + (quante == 0 ? "" : " Frasi con un'immagine diversa o piu' semplice di quella scritta: \(quante).") + (CopioneScene.dice(regia!.note).map { " Diverso da come l'hai scritto:\n\($0)\n" } ?? "") + " Se il disegno somiglia a quello che volevi lo vedi solo tu: guarda l'anteprima prima di pubblicarlo." : quante == 0 ? "" : " Frasi con un'immagine semplice: \(quante), nella scheda c'e' scritto quali e perche'. Questo video il pilota automatico non lo pubblica."
         let nuovi = cartellaGiro(p.id)?.lavoro?.creatiVisti == true ? [] : cartellaGiro(p.id)?.lavoro?.creatiUsati ?? []
         let nuoviOggetti = cartellaGiro(p.id)?.lavoro?.oggettiFatti.filter(\.nuovo).map(\.nome) ?? []
         let veri = nuovi.filter(\.cosa), tutto = cartellaGiro(p.id)?.lavoro?.schema == true

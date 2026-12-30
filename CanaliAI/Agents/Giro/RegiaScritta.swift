@@ -70,7 +70,7 @@ struct CambioScena: Sendable {
         "gonfia": ["riempie", "accende"], "stringe": ["svuota", "accende"], "raffredda": ["ricopre", "accende"], "scalda": ["accende"], "forma": ["accende"], "galleggia": ["accende"], "allinea": ["accende"], "propaga": ["accende"], "libera": ["propaga", "accende"], "assorbe": ["accende"], "ricopre": ["accende"],
     ]
     static func vicino(_ e: String, fra E: [String]) -> String? { E.contains(e) ? e : vicini[e]?.first { E.contains($0) } }
-    static func dice(evento e: String) -> String { ["accende": "si illumina", "avvicina": "la camera si avvicina", "assorbe": "entra qualcosa", "libera": "esce qualcosa", "propaga": "manda onde", "scorre": "avanza", "ricopre": "si copre", "gonfia": "si gonfia", "stringe": "si restringe", "riempie": "si riempie", "svuota": "si svuota"][e] ?? e }
+    static func dice(evento e: String) -> String { ["accende": "si illumina", "avvicina": "la camera si avvicina", "sorvola": "la camera ci gira attorno", "allontana": "la camera si allontana", "cade": "scende", "solleva": "sale", "galleggia": "galleggia", "spinge": "viene premuto", "orbita": "gira su se stesso", "allinea": "si inclina e torna dritto", "scalda": "si scalda", "raffredda": "si raffredda", "forma": "si costruisce", "assorbe": "entra qualcosa", "libera": "esce qualcosa", "propaga": "manda onde", "scorre": "avanza", "ricopre": "si copre", "gonfia": "si gonfia", "stringe": "si restringe", "riempie": "si riempie", "svuota": "si svuota"][e] ?? e }
 }
 
 extension Giro.Lavoro {
@@ -84,8 +84,21 @@ extension Giro {
     /// Chi si vede in una frase: l'attore, il suo pezzo, se e' aperto.
     struct Presenza: Hashable, Sendable { var chi: Int, pezzo: String?, aperta = false }
 
-    static let aperto = #"\b(?:tagliat[oaie]|spaccat[oaie]|a meta|in sezione|sezionat[oaie]|apert[oaie] in due|visto (?:da )?dentro|vista (?:da )?dentro|all'interno|dentro il|dentro la|dentro lo|dentro l'|si vede (?:il )?dentro|spaccato)\b"#
+    static let aperto = #"\b(?:tagliat[oaie]|spaccat[oaie]|a meta|in sezione|sezionat[oaie]|apert[oaie] in due|visto (?:da )?dentro|vista (?:da )?dentro|all'interno|dentro il(?! (?:corpo|mare|cielo|bosco|fiume|lago))|dentro la(?! (?:cellula|vena|stanza|cucina|materia|terra))|dentro lo(?! spazio)|dentro l'(?!acqua|arteria|officina|oceano)|si vede (?:il )?dentro|spaccato)\b"#
     private static let legami = #"\s*(?:,|;|\s(?:e|ed|con|sopra|sotto|accanto a|vicino a|contro|sul|sullo|sulla|sull'|insieme a|davanti a|dentro)\s)\s*(?:(?:il|lo|la|i|gli|le|un|uno|una|ai|al|alla|allo)\s+|l'|un'|all')?"#
+    /// Parole di chi riprende, non cose: "Primo piano del motore" fa vedere il motore.
+    private static let ripresa = #"^\s*(?:(?:il |un |una |la |l')?(?:prim[oi]ssimo piano|primo piano|piano ravvicinato|inquadratura|ripresa|vista|visione|veduta|panoramica|dettaglio|particolare|immagine|ingrandimento|zoom|close-?up|disegno|animazione)(?: (?:ravvicinat|dall'alt|lent|larg|aere|frontal|lateral|stilizzat|interna|esterna)\w*)*)\s+(?:su |sul|sullo|sulla|sull'|sui|sugli|sulle|di |del|dello|della|dell'|dei|degli|delle|d')\s*"#
+    /// Il nome della cosa finisce dove comincia quello che fa: "una ruota gira su se stessa" -> una ruota.
+    static func soloNome(_ s: String) -> String {
+        var t = s.replacingOccurrences(of: "\u{2019}", with: "'").replacingOccurrences(of: ripresa, with: "", options: [.regularExpression, .caseInsensitive])
+        let p = CambioScena.piega(t)
+        // dopo il nome: "ruota" da sola e' una cosa, non un verbo
+        if p.count == t.count, let k = capo(t), let n = p.range(of: k), case let da = p.distance(from: p.startIndex, to: n.upperBound), let i = CambioScena.trova(String(t.dropFirst(da))).map(\.i).min() {
+            let prima = String(t.prefix(da + i)).replacingOccurrences(of: #"(?i)[\s,]+(?:che|si|ci|lo|la|gli|le|e|viene|vengono|sta|stanno|non|lentamente|piano)?\s*$"#, with: "", options: .regularExpression).replacingOccurrences(of: #"(?i)\s+che$"#, with: "", options: .regularExpression)
+            if capo(prima) != nil { t = prima }
+        }
+        return t
+    }
     private static func capo(_ s: String) -> String? { ScriptParser.content(s).first.map { ScriptParser.fold($0) } }
     private static func nomina(_ t: String, _ nome: String) -> Int? {
         guard let c = capo(nome) else { return nil }
@@ -97,7 +110,7 @@ extension Giro {
         var A: [Attore] = ([c.protagonista].compactMap { $0 } + c.altre).map { .init(cosa: $0) }, note: [String] = []
         /// "le casse di zavorra del sottomarino" -> le casse di zavorra, di lui.
         func leggi(_ grezzo: String, nuova: Bool) -> Presenza? {
-            var t = CopioneScene.nuda(CambioScena.piega(grezzo) == grezzo ? grezzo : grezzo.replacingOccurrences(of: "\u{2019}", with: "'")), padrone: Int?
+            var t = CopioneScene.nuda(Self.soloNome(grezzo)), padrone: Int?
             let aperta = CambioScena.piega(t).range(of: Self.aperto, options: .regularExpression) != nil
             for i in A.indices { if let k = Self.capo(A[i].cosa.nome), let r = CambioScena.piega(t).range(of: #"\s+(?:di|del|dello|della|dell'|dei|degli|delle)\s*(?:il |la )?\#(NSRegularExpression.escapedPattern(for: String(k.dropLast())))\w*.*$"#, options: .regularExpression), t.count == CambioScena.piega(t).count { padrone = i; t = String(t.prefix(CambioScena.piega(t).distance(from: CambioScena.piega(t).startIndex, to: r.lowerBound))); break } }
             guard let k = Self.capo(t) else { return nil }
@@ -106,15 +119,21 @@ extension Giro {
             let nome = CopioneScene.cosa(t)
             if let i = padrone, let n = nome?.nome { if (3...30).contains(n.count) { A[i].cosa.pezzi.append(n) }; return .init(chi: i, pezzo: n, aperta: aperta) }
             guard nuova, let n = nome, !Self.senzaForma(n.nome), !Self.astratta(k), Self.postoDetto(n.nome) == nil || !["mare", "cielo", "fondale", "spazio", "strada", "prato", "stanza", "cucina", "deserto", "bosco", "foresta", "oceano", "laboratorio"].contains(k), !["camera", "inquadratura", "stesso", "stessa", "protagonista", "scena", "superficie", "fondo"].contains(k) else { return nil }
+            if c.protagonista != nil { note.append("\(n.nome): non e' ne' il protagonista ne' fra le altre cose, lo disegno da solo. Se e' un suo pezzo scrivilo nella riga Pezzi") }
             A.append(.init(cosa: n)); return .init(chi: A.count - 1, pezzo: nil, aperta: aperta)
         }
         var P: [[Presenza]] = []
         for f in c.frasi {
             var qui: [Presenza] = []
             func metti(_ p: Presenza?) { if let p, !qui.contains(where: { $0.chi == p.chi && ($0.pezzo == p.pezzo || p.pezzo == nil) }) { if let i = qui.firstIndex(where: { $0.chi == p.chi }) { qui[i].pezzo = qui[i].pezzo ?? p.pezzo; qui[i].aperta = qui[i].aperta || p.aperta } else { qui.append(p) } } }
-            if !f.cosa.isEmpty {
+            // "le onde partono dalla barca e attraversano il blocco": un'azione fra cose che conosco, non un elenco di cose da disegnare
+            let azione = CambioScena.piega(f.cosa).range(of: #"\b(?:ond[ae]|segnal[ei]|raggi\w*|port(?:a|ano)|mand(?:a|ano)|part(?:e|ono)|attravers(?:a|ano)|rimbalz(?:a|ano)|trasport(?:a|ano)|tir(?:a|ano)|sping(?:e|ono)|colpisc(?:e|ono)|sta(?:nno)? (?:sopra|sotto|accanto|vicino))\b"#, options: .regularExpression) != nil
+            let note1 = azione ? A.enumerated().compactMap { i, a in Self.nomina(f.cosa, a.cosa.nome).map { (i, $0) } }.sorted { $0.1 < $1.1 } : []
+            if !note1.isEmpty { for (i, _) in note1.prefix(3) { metti(.init(chi: i, pezzo: nil)) } }
+            else if !f.cosa.isEmpty {
                 let pezzi = (" " + f.cosa).replacingOccurrences(of: Self.legami, with: "\u{1}", options: [.regularExpression, .caseInsensitive]).split(separator: "\u{1}").map(String.init)
-                for (i, p) in pezzi.enumerated() where qui.count < 3 { metti(leggi(p, nuova: i == 0 || f.cosa.range(of: "(?:di|del|della|dell')\\s*\(NSRegularExpression.escapedPattern(for: p))", options: .regularExpression) == nil)) }
+                for (i, p) in pezzi.enumerated() where qui.count < 3 { metti(leggi(p, nuova: i == 0 || f.cosa.range(of: "(?:di|del|della|dell')\\s*\(NSRegularExpression.escapedPattern(for: p))", options: .regularExpression) == nil))
+                    if i > 0, qui.count < i + 1, Self.capo(p) != nil, Self.postoScritto(p) == nil { note.append("frase \(P.count + 1): \"\(p.trimmingCharacters(in: .whitespaces))\" non lo so disegnare, si vede il resto") } }
             }
             let testo = [f.libero, f.cambia].filter { !$0.isEmpty }.joined(separator: ", ")
             // le cose gia' conosciute che il resto della scena nomina, nell'ordine in cui le dice
@@ -155,8 +174,8 @@ extension Giro {
         let t = CambioScena.piega(dove)
         func c(_ r: String) -> Bool { t.range(of: "\\b(?:" + r + ")\\b", options: .regularExpression) != nil }
         let ora: Posto.Ora = c("notte|notturn[oa]|buio") ? .notte : c("tramonto|sera|alba") ? .tramonto : .giorno
-        func p(_ t: Posto.Tipo, _ m: Posto.Materia? = nil) -> Posto { .init(t, ora, m, dice: String(CopioneScene.nuda(dove).prefix(90)), inglese: Posto.nomeInglese(t, Posto.materia(t, m))) }
-        if c("sott'? ?acqua|sottacqua|sotto (?:il mare|l'acqua|la superficie)|sotto il livello|fondo(?: del mare| al mare| dell'oceano)?|fondale|fondali|abiss[oi]|profondita|immers[oaie]|subacque[oa]") { return p(.sottacqua) }
+        func p(_ t: Posto.Tipo, _ m: Posto.Materia? = nil) -> Posto { .init(t, ora, m, dice: String(CopioneScene.nuda(dove).prefix(90)), inglese: t == .sottacqua && !c("fond\\w*|abiss[oi]|corall\\w*|scogli\\w*|sabbia|barriera") ? Fondali.acquaAperta : Posto.nomeInglese(t, Posto.materia(t, m))) }
+        if c("sott'? ?acqua|sottacqua|sotto (?:il mare|l'acqua|la superficie)|sotto il livello|fondo(?: del mare| al mare| dell'oceano)?|fondale|fondali|abiss[oi]|profondita|immers[oaie]|subacque[oa]") { var q = p(.sottacqua); if q.inglese == Fondali.acquaAperta { q.materia = .nessuna /* in mare aperto non c'e' niente per terra: il motore non mette il fondale */ }; return q }
         if c("(?:sul|in|al|nel) (?:mare|oceano|lago|fiume)|mare|oceano|lago|fiume|superficie|a galla|sull'acqua|porto") { return p(.acqua) }
         if c("officina|garage|fabbrica|capannone|cantiere navale|sala macchine") { return p(.stanza, .asfalto) }
         if c("dentro (?:il|la|lo|l') ?(?:corpo|cuore|cellula|sangue|vena|materia)|corpo umano") { return p(.dentro) }
@@ -210,7 +229,10 @@ extension Giro {
             let tutte = try await disegna(ordine.map { .init(cosa: A[$0].cosa.nome, frasi: Array(A[$0].frasi.prefix(3)), scritta: A[$0].cosa) }, A[prima].aperta, UInt64(abs(seme)))
             var creati: [String: SoggettoCreato] = [:]
             for i in ordine {
-                guard let x = tutte[A[i].cosa.nome] else { continue }
+                guard let fatto = tutte[A[i].cosa.nome] else { continue }
+                // un pezzo da riempire o svuotare che nel disegno non si vede sta dentro: la pagina lo mostra in trasparenza
+                let versa = c.frasi.indices.filter { k in P[k].contains { $0.chi == i && $0.pezzo != nil } && CambioScena.trova(c.frasi[k].cambia + ", " + c.frasi[k].libero).contains { ["riempie", "svuota"].contains($0.cambio.parte ?? "") } }.compactMap { k in P[k].first { $0.chi == i }?.pezzo }
+                let x = fatto.conInterni(A[i].cosa.pezzi.filter { p in (Scala.cavo(Scultura.id(p)) || versa.contains(p)) && !fatto.parti.contains { ($0.parole + [$0.id.replacingOccurrences(of: "_", with: " ")]).contains { w in Self.capo(p).map { k in Self.capo(w).map { Catalogo.nomina($0, k) } == true } == true } } })
                 figure[i] = x; chi[i] = .init(costruttore: x.chiave, parametri: [:]); creati[x.chiave] = x
                 if let d = tutte[A[i].cosa.nome + SoggettoCreato.nomeDentro] { creati[d.chiave] = d } else if A[i].aperta { note.append("\(A[i].cosa.nome): il disegno aperto non e' venuto, uso quello intero" + (i == prima ? "" : " (in un video se ne apre uno solo)")) }
             }
@@ -225,12 +247,12 @@ extension Giro {
         for i in mancanti { note.append("\(A[i].cosa.nome): il disegno non e' venuto" + (simile(i) != nil ? ", uso un oggetto pronto simile" : ", al suo posto si vede \(SoggettoCreato.conArticolo(A[sempre].cosa.nome))")) }
 
         var sogg: [String: Scena.Soggetto] = [:], nomi: [Int: String] = [:]
-        for (i, s) in chi.sorted(by: { $0.key < $1.key }) { var n = String(Scultura.id(A[i].cosa.nome).prefix(24)); if n.isEmpty || sogg[n] != nil { n = "cosa\(i)" }; nomi[i] = n; sogg[n] = s }
-        func aperto(_ i: Int) -> (String, SoggettoCreato)? { SoggettoCreato.chiaveDentro(A[i].cosa.nome).flatMap { l.creati?[$0] }.map { (nomi[i]! + "_dentro", $0) } }
+        for (i, s) in chi.sorted(by: { $0.key < $1.key }) { /* il motore riconosce una figura disegnata dal nome "creato_...": senza, niente bolle, niente serbatoi e niente mare */ var n = s.costruttore.hasPrefix("creato_") ? s.costruttore : String(Scultura.id(A[i].cosa.nome).prefix(24)); if n.isEmpty || sogg[n] != nil { n = "cosa\(i)" }; nomi[i] = n; sogg[n] = s }
+        func aperto(_ i: Int) -> (String, SoggettoCreato)? { SoggettoCreato.chiaveDentro(A[i].cosa.nome).flatMap { l.creati?[$0] }.map { ($0.chiave, $0) } }
         for i in chi.keys { if let (n, x) = aperto(i) { sogg[n] = .init(costruttore: x.chiave, parametri: [:]) } }
 
         // --- le immagini di ogni frase
-        var tutte: [[RigaCopione.Immagine]] = [], etichette: [Int: String] = [:], schemi: [Int: (passi: [LettoreSchema.Proposta], chi: [Int])] = [:], semplici: [String: String] = [:], giro = 0
+        var tutte: [[RigaCopione.Immagine]] = [], etichette: [Int: String] = [:], ancore: [Int: String] = [:], schemi: [Int: (passi: [LettoreSchema.Proposta], chi: [Int])] = [:], semplici: [String: String] = [:], giro = 0
         func nota(_ j: Int, _ t: String) { let x = "frase \(R[j].k + 1): " + t; if !note.contains(x) { note.append(x) }; semplici["F\(j + 1)"] = semplici["F\(j + 1)"] ?? t }
         func perSchermo(_ s: String, _ n: Int) -> String { let t = s.trimmingCharacters(in: .whitespaces); return t.count <= n ? t : String(t.prefix(n - 1)).trimmingCharacters(in: .whitespaces) + "…" }
         for (j, r) in R.enumerated() {
@@ -238,7 +260,10 @@ extension Giro {
             var qui = P[r.k].isEmpty ? [Presenza(chi: sempre, pezzo: nil)] : P[r.k]
             let lunga = TempiScena.stima([r.testo]) - 1.1 > Compilatore.fermaAlMassimo + 0.6
             // la parola della voce su cui parte l'immagine: quella che dice il cambiamento, poi il nome della cosa, poi la piu' forte. Scritta una volta sola nella frase.
-            func parola(_ x: CambioScena.Trovato?, _ N: [String], _ dove: Range<Int>) -> String {
+            // se il cambiamento e' uno solo comincia subito: a meta' frase si deve gia' vedere, anche quando la voce lo dice in fondo
+            func parola(_ x: CambioScena.Trovato?, _ N: [String], _ tutto: Range<Int>) -> String {
+                let presto = tutto.lowerBound..<max(tutto.lowerBound + 1, min(tutto.upperBound, tutto.lowerBound + max(3, (tutto.count + 2) / 3)))
+                let dove = tutto.count == W.count && presto.contains { i in ParolaForte.buona(W[i]) && W.filter { ControlloScena.norma($0) == ControlloScena.norma(W[i]) }.count == 1 } ? presto : tutto
                 let n = W.map(ControlloScena.norma), buone = dove.filter { i in ParolaForte.buona(W[i]) && n.filter { $0 == n[i] }.count == 1 }
                 func pulita(_ i: Int) -> String { W[i].trimmingCharacters(in: CharacterSet(charactersIn: ".,:;?!\"«»()")) }
                 if let x, let i = buone.first(where: { i in ScriptParser.words(x.parola).contains { p in p.count > 3 && ScriptParser.sameWord(p, ScriptParser.fold(n[i])) } || CambioScena.trova(W[i]).contains { $0.k == x.k } }) { return pulita(i) }
@@ -254,7 +279,7 @@ extension Giro {
                     var q = q; let L = LettoreSchema(S), N = Self.cose(L)
                     q.passo.chiama(Dictionary(N.compactMap { n in corpo(n, []).map { (n.testo, String($0.prefix(SchemaVideo.lettere))) } }) { a, _ in a })
                     q.parola = parola(nil, qui.compactMap { Self.capo(A[$0.chi].cosa.nome) }, W.indices)
-                    return Set(q.passo.nomi).isSubset(of: Set(qui.map { String(A[$0.chi].cosa.nome.prefix(SchemaVideo.lettere)) })) && SchemaVideo.completo(q.passo) ? q : nil
+                    return Set(q.passo.nomi.filter { q.passo.azione != .fa || $0 != q.passo.cosa }).isSubset(of: Set(qui.map { String(A[$0.chi].cosa.nome.prefix(SchemaVideo.lettere)) })) && SchemaVideo.completo(q.passo) ? q : nil
                 }
                 let insieme = SchemaVideo.Passo(id: "p1", azione: .mostra, voci: qui.map { String(A[$0.chi].cosa.nome.prefix(SchemaVideo.lettere)) })
                 let letto = Self.insieme(S, corpo: corpo).flatMap(pulito)
@@ -274,7 +299,7 @@ extension Giro {
             if let p = q.pezzo {
                 if let c = corpo, let id = trovaParte(c, p) { parte = id; cartello = Self.cartellino(p).map { c.interna(id) ? "dentro: " + $0 : $0 } }
                 else if corpo == nil, let s = sogg[sog], let id = cat.parti(s).first(where: { x in Self.capo(p).map { k in ([x.replacingOccurrences(of: "_", with: " ")] + (cat.parte(s, x)?.parole ?? [])).contains { Self.capo($0).map { Catalogo.nomina($0, k) } == true } } == true }) { parte = id; cartello = Self.cartellino(p) }
-                else { cartello = Self.cartellino(p); nota(j, "\(p): nel disegno non l'ho trovato da solo, lo indico su tutta la figura") }
+                else { nota(j, "\(p): nel disegno non l'ho trovato, si vede tutta la figura e il nome non lo scrivo per non indicare un altro punto") }
             }
             func eventi(_ p: String) -> [String] { sogg[sog].flatMap { cat.parte($0, p) }.map { q in q.eventi.filter { !$0.value.values.contains { $0.obbligatorio } }.keys.sorted() } ?? [] }
             if eventi(parte).isEmpty { parte = eventi("insieme").isEmpty ? cat.parti(sogg[sog]!).sorted().first { !eventi($0).isEmpty } ?? "insieme" : "insieme" }
@@ -293,7 +318,9 @@ extension Giro {
                 // sul pezzo se il pezzo lo sa fare, se no su tutta la cosa; poi il cambiamento piu' vicino
                 let voluto = (parte == "insieme" ? k.intero ?? k.parte : k.parte ?? k.intero)!
                 func dentro() -> String? { ["riempie", "svuota"].contains(voluto) ? corpo?.parti.first { corpo?.interna($0.id) == true }?.id : nil }
-                if eventi(parte).contains(voluto) { mie.append((parte, voluto, x)) }
+                // un serbatoio chiuso si vede in trasparenza: basta guardarlo, la luce da sola li' non si nota e il Riparatore la toglieva
+                if voluto == "accende", corpo?.interna(parte) == true, Scala.cavo(parte), eventi(parte).contains("avvicina") { mie.append((parte, "avvicina", x)) }
+                else if eventi(parte).contains(voluto) { mie.append((parte, voluto, x)) }
                 else if parte == "insieme", let p = dentro(), eventi(p).contains(voluto) { mie.append((p, voluto, x)); cartello = cartello ?? corpo?.parti.first { $0.id == p }.flatMap { Self.cartellino($0.dice) }.map { "dentro: " + $0 } }
                 else if let e = CambioScena.vicino(voluto, fra: eventi(parte)) ?? (eventi(parte).contains("avvicina") ? "avvicina" : nil) { mie.append((parte, e, x)); nota(j, "\(q.pezzo ?? att.cosa.nome): \"\(perSchermo(x.parola, 40))\" qui non lo so fare, uso \"\(CambioScena.dice(evento: e))\"") }
             }
@@ -305,16 +332,20 @@ extension Giro {
             let meta = W.count / 2
             tutte.append(mie.enumerated().map { n, m in
                 giro += 1
-                let s = m.p == "insieme" ? att.cosa.nome : q.pezzo ?? m.p, camera = ["avvicina", "sorvola", "allontana"].contains(m.e)
+                let s = m.p == "insieme" ? att.cosa.nome : q.pezzo ?? m.p
                 let dove = mie.count == 1 ? W.indices : n == 0 ? 0..<max(1, meta - 2) : min(W.count - 1, meta + 2)..<W.count
                 let piani = sogg[sog].flatMap { cat.costruttori[$0.costruttore]?.piani } ?? []
-                let piano = [m.p == "insieme" ? (camera && giro % 2 == 0 || n > 0 ? "medio" : "intero") : n > 0 || ["scorre", "accende", "avvicina"].contains(m.e) ? "macro" : "medio", "medio", "intero"].first { piani.contains($0) } ?? piani.first ?? "medio"
+                let piano = [m.p == "insieme" ? (m.e == "avvicina" && (giro % 2 == 0 || n > 0) ? "medio" : "intero") : n > 0 || ["scorre", "accende", "avvicina"].contains(m.e) ? "macro" : "medio", "medio", "intero"].first { piani.contains($0) } ?? piani.first ?? "medio"
                 let mossa = ["riempie", "svuota", "cade", "solleva", "galleggia"].contains(m.e) ? "ferma" : m.e == "scorre" || m.e == "sorvola" ? "scorre" : m.e == "allontana" ? "esce" : "entra"
                 return .init(parola: parola(m.x, [q.pezzo.flatMap(Self.capo), nomeAttore].compactMap { $0 }, dove), parte: sog + "." + m.p, evento: m.e, argomenti: [:], prima: String("prima: \(s)".prefix(80)), dopo: String("\(s): \(m.x?.parola ?? CambioScena.dice(evento: m.e))".prefix(80)), vista: [piano, ["tre_quarti", "davanti", "fianco"][giro % 3], mossa])
             })
             // l'etichetta scritta dalla persona, o il nome del pezzo
             if r.n == 0 {
-                if !f.etichetta.isEmpty {
+                // l'etichetta che nomina un pezzo va su quel pezzo, o non va
+                if let p = att.cosa.pezzi.first(where: { Self.nomina(f.etichetta, $0) != nil }), !(parte != "insieme" && q.pezzo.map { Self.capo($0) == Self.capo(p) } == true) {
+                    if let c = corpo, let id = trovaParte(c, p) { ancore[j] = sog + "." + id; etichette[j] = Self.cartellino(f.etichetta) ?? Self.cartellino(p) }
+                    else { nota(j, "l'etichetta \"\(perSchermo(f.etichetta, 30))\" non la metto: nel disegno quel pezzo non l'ho trovato, e indicherebbe un altro punto") }
+                } else if !f.etichetta.isEmpty {
                     if let t = Self.cartellino(f.etichetta) { etichette[j] = t } else if f.etichetta.contains(where: \.isNumber) { nota(j, "l'etichetta \"\(perSchermo(f.etichetta, 30))\" ha un numero: i numeri li dice la voce, li scrivo solo nei sottotitoli"); etichette[j] = cartello }
                     else { let t = Self.cartellino(f.etichetta.split(separator: " ").reduce("") { a, w in a.count + w.count + 1 <= 24 ? (a.isEmpty ? "" : a + " ") + w : a }); etichette[j] = t; nota(j, "l'etichetta e' lunga, la accorcio in \"\(t ?? "")\"") }
                 } else { etichette[j] = cartello }
@@ -323,7 +354,10 @@ extension Giro {
 
         // --- atti, e un posto per atto
         var ultimo = c.dove
-        let detti = c.frasi.map { f -> String in if !f.dove.isEmpty { ultimo = f.dove } else if f.dove.isEmpty, let p = Self.dove(f.libero) { ultimo = p }; return ultimo }
+        let detti = c.frasi.map { f -> String in if !f.dove.isEmpty { ultimo = f.dove } else if let p = Self.dove(f.libero) { ultimo = p }
+            // "al tramonto", detto da solo dentro la scena: lo stesso posto, a quell'ora
+            if f.dove.isEmpty, let o = Self.ora(f.libero + ", " + f.cambia), !ultimo.contains(o), !ultimo.isEmpty { return ultimo.replacingOccurrences(of: Self.ore, with: "", options: .regularExpression) + ", " + o }
+            return ultimo }
         let primo = detti.first { !$0.isEmpty } ?? "", dove = R.map { detti[$0.k].isEmpty ? primo : detti[$0.k] }
         var posti: [String: (k: String, p: Posto)] = [:], voci: [String: Posto] = [:]
         if !primo.isEmpty {
@@ -338,7 +372,7 @@ extension Giro {
             // la traduzione la fa l'AI dell'app; se non torna resta il nome della tabella
             let K = voci.keys.sorted()
             if let raw = try? await chiedi("Scenografo", Self.traduciPostiSystem, Self.traduciPostiPrompt(K.map { voci[$0]!.dice }), .init(tetto: 90, temperatura: 0)) {
-                for r in raw.split(separator: "\n") { let t = r.trimmingCharacters(in: .whitespaces); if let n = Int(t.prefix { $0.isNumber }), K.indices.contains(n - 1) { let x = t.drop { $0.isNumber }.trimmingCharacters(in: CharacterSet(charactersIn: " .):\"")).lowercased(); if x.range(of: "^[a-z][a-z ,'-]{5,80}$", options: .regularExpression) != nil, !FiguraGenerata.vietata(x) { voci[K[n - 1]]!.inglese = x } } }
+                for r in raw.split(separator: "\n") { let t = r.trimmingCharacters(in: .whitespaces); if let n = Int(t.prefix { $0.isNumber }), K.indices.contains(n - 1) { let x = t.drop { $0.isNumber }.trimmingCharacters(in: CharacterSet(charactersIn: " .):\"")).lowercased(); if x.range(of: "^[a-z][a-z ,'-]{5,80}$", options: .regularExpression) != nil, !FiguraGenerata.vietata(x), voci[K[n - 1]]!.inglese != Fondali.acquaAperta { voci[K[n - 1]]!.inglese = x } } }
             }
             try Task.checkCancellation()
         }
@@ -366,7 +400,7 @@ extension Giro {
         // le etichette: una alla volta, e chi non passa il controllo resta fuori
         for (j, t) in etichette.sorted(by: { $0.key < $1.key }) {
             var y = s
-            for a in y.atti.indices { for n in y.atti[a].frasi.indices where y.atti[a].frasi[n].id == "F\(j + 1)" && !y.atti[a].frasi[n].immagini.isEmpty && y.atti[a].frasi[n].immagini[0].etichette.isEmpty { y.atti[a].frasi[n].immagini[0].etichette = [.init(ancora: y.atti[a].frasi[n].immagini[0].parte, testo: t, fatto: nil)] } }
+            for a in y.atti.indices { for n in y.atti[a].frasi.indices where y.atti[a].frasi[n].id == "F\(j + 1)" && !y.atti[a].frasi[n].immagini.isEmpty && y.atti[a].frasi[n].immagini[0].etichette.isEmpty { y.atti[a].frasi[n].immagini[0].etichette = [.init(ancora: ancore[j] ?? y.atti[a].frasi[n].immagini[0].parte, testo: t, fatto: nil)] } }
             if case .success(let z) = comp.verificata(y) { s = z } else if schemi[j] == nil { nota(j, "l'etichetta \"\(t)\" qui non ci sta") }
         }
         if cat.tinte["arancio"] != nil, s.immagini.contains(where: { ["riempie", "svuota", "galleggia"].contains($0.evento) }) { var y = s; y.aspetto.tinta = "arancio"; if case .success(let z) = comp.verificata(y) { s = z } }
@@ -400,9 +434,16 @@ extension Giro {
         if !note.isEmpty { await log("Immagini", "diverso da come l'hai scritto: " + note.joined(separator: "; ")) }
         return l
     }
+    private static let ore = #",?\s*\b(?:al tramonto|all'alba|di notte|di sera|di giorno)\b"#
+    private static func ora(_ t: String) -> String? { CambioScena.piega(t).range(of: #"\b(?:al tramonto|all'alba|di notte|di sera)\b"#, options: .regularExpression).map { String(CambioScena.piega(t)[$0]) } }
     /// "il sottomarino in fondo al mare": il posto detto dentro la scena libera.
     private static func dove(_ t: String) -> String? {
         CambioScena.piega(t).range(of: #"\b(?:sott'? ?acqua|in fondo al mare|sul fondo del mare|sul fondale|sul mare|in mare(?: aperto)?|sulla superficie del mare|in cucina|nello spazio|nel cielo|in cielo|in officina|in laboratorio|nel deserto|nel bosco|su un prato|in un prato|in strada|in una stanza|in casa)\b"#, options: .regularExpression).map { String(CambioScena.piega(t)[$0]) }
+            ?? pezziDiPosto(CambioScena.piega(t)).first { $0.range(of: #"^(?:in (?:fondo|alto|aria|volo|orbita)\b|sul fondo)"#, options: .regularExpression) == nil && postoScritto($0) != nil }
+    }
+    private static func pezziDiPosto(_ t: String) -> [String] {
+        let v = t as NSString, re = try! NSRegularExpression(pattern: #"\b(?:in un|in una|in uno|su un|su una|in|nel|nello|nella|nei|nelle|sul|sullo|sulla|nell'|sull'|un'|dentro il|dentro la)\s?\p{L}+(?:\s\p{L}+)?"#)
+        return re.matches(in: t, range: NSRange(location: 0, length: v.length)).map { v.substring(with: $0.range) }
     }
 }
 
@@ -431,7 +472,7 @@ extension FiguraGenerata {
             else if t.uppercased().hasPrefix("LOOK:") { look = String(t.dropFirst(5)).trimmingCharacters(in: CharacterSet(charactersIn: " .\"")) }
             else if let n = Int(t.prefix { $0.isNumber }), (1...4).contains(n), c.pezzi.indices.contains(n - 1), !P.contains(where: { $0.italiano == c.pezzi[n - 1] }) {
                 let x = t.drop { $0.isNumber }.split(separator: "|").map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " .):")) }
-                if let e = x.first?.lowercased(), e.count > 2, e != nome { P.append(.init(inglese: e, italiano: c.pezzi[n - 1], nascosto: x.dropFirst().joined().uppercased().contains("INSIDE"))) }
+                if let e = x.first?.lowercased(), e.count > 2, e != nome { P.append(.init(inglese: e, italiano: c.pezzi[n - 1], nascosto: x.dropFirst().joined().uppercased().contains("INSIDE") || Scala.cavo(Scultura.id(c.pezzi[n - 1])))) }
             }
         }
         if nome.isEmpty { nome = titolo?.lowercased() ?? "" }

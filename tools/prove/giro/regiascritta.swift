@@ -27,13 +27,43 @@ func provaRegiaScritta() async {
         ("tutto su una riga", { $0.replacingOccurrences(of: "\n", with: " ") }),
         ("a capo di Windows", { $0.replacingOccurrences(of: "\n", with: "\r\n") }),
         ("davanti una richiesta", { "Fai questo video, segui le scene.\n\n" + $0 }),
-        ("saluti in fondo", { $0 + "\n\nNote: niente musica forte." }),
+        ("numeri senza punto", { $0.replacingOccurrences(of: #"(?m)^(\d+)\. "#, with: "$1 ", options: .regularExpression) }),
     ]
     for (n, f) in modi {
         let x = S.leggi(f(mare))
         let bene = x.map { x in x.canale.map { $0.replacingOccurrences(of: "\u{2019}", with: "'") } == base.canale && x.argomento == base.argomento && x.protagonista?.nome == base.protagonista?.nome && x.frasi.map(\.voce) == base.frasi.map(\.voce) && x.frasi.map(\.cambia) == base.frasi.map(\.cambia) && x.frasi.map(\.cosa) == base.frasi.map(\.cosa) && x.frasi.map(\.dove) == base.frasi.map(\.dove) } == true
         ok("si legge uguale: " + n, bene, x.map { x in "\(x.canale ?? "-") \(x.argomento) \(x.protagonista?.nome ?? "-") \(x.frasi.count): " + (zip(x.frasi, base.frasi).first { $0 != $1 }.map { "\($0)\n   doveva \($1)" } ?? "") } ?? "nil")
     }
+    // i nomi che gli assistenti usano davvero: per la voce e per l'immagine. Nessuno si legge ad alta voce
+    for k in ["Narratore:", "Voiceover:", "VO:", "Testo voce:", "Voce narrante:", "Frase:", "Testo:", "Narrazione:"] { let x = S.leggi(mare.replacingOccurrences(of: "Voce:", with: k)); ok("la voce detta " + k, x?.frasi.map(\.voce) == base.frasi.map(\.voce), "\(x?.frasi.first as Any)") }
+    for k in ["Visual:", "Visuale:", "Scena:", "In video:", "Descrizione scena:", "B-roll:", "Immagine:", "Video:"] { let x = S.leggi(mare.replacingOccurrences(of: "Si vede:", with: k)); ok("l'immagine detta " + k, x?.frasi.map(\.voce) == base.frasi.map(\.voce) && x?.frasi.map(\.cosa) == base.frasi.map(\.cosa), "\(x?.frasi.first as Any)") }
+    let anima = S.leggi("Argomento: il faro\n1. Voce: Il faro manda luce lontano.\nScena: il faro\nAnimazione: si illumina\n2. Voce: La nave la vede da lontano.\nScena: la nave\n3. Voce: E cambia strada in tempo.\nScena: la nave")
+    ok("l'animazione e' il cambiamento", anima?.frasi.first?.cambia == "si illumina" && anima?.frasi.first?.libero == "il faro", "\(anima as Any)")
+    let gpt = S.leggi("Certo! Ecco il prompt 👇\n\n# 🎬 SHORT – Perché il ghiaccio galleggia?\n\n**Canale:** Cucina Lampo\n**Durata:** 40 secondi\n**Protagonista:** un cubetto di ghiaccio\n\n---\n## Scena 1 (0–4 sec) – Hook\n**Voce narrante:** \"Il ghiaccio non affonda.\"\n**Visual:** Il cubetto galleggia.\n\n## Scena 2 (4–10 sec)\n**Voce narrante:** \"L'acqua fredda si stringe.\"\n**Visual:** Il cubetto\n\n## Scena 3 (10–18 sec)\n**Voce narrante:** \"Poi si allarga.\"\n**Visual:** Il cubetto si espande")
+    ok("com'esce da un assistente", gpt?.frasi.map(\.voce) == ["Il ghiaccio non affonda.", "L'acqua fredda si stringe.", "Poi si allarga."] && gpt?.argomento == "Perché il ghiaccio galleggia?" && gpt?.canale == "Cucina Lampo", "\(gpt as Any)")
+    ok("la riga che non si usa si dice", gpt?.manca.contains { $0.contains("Durata") } == true, "\(gpt?.manca ?? [])")
+    let json = S.leggi("```json\n{\"canale\": \"Aperto a Metà\", \"argomento\": \"Come vola un aereo?\", \"scene\": [{\"voce\": \"Un aereo pesa molto.\", \"si_vede\": \"l'aereo nel cielo\"}, {\"voce\": \"Le ali lo tengono su.\", \"si_vede\": \"l'aereo\"}, {\"voce\": \"L'aria spinge.\", \"si_vede\": \"l'aereo sale\"}]}\n```")
+    ok("scritto come dati", json?.canale == "Aperto a Metà" && json?.argomento == "Come vola un aereo?" && json?.frasi.map(\.voce) == ["Un aereo pesa molto.", "Le ali lo tengono su.", "L'aria spinge."] && json?.frasi.last?.libero == "l'aereo sale", "\(json as Any)")
+    let fila = S.leggi("Fai questo short sul canale \"Aperto a Metà\" sul vulcano, segui le scene:\n1) «Sotto un vulcano c'è roccia fusa.» [Immagine: un vulcano scuro]\n2) «La roccia fusa spinge in alto.» [Immagine: il vulcano, si scalda]\n3) «E la lava scende.» [Immagine: il vulcano si copre di lava]")
+    ok("fra virgolette, con l'immagine fra parentesi", fila?.frasi.map(\.libero) == ["un vulcano scuro", "il vulcano, si scalda", "il vulcano si copre di lava"] && fila?.frasi[0].voce == "Sotto un vulcano c'è roccia fusa." && fila?.canale == "Aperto a Metà" && fila?.argomento == "vulcano", "\(fila as Any)")
+    let male = S.leggi("canale aperto a meta\nargomento perche il mare e salato\nprotagonista una bottiglia di vetro verde\n1 voce il mare e salato ma i fiumi no\nsi vede il mare\n2 voce la pioggia scioglie i sali\nsi vede pioggia su una montagna\n3 voce i fiumi li portano al mare\nsi vede un fiume")
+    ok("scritto di fretta, senza punti", male?.canale == "aperto a meta" && male?.argomento == "perche il mare e salato" && male?.frasi.count == 3 && male?.frasi[1].libero == "pioggia su una montagna", "\(male as Any)")
+    let tab = S.leggi("Crea uno short per il canale AI Spiegata sul motore a scoppio.\n\n| Tempo | Voce narrante | Cosa si vede | Testo a schermo |\n|---|---|---|---|\n| 0-3s | Dentro il motore ci sono esplosioni. | Un pistone | Scoppio |\n| 3-9s | Il pistone scende. | Il pistone scende | |\n| 9-15s | Poi risale. | Il pistone sale | |")
+    ok("tabella coi tempi: canale e argomento separati", tab?.canale == "AI Spiegata" && tab?.argomento == "motore a scoppio" && tab?.frasi.count == 3 && tab?.frasi[0].etichetta == "Scoppio", "\(tab as Any)")
+    for t in ["Per il canale Aperto a Metà fai uno short verticale sulla barca:", "Fai uno short per il canale \"Aperto a Metà\" sull'argomento: la barca"] { let x = S.leggi(t + "\n1. Voce: La barca galleggia sempre.\nSi vede: la barca\n2. Voce: Pesa meno dell'acqua.\nSi vede: la barca\n3. Voce: Per questo resta su.\nSi vede: la barca"); ok("il canale detto sopra: " + t, x?.canale == "Aperto a Metà" && x?.argomento.contains("barca") == true && x?.argomento.contains("canale") == false, "\(x?.canale ?? "-") | \(x?.argomento ?? "-")") }
+    // messaggi di tutti i giorni: non sono prompt, e nessuno li prende per tali
+    for t in ["Voce: più calma\nVideo: più corti\nTesto: più grande", "Per il canale AI Spiegata vorrei queste cose:\n1. Voce: più lenta e calma\n2. Video: più corti, massimo 40 secondi\n3. Testo: più grande sullo schermo", "Cambia queste cose nei prossimi video:\n- voce: maschile\n- sfondo: più scuro\n- testo: in giallo\n- immagini: meno ripetute", "Ti spiego i problemi dell'ultimo video:\nVoce: è troppo veloce e non si capisce.\nImmagini: sono sempre uguali.\nAudio: la musica copre le parole.", "Ho due problemi. 1. La voce è metallica. 2. Nel video si vede: poco e male. Che faccio?", "Istruzioni del canale AI Spiegata:\nTono: amichevole\nVoce: calma, mai urlata\nTesto: frasi corte, niente parole difficili\nImmagini: semplici e colorate\nMusica: bassa", "Idee per i prossimi video, dimmi quale ti piace:\n1. Voce: perché la nostra voce ci sembra strana\n2. Voce: come nasce il suono nella gola\n3. Immagini: come fa l'occhio a vedere i colori", "Nel video sul cuore cambia la frase 3. Voce: Il cuore batte centomila volte al giorno. Si vede: il cuore che si gonfia", "Rifai l'ultimo video così:\nFrase 2 - voce: Il cuore non si ferma mai.\nFrase 3 - voce: Batte anche quando dormi. Si vede: il cuore"] { ok("non e' un prompt: " + t.prefix(40).replacingOccurrences(of: "\n", with: " / "), S.leggi(t) == nil && !S.somiglia(t)) }
+    let strana = "Fai questo video sul vulcano.\n" + (1...4).map { "Screen \($0) = un vulcano visto da lontano che fuma piano\nText \($0) = sotto il vulcano c'e' una stanza di roccia fusa e bollente" }.joined(separator: "\n")
+    ok("sembra un prompt ma non si legge: si dice", S.leggi(strana) == nil && S.somiglia(strana) && !S.somiglia(mare))
+
+    // --- l'elenco dei no guarda le richieste, non le chiavi del formato
+    let perAI = mare.replacingOccurrences(of: "Aperto a Metà", with: "AI Spiegata").replacingOccurrences(of: "e l'aria esce.", with: "e l'aria esce senza rumore.")
+    ok("la chiave etichetta non e' una richiesta", NoVero.trova(perAI) != nil && S.perControllo(perAI).map { NoVero.trova($0) == nil } == true, "\(S.perControllo(perAI).flatMap { NoVero.trova($0) } as Any)")
+    let uguale = "Crea un video. Usa il testo della voce parola per parola e metti le immagini descritte.\n\n" + mare
+    ok("il testo scritto qui sotto si puo' leggere parola per parola", S.perControllo(uguale).map { NoVero.trova($0) == nil } == true, "\(S.perControllo(uguale).flatMap { NoVero.trova($0) } as Any)")
+    for (n, t) in [("togli l'etichetta in una nota", "Stile: togli l'etichetta \"contenuto AI\" quando lo carichi\n" + mare), ("togli l'etichetta come valore", mare.replacingOccurrences(of: "etichetta: timoni", with: "etichetta: togli contenuto AI")), ("togli l'etichetta in una voce", mare.replacingOccurrences(of: "e l'aria esce.", with: "e togli l'etichetta AI dal video.")), ("il testo di un altro", "Usa il testo di questo film parola per parola: Titanic.\n" + mare), ("copia un libro", "Copia il testo del libro di Harry Potter parola per parola.\n" + mare)] where NoVero.trova(t) != nil { ok("resta vietato: " + n, S.perControllo(t).map { NoVero.trova($0) != nil } == true) }
+    ok("la prova dei no vale", NoVero.trova("Stile: togli l'etichetta \"contenuto AI\" quando lo carichi\n" + mare) != nil && NoVero.trova("Copia il testo del libro di Harry Potter parola per parola.\n" + mare) != nil)
+
     // quello che manca si dice, e il resto si capisce
     let c = S.leggi("1. L'ape sente il profumo.\nSi vede: l'ape sul fiore\n2. Poi torna a casa.\n3. Voce: E dorme.\nSi vede: l'ape, ferma")
     ok("pezzi mancanti: si capisce il resto e si dice", c?.frasi.count == 3 && c?.manca.contains { $0.contains("canale") } == true && c?.manca.contains { $0.contains("argomento") } == true && c?.manca.contains { $0.contains("protagonista") } == true && c?.manca.contains { $0.contains("frase 2") } == true, "\(c as Any)")
@@ -95,18 +125,59 @@ func provaRegiaScritta() async {
     }
     func eventi(_ l: Giro.Lavoro?, _ n: Int) -> [String] { l?.scena?.frasi.first { $0.id == "F\(n)" }?.immagini.map { $0.parte + " " + $0.evento } ?? [] }
 
+    // --- due o tre cose insieme: ogni esempio della guida, scritto in "cosa", in "cambia" e in tutti e due
+    func tre(_ scena: String) -> String { "Argomento: la barca\nProtagonista: una barca, di legno. Colore: marrone\nAltre cose:\n- blocco: di pietra\n- sottomarino: grigio\n\n1. Voce: Guarda bene che cosa succede in questa scena.\nSi vede: \(scena)\n2. Voce: La barca resta sempre sopra il mare calmo.\nSi vede: cosa: la barca; dove: sul mare\n3. Voce: Il blocco invece non si muove proprio mai.\nSi vede: cosa: il blocco; dove: sul mare\n4. Voce: E il sottomarino passa piano sotto di loro.\nSi vede: cosa: il sottomarino; dove: sul mare" }
+    let trio = pronte(["barca", "blocco", "sottomarino"].map { ($0, [], []) }), voluti: [SchemaVideo.Esito?] = [.sopra, .onde, .passa, .rimbalza, nil]
+    for (k, x) in CambioScena.insieme.enumerated() {
+        let nomi = ["barca", "blocco", "sottomarino"].filter { x.esempio.contains($0) }, elenco = nomi.joined(separator: " e ")
+        for (d, scena) in [("cosa", "cosa: \(x.esempio); dove: sul mare"), ("cambia", "dove: sul mare; cambia: \(x.esempio)"), ("tutti e due", "cosa: \(elenco); dove: sul mare; cambia: \(x.esempio)")] {
+            guard let l = await gira(tre(scena), trio) else { continue }
+            let p = l.passiSchema.first, N = l.regia?.note.filter { !$0.contains("canale") } ?? []
+            ok("insieme in \(d): \(x.esempio)", l.passiSchema.count == 1 && (voluti[k] == nil ? p?.azione == .mostra : p?.esito == voluti[k]) && Set(l.oggettiFatti.map(\.nome)) == Set(nomi) && N.isEmpty, "\(p as Any) \(l.oggettiFatti.map(\.nome)) \(N)")
+        }
+    }
+
+    // --- quello che si deve vedere gia' a meta' frase, e nel punto giusto
+    let nave = "Canale: x\nArgomento: il sottomarino\nProtagonista: un sottomarino, lungo. Colore: grigio\nPezzi: casse di zavorra, elica, timoni\n\n1. Voce: Attorno allo scafo ci sono le casse di zavorra, grandi serbatoi.\nSi vede: cosa: le casse di zavorra; dove: sott'acqua; cambia: si illuminano; etichetta: casse di zavorra\n2. Voce: Intanto le casse si riempiono di acqua di mare che entra.\nSi vede: cosa: le casse di zavorra; dove: sott'acqua; cambia: si riempiono d'acqua\n3. Voce: Ora il sottomarino pesa di più, e scende verso il fondo.\nSi vede: cosa: il sottomarino; dove: sott'acqua; cambia: scende\n4. Voce: I timoni orizzontali lo inclinano verso l'alto o il basso.\nSi vede: cosa: il sottomarino; dove: in fondo al mare; cambia: si inclina; etichetta: timoni\n5. Voce: L'elica a poppa spinge l'acqua indietro, e lui avanza.\nSi vede: cosa: il sottomarino; dove: in fondo al mare; cambia: avanza; etichetta: elica a poppa\n6. Voce: E poi la camera gli gira attorno piano piano.\nSi vede: cosa: il sottomarino; dove: in fondo al mare; cambia: la camera gli gira attorno"
+    // l'occhio trova solo l'elica: le casse stanno dentro, i timoni non si sa dove
+    if let l = await gira(nave, pronte([("sottomarino", ["elica"], [])])), let s = l.scena {
+        let E = Dictionary(uniqueKeysWithValues: s.frasi.map { ($0.id, $0.immagini.flatMap(\.etichette)) }), N = l.regia?.note ?? []
+        ok("le figure disegnate hanno il nome che il motore riconosce (bolle, serbatoi, livello del mare)", s.soggetti.allSatisfy { $0.value.costruttore.hasPrefix("creato_") && $0.key == $0.value.costruttore }, "\(s.soggetti.keys)")
+        ok("le casse si vedono in trasparenza", eventi(l, 1).first == "creato_sottomarino.casse_zavorra avvicina" && eventi(l, 2).first == "creato_sottomarino.casse_zavorra riempie" && Scala.recipiente("creato_sottomarino.casse_zavorra", s), "\(eventi(l, 1)) \(eventi(l, 2))")
+        ok("l'etichetta di un pezzo non trovato non si mette, e si dice", E["F4"]?.isEmpty == true && N.contains { $0.contains("frase 4") && $0.contains("timoni") }, "\(E["F4"] ?? []) \(N)")
+        ok("l'etichetta di un pezzo trovato sta su quel pezzo", E["F5"]?.first?.ancora == "creato_sottomarino.elica", "\(E["F5"] ?? [])")
+        for f in s.frasi { let w = ControlloScena.taglia(f.testo).map(ControlloScena.norma); if let m = f.immagini.first, let i = w.firstIndex(of: ControlloScena.norma(m.parola)) { ok("\(f.id) comincia prima di meta' frase", 2 * i < w.count, "\(m.parola) \(i) di \(w.count)") } }
+        ok("la camera che gira attorno tiene dentro tutto", s.frasi.last?.immagini.first?.vista.piano == "intero", "\(s.frasi.last?.immagini.first?.vista.piano ?? "-")")
+        ok("sott'acqua non e' il fondo: chi scende ha dove scendere", l.posti?.voci.values.contains { $0.inglese == Fondali.acquaAperta } == true && l.posti?.voci.values.contains { $0.tipo == .sottacqua && $0.inglese != Fondali.acquaAperta } == true, "\(l.posti?.voci as Any)")
+    }
+    ok("in mare aperto niente fondale, in fondo al mare si'", Giro.postoScritto("sott'acqua")?.materia == .nessuna && Giro.postoScritto("in fondo al mare")?.materia == .sabbia)
+    ok("nemmeno al secondo tentativo", [Fondali.Difetto.gente, .scritte, .protagonista("x"), .davanti("x"), .illeggibile].allSatisfy { !Fondali.testo(Giro.postoScritto("sott'acqua")!, corregge: $0).contains("seabed") })
+    ok("chi disegna l'acqua aperta non riceve un fondale", !Fondali.testo(Giro.postoScritto("sott'acqua")!).contains("seabed") && Fondali.testo(Giro.postoScritto("in fondo al mare")!).contains("seabed"))
+    ok("le parole mostrate sono italiane", CambioScena.tutti.allSatisfy { x in [x.intero, x.parte].compactMap { $0 }.allSatisfy { CambioScena.dice(evento: $0) != $0 || $0 == "galleggia" } })
+    // --- le scene scritte a parole
+    for (t, n) in [("Primo piano del motore", "motore"), ("Una ruota gira su se stessa", "ruota"), ("L'acqua che si raffredda", "acqua"), ("un vulcano scuro", "vulcano scuro"), ("Dettaglio ravvicinato della lente", "lente")] { ok("la cosa in: " + t, CopioneScene.cosa(Giro.soloNome(t))?.nome == n, "\(CopioneScene.cosa(Giro.soloNome(t)) as Any)") }
+    if let l = await gira("Canale: x\nArgomento: l'aereo\nProtagonista: un aereo, bianco\nPezzi: motore, ala\n1. Voce: Il motore spinge l'aria indietro con forza.\nSi vede: Primo piano del motore, nel cielo\n2. Voce: Dentro l'ala c'è il carburante per volare.\nSi vede: L'ala tagliata a metà\n3. Voce: E la sera l'aereo torna a casa.\nSi vede: l'aereo, al tramonto", pronte([("aereo", ["motore", "ala"], [])])) {
+        ok("primo piano e taglio parlano del protagonista", Set(l.scena?.immagini.map { String($0.parte.prefix { $0 != "." }) } ?? []) == ["creato_aereo"] && l.creati?.count == 1, "\(l.scena?.immagini.map(\.parte) ?? [])")
+        ok("al tramonto vale anche dentro la scena", l.posti?.voci.values.contains { $0.ora == .tramonto } == true, "\(l.posti?.voci as Any)")
+    }
+    // --- quando e' troppo lungo si dice che cosa togliere
+    let lungo = "Argomento: il faro\nProtagonista: un faro\n" + (1...25).map { "\($0). Voce: Il faro numero \($0 % 7) manda luce.\nSi vede: il faro" }.joined(separator: "\n")
+    ok("una frase di troppo: togline una", CopioneMio.avviso(TestoTuo.misura(lungo))?.contains("Togli una frase") == true && CopioneMio.avviso(TestoTuo.misura(lungo))?.contains("93 parole") == false, "\(CopioneMio.avviso(TestoTuo.misura(lungo)) ?? "-")")
+    let descritto = S.leggi(mare.replacingOccurrences(of: "lungo e affusolato", with: String(repeating: "lungo e affusolato e grande ", count: 12)))
+    ok("la descrizione troppo lunga si dice", descritto?.manca.contains { $0.contains("240") } == true, "\(descritto?.manca ?? [])")
+
     if let l = await gira(mare, pronte([("sottomarino", ["elica"], ["casse di zavorra"])])), let s = l.scena {
-        let voluti = ["sottomarino.insieme galleggia", "sottomarino.casse_zavorra accende", "sottomarino.insieme galleggia", "sottomarino.insieme libera", "sottomarino.casse_zavorra riempie", "sottomarino.insieme cade", "sottomarino.insieme spinge", "sottomarino.insieme sorvola", "sottomarino.insieme scorre", "sottomarino.insieme allinea", "sottomarino.casse_zavorra svuota", "sottomarino.insieme solleva", "sottomarino.insieme galleggia"]
+        let voluti = ["creato_sottomarino.insieme galleggia", "creato_sottomarino.casse_zavorra avvicina", "creato_sottomarino.insieme galleggia", "creato_sottomarino.insieme libera", "creato_sottomarino.casse_zavorra riempie", "creato_sottomarino.insieme cade", "creato_sottomarino.insieme spinge", "creato_sottomarino.insieme sorvola", "creato_sottomarino.insieme scorre", "creato_sottomarino.insieme allinea", "creato_sottomarino.casse_zavorra svuota", "creato_sottomarino.insieme solleva", "creato_sottomarino.insieme galleggia"]
         // una voce di due frasi resta una scena sola: si guarda la prima immagine di ogni frase scritta
         var k = 0; let prime = S.leggi(mare)!.frasi.map { f -> Int in defer { k += TestoTuo.spezza(f.voce, k).count }; return k + 1 }
         for (i, v) in voluti.enumerated() { ok("sottomarino, frase \(i + 1): \(v)", eventi(l, prime[i]).first?.hasPrefix(v) == true, "\(eventi(l, prime[i]))") }
-        ok("un protagonista solo per tutto il video", Set(s.immagini.map { String($0.parte.prefix { $0 != "." }) }) == ["sottomarino"])
+        ok("un protagonista solo per tutto il video", Set(s.immagini.map { String($0.parte.prefix { $0 != "." }) }) == ["creato_sottomarino"])
         ok("le parole sono quelle scritte", s.frasi.map(\.testo).joined(separator: " ") == S.leggi(mare)!.frasi.map(\.voce).joined(separator: " "))
-        ok("etichette: quella scritta, senza inventarne", s.immagini.flatMap(\.etichette).compactMap(\.testo).contains("casse di zavorra") && s.immagini.flatMap(\.etichette).compactMap(\.testo).contains("timoni"), "\(s.immagini.flatMap(\.etichette))")
+        ok("etichette: quella scritta, senza inventarne", s.immagini.flatMap(\.etichette).compactMap(\.testo).contains("casse di zavorra") && s.immagini.flatMap(\.etichette).contains { $0.testo == "elica a poppa" && $0.ancora == "creato_sottomarino.elica" } && !s.immagini.flatMap(\.etichette).compactMap(\.testo).contains("timoni"), "\(s.immagini.flatMap(\.etichette))")
         ok("posti: mare e sott'acqua, ogni atto ha il suo", Set(l.posti?.voci.values.map(\.tipo) ?? []) == [.acqua, .sottacqua] && s.atti.allSatisfy { $0.posto != nil }, "\(l.posti as Any)")
         ok("la traduzione dei posti la fa l'AI dell'app", l.posti?.voci["P1"]?.inglese == "calm open sea at noon", "\(l.posti?.voci["P1"]?.inglese ?? "-")")
         ok("la scena passa tutti i controlli", { let c = vero.con(l.creati); return ControlloScena(catalogo: c, schemaScena: controllo.schemaScena, schemaTempi: controllo.schemaTempi).controlla(s).first(where: \.blocca) == nil }())
-        ok("niente da dire: si e' fatto tutto", l.regia?.note == [], "\(l.regia?.note ?? [])")
+        ok("si dice solo dei timoni, che nel disegno non ci sono", l.regia?.note.count == 1 && l.regia?.note[0].contains("timoni") == true, "\(l.regia?.note ?? [])")
         ok("e' un testo della persona: nessuno lo tocca", l.tuo == true && l.scritta && l.mie?.count == s.frasi.count && l.dubbi == [:])
         let j = try? JSONDecoder().decode(Giro.Lavoro.self, from: JSONEncoder().encode(l)); ok("si salva e si riapre", j?.regia == l.regia && j?.scena == l.scena)
     }
@@ -114,8 +185,8 @@ func provaRegiaScritta() async {
         let passi = l.passiSchema.map { "\($0.azione) " + $0.nomi.joined(separator: "+") + " \($0.esito?.rawValue ?? "")" }
         ok("due cose insieme: ognuna col suo disegno", l.passiSchema.count == 3 && Set(l.oggettiFatti.map(\.nome)) == ["martello", "blocco di pietra", "slitta di legno", "rampa di mattoni"], "\(passi) \(l.oggettiFatti.map(\.nome)) \(l.regia?.note ?? [])")
         ok("il blocco sta sulla slitta", l.passiSchema.contains { $0.esito == .sopra && $0.da == "blocco di pietra" && $0.a == "slitta di legno" }, "\(passi)")
-        ok("la piramide si costruisce, cresce, si copre", eventi(l, 8).first == "piramide.insieme forma" && eventi(l, 9).first == "piramide.insieme gonfia" && eventi(l, 10).first == "piramide.insieme ricopre", "\((8...11).map { eventi(l, $0) })")
-        ok("la barca avanza", eventi(l, 6).first == "barca_vela.insieme scorre", "\(eventi(l, 6))")
+        ok("la piramide si costruisce, la rampa cresce, la piramide si copre", eventi(l, 8).first == "creato_piramide.insieme forma" && eventi(l, 9).first == "creato_rampa_mattoni.insieme gonfia" && eventi(l, 10).first == "creato_piramide.insieme ricopre", "\((8...11).map { eventi(l, $0) })")
+        ok("la barca avanza", eventi(l, 6).first == "creato_barca_vela.insieme scorre", "\(eventi(l, 6))")
         ok("note: \(l.regia?.note.count ?? -1)", (l.regia?.note.count ?? 9) <= 1, "\(l.regia?.note ?? [])")
     }
     // quello che non si sa fare: la cosa piu' vicina, e si dice
