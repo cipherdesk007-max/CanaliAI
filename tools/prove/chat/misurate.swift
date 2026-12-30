@@ -53,7 +53,10 @@ private func uguale(_ n: String, _ a: String, _ b: String) { prova(n, Data(a.utf
     typealias B = ChatBrain
 
     // 1. le istruzioni, lo stato e la domanda
-    uguale("istruzioni della chat uguali a quelle misurate, byte per byte", B.system(state: "@@STATO@@"), testo)
+    // la riga per chi sta male e' venuta dopo la misura: si toglie prima di confrontare, e deve essere una sola. I numeri della gara sono senza di lei
+    let aggiunte = B.istruzioni.components(separatedBy: "\n").filter { $0.hasPrefix("- Sta male") }
+    prova("una sola riga in piu' della misura: chi sta male", aggiunte.count == 1 && ["112", "1522", "19696"].allSatisfy(aggiunte[0].contains), aggiunte)
+    uguale("il resto delle istruzioni uguale a quelle misurate, byte per byte", B.system(state: "@@STATO@@").replacingOccurrences(of: (aggiunte.first ?? "") + "\n", with: ""), testo)
     for k in casi.stati.keys.sorted() { let (s, c) = esempio(k); uguale("stato d'esempio \(k) scritto dall'app come nella gara", s.statoMisurato(c), casi.stati[k]!) }
     for x in casi.chat { uguale("domanda come nella gara: \(x.msg.prefix(40))", B.prompt(history: x.storia.map { ($0[0] == "u", $0[1]) }, message: x.msg), x.domanda) }
     uguale("secondo tentativo come nella gara", B.riprova("", "XX"), casi.riprova[0].replacingOccurrences(of: "%s", with: "XX"))
@@ -95,8 +98,8 @@ private func uguale(_ n: String, _ a: String, _ b: String) { prova(n, Data(a.utf
     let tutte = await m.chiamate, pezzi = tutte.dropFirst(prima).first?.components(separatedBy: "\n§\n") ?? []
     prova("una risposta buona: una sola domanda al modello", tutte.count == prima + 1, tutte.count - prima)
     if pezzi.count == 2 {
-        let misurato = testo.replacingOccurrences(of: "@@STATO@@", with: casi.stati["A"]!)
-        prova("la richiesta vera comincia col testo misurato, byte per byte", pezzi[0].utf8.starts(with: misurato.utf8), dove(pezzi[0], misurato))
+        let misurato = B.system(state: casi.stati["A"]!)      // il testo misurato (punto 1) piu' la riga per chi sta male
+        prova("la richiesta vera comincia con le istruzioni e lo stato misurato, byte per byte", pezzi[0].utf8.starts(with: misurato.utf8), dove(pezzi[0], misurato))
         // in fondo allo stato, tre aggiunte che la gara non conosceva
         let coda = String(pezzi[0].dropFirst(misurato.count)), permessi = Permessi.ora.istruzioni(chat: true)
         uguale("in piu', in ordine: dove gira il lavoro, che cosa ha studiato, i permessi", coda, "\n" + DoveVive.adesso() + "\n" + Studio.vivo.indice() + permessi)

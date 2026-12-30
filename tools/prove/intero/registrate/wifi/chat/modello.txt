@@ -1,4 +1,4 @@
-=== Chat | 2d637deffe5f1431 | Conversazione finora: Assistente: Ciao! Sono l'AI di YT Manager AI, gira tutta sul tuo tel
+=== Chat | 94d1db6b8e73d0ba | Conversazione finora: Assistente: Ciao! Sono l'AI di YT Manager AI, gira tutta sul tuo tel
 ```json
 {"capito": "Vuole un video corto", "action": {"name": "crea_short", "topic": "Perché il wi-fi passa attraverso i muri?", "channel": null}, "reply": "Va bene, lo faccio."}
 ```

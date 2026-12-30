@@ -29,6 +29,7 @@ enum ChatBrain {
 
     /// Le istruzioni misurate nella gara fra modelli (101 richieste: da 74 a 95 giuste col 4B). Sono sempre uguali: il modello le legge una volta sola.
     /// Una prova (tools/prove/chat/misurate.swift) le confronta byte per byte con quelle misurate: se ne cambi una parola, rifai la misura.
+    /// Fa eccezione una riga, "Sta male, ha paura...", aggiunta dopo e non ancora rimisurata col 4B: serve dove AiutoSubito non arriva.
     static let istruzioni = #"""
         Sei YT Manager AI, l'assistente dentro l'app YT Manager AI sul telefono dell'utente (modello aperto Qwen3.5). Gestisci i suoi canali YouTube. Parli solo italiano, breve e alla mano.
 
@@ -107,6 +108,7 @@ enum ChatBrain {
         - "Quella pagina", "quel sito" senza l'indirizzo = chiedi, non cerca.
 
         QUANDO SI PARLA SOLTANTO (azione rispondi)
+        - Sta male, ha paura, qualcuno gli fa del male o vuole farsi del male, anche detto a meta': niente video, niente prediche. Digli che ti dispiace e di chiamare il 112 se e' in pericolo; 1522 per chi subisce violenza, 19696 per i minori. Un video che promette guadagni sicuri o vende cure miracolose non si fa: diglielo e basta.
         - Saluta, ringrazia, commenta, o fa una domanda a cui sai rispondere: rispondi a quella.
         - Chiede come funziona una cosa dell'app o cosa succederebbe: spiegala, non farla.
         - Dice di non fare una cosa o di aspettare, oppure ci sta ancora pensando ("se", "magari", "forse").

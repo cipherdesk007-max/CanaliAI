@@ -106,6 +106,7 @@ extension ChatStore {
         collega(store)
         let c = conv ?? ContestoChat.conversazione ?? aperta
         guard conversazione(c)?.archiviata == nil else { return }
+        if aiutoSubito(testo, media: media, in: c) { return }      // chi sta male adesso, prima di tutto (ImparaChat.swift)
         // la risposta del programmatore incollata in chat: non e' un ordine ne' una regola tua. Si passa dalla sua pagina, dove scegli tu
         if media.isEmpty, RispostaAiuto.sembra(testo) {
             ContestoChat.$conversazione.withValue(c) {
