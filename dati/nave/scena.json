@@ -1,0 +1,237 @@
+{
+ "atti": [
+  {
+   "frasi": [
+    {
+     "id": "F1",
+     "testo": "Un chiodo d'acciaio va a fondo. Una nave d'acciaio galleggia. Perché?",
+     "sottotitoli": [
+      "Un chiodo d'acciaio",
+      "va a *fondo*.",
+      "Una nave d'acciaio",
+      "*galleggia*.",
+      "Perché?"
+     ],
+     "immagini": [
+      {
+       "evento": "immerge",
+       "parola": "fondo",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F2",
+     "testo": "Il segreto non è il materiale: è la forma.",
+     "sottotitoli": [
+      "Il segreto",
+      "non è il materiale:",
+      "è la *forma*."
+     ],
+     "immagini": [
+      {
+       "evento": "apre",
+       "parola": "forma",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F3",
+     "testo": "A parità di spazio, l'acciaio pesa quasi 8 volte l'acqua.",
+     "sottotitoli": [
+      "A parità di spazio,",
+      "l'acciaio *pesa*",
+      "quasi *8* volte l'acqua."
+     ],
+     "immagini": [
+      {
+       "evento": "batte",
+       "parola": "pesa",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F4",
+     "testo": "Ma con lo stesso acciaio puoi fare una scodella, e la scodella galleggia.",
+     "sottotitoli": [
+      "Ma con lo stesso",
+      "acciaio puoi fare",
+      "una *scodella*,",
+      "e la *scodella*",
+      "*galleggia*."
+     ],
+     "immagini": [
+      {
+       "evento": "immerge",
+       "parola": "galleggia",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F5",
+     "testo": "La scodella è cava, e così sposta molta più acqua.",
+     "sottotitoli": [
+      "La scodella è *cava*,",
+      "e così *sposta*",
+      "molta più acqua."
+     ],
+     "immagini": []
+    },
+    {
+     "id": "F6",
+     "testo": "L'acqua la spinge in su, con una forza pari al peso dell'acqua spostata.",
+     "sottotitoli": [
+      "L'acqua la *spinge*",
+      "in su, con una forza",
+      "pari al peso",
+      "dell'acqua *spostata*."
+     ],
+     "immagini": [
+      {
+       "evento": "spinge",
+       "parola": "spinge",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F7",
+     "testo": "La nave fa lo stesso: scende, finché la spinta pareggia il suo peso.",
+     "sottotitoli": [
+      "La nave fa lo stesso:",
+      "scende,",
+      "finché la *spinta*",
+      "pareggia il suo *peso*."
+     ],
+     "immagini": []
+    },
+    {
+     "id": "F8",
+     "testo": "La petroliera più grande mai costruita, a pieno carico, pesava oltre 650 mila tonnellate.",
+     "sottotitoli": [
+      "La *petroliera* più",
+      "grande mai costruita,",
+      "a pieno carico,",
+      "pesava oltre *650*",
+      "*mila* *tonnellate*."
+     ],
+     "immagini": [
+      {
+       "evento": "batte",
+       "parola": "650",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F9",
+     "testo": "Eppure stava a galla, perché spostava lo stesso peso d'acqua.",
+     "sottotitoli": [
+      "Eppure stava a *galla*,",
+      "perché spostava",
+      "lo *stesso* peso d'acqua."
+     ],
+     "immagini": [
+      {
+       "evento": "immerge",
+       "parola": "spostava",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F10",
+     "testo": "Una nave, infatti, non è tutta d'acciaio: dentro è piena d'aria.",
+     "sottotitoli": [
+      "Una nave, infatti,",
+      "non è tutta d'acciaio:",
+      "dentro è piena d'*aria*."
+     ],
+     "immagini": [
+      {
+       "evento": "attraversa",
+       "parola": "aria",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F11",
+     "testo": "Se la carichi, scende un po', sposta più acqua e torna in equilibrio.",
+     "sottotitoli": [
+      "Se la *carichi*,",
+      "scende un po',",
+      "sposta più acqua",
+      "e torna in *equilibrio*."
+     ],
+     "immagini": [
+      {
+       "evento": "batte",
+       "parola": "scende",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F12",
+     "testo": "Ma se l'acqua entra nello scafo e scaccia l'aria, la nave affonda.",
+     "sottotitoli": [
+      "Ma se l'acqua",
+      "*entra* nello scafo",
+      "e scaccia l'aria,",
+      "la nave *affonda*."
+     ],
+     "immagini": [
+      {
+       "evento": "immerge",
+       "parola": "entra",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F13",
+     "testo": "Per questo il chiodo affonda e la nave no: conta la forma.",
+     "sottotitoli": [
+      "Per questo il chiodo",
+      "affonda e la nave no:",
+      "conta la *forma*."
+     ],
+     "immagini": [
+      {
+       "evento": "apre",
+       "parola": "forma",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "aspetto": {}
+}
