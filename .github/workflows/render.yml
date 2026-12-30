@@ -1,0 +1,40 @@
+# Il render grande degli Short, a pezzi da 10 secondi in parallelo. Non pubblica niente: i pezzi (senza audio) stanno in base64 nel registro.
+name: Render a pezzi
+on:
+  push:
+    branches: ["figure/video-render-lotto3a"]
+concurrency: {group: "render-${{ github.sha }}", cancel-in-progress: true}
+permissions:
+  contents: read
+jobs:
+  lista:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs: {pezzi: "${{ steps.a.outputs.pezzi }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - id: a
+        run: python3 lista.py >> "$GITHUB_OUTPUT"
+  rendi:
+    needs: lista
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix: {pezzo: "${{ fromJSON(needs.lista.outputs.pezzi) }}"}
+    name: ${{ matrix.pezzo.v }} ${{ matrix.pezzo.da }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Attrezzi
+        run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          npm install --silent --no-save --prefix "$RUNNER_TEMP/n" playwright-core@1.56.1; google-chrome --version; nproc
+      - name: Disegna
+        env: {V: "${{ matrix.pezzo.v }}", DA: "${{ matrix.pezzo.da }}", A: "${{ matrix.pezzo.a }}"}
+        run: |
+          export PLAYWRIGHT="$RUNNER_TEMP/n/node_modules/playwright-core" CHROME="$(command -v google-chrome)" DATI="$PWD/dati/$V"
+          for k in 1 2 3; do timeout -k 5 150 node tavole/rendi.js "$V" pezzo fuori "$DA" "$A" && break; pkill -9 chrome || true; done
+          ls -l fuori; for f in fuori/*.mp4; do n=$(basename "$f"); echo "SHA $V/$n $(sha256sum "$f" | cut -d' ' -f1)"; base64 -w 60000 "$f" | sed "s#^#PEZZO $V/$n #"; done

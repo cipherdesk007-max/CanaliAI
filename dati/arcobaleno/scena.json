@@ -1,0 +1,222 @@
+{
+ "atti": [
+  {
+   "frasi": [
+    {
+     "id": "F1",
+     "testo": "Cerchi un arcobaleno? Gira le spalle al sole.",
+     "sottotitoli": [
+      "Cerchi un *arcobaleno*?",
+      "Gira le *spalle* al sole."
+     ],
+     "immagini": [
+      {
+       "evento": "apre",
+       "parola": "Gira",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F2",
+     "testo": "Il sole sta dietro di te, e davanti a te piove.",
+     "sottotitoli": [
+      "Il sole sta",
+      "*dietro* di te,",
+      "e davanti a te *piove*."
+     ],
+     "immagini": [
+      {
+       "evento": "immerge",
+       "parola": "piove",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F3",
+     "testo": "La luce del sole sembra bianca, ma contiene tutti i colori.",
+     "sottotitoli": [
+      "La luce del sole sembra",
+      "*bianca*, ma contiene",
+      "tutti i *colori*."
+     ],
+     "immagini": []
+    },
+    {
+     "id": "F4",
+     "testo": "Quando entra in una goccia, la luce si piega.",
+     "sottotitoli": [
+      "Quando entra",
+      "in una *goccia*,",
+      "la luce si *piega*."
+     ],
+     "immagini": [
+      {
+       "evento": "apre",
+       "parola": "piega",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F5",
+     "testo": "Il viola si piega più del rosso, così i colori si separano.",
+     "sottotitoli": [
+      "Il *viola* si piega",
+      "più del *rosso*, così",
+      "i colori si separano."
+     ],
+     "immagini": []
+    },
+    {
+     "id": "F6",
+     "testo": "Poi rimbalzano sul fondo della goccia, e tornano verso di te.",
+     "sottotitoli": [
+      "Poi *rimbalzano*",
+      "sul fondo della goccia,",
+      "e tornano verso di te."
+     ],
+     "immagini": [
+      {
+       "evento": "batte",
+       "parola": "rimbalzano",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F7",
+     "testo": "Ma da ogni goccia, ai tuoi occhi arriva un colore solo.",
+     "sottotitoli": [
+      "Ma da ogni goccia,",
+      "ai tuoi occhi arriva",
+      "un colore *solo*."
+     ],
+     "immagini": [
+      {
+       "evento": "apre",
+       "parola": "solo",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F8",
+     "testo": "Dalle gocce più in alto arriva il rosso, da quelle più in basso il viola.",
+     "sottotitoli": [
+      "Dalle gocce più in alto",
+      "arriva il *rosso*,",
+      "da quelle",
+      "più in basso il *viola*."
+     ],
+     "immagini": []
+    },
+    {
+     "id": "F9",
+     "testo": "Il rosso torna sempre con lo stesso angolo: circa 42 gradi.",
+     "sottotitoli": [
+      "Il rosso torna sempre",
+      "con lo stesso *angolo*:",
+      "circa *42* gradi."
+     ],
+     "immagini": [
+      {
+       "evento": "apre",
+       "parola": "42",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F10",
+     "testo": "Tutte le gocce a quell'angolo formano un cerchio.",
+     "sottotitoli": [
+      "Tutte le gocce",
+      "a quell'angolo",
+      "formano un *cerchio*."
+     ],
+     "immagini": [
+      {
+       "evento": "attraversa",
+       "parola": "cerchio",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F11",
+     "testo": "Da terra ne vedi solo un arco, perché il suolo nasconde il resto.",
+     "sottotitoli": [
+      "Da terra ne vedi",
+      "solo un *arco*,",
+      "perché il *suolo*",
+      "nasconde il resto."
+     ],
+     "immagini": []
+    },
+    {
+     "id": "F12",
+     "testo": "Dall'aereo, invece, a volte si vede intero.",
+     "sottotitoli": [
+      "Dall'aereo, invece,",
+      "a volte si vede *intero*."
+     ],
+     "immagini": [
+      {
+       "evento": "attraversa",
+       "parola": "intero",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F13",
+     "testo": "E chi ti sta accanto vede un altro arcobaleno, fatto da altre gocce.",
+     "sottotitoli": [
+      "E chi ti sta",
+      "accanto vede",
+      "un *altro* arcobaleno,",
+      "fatto da *altre* gocce."
+     ],
+     "immagini": []
+    },
+    {
+     "id": "F14",
+     "testo": "Quindi, se piove e c'è il sole, gira le spalle alla luce.",
+     "sottotitoli": [
+      "Quindi, se piove",
+      "e c'è il sole, gira",
+      "le *spalle* alla luce."
+     ],
+     "immagini": [
+      {
+       "evento": "apre",
+       "parola": "gira",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "aspetto": {}
+}
