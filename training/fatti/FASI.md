@@ -41,8 +41,8 @@ Nel dubbio, no. Un errore della fonte conta come errore. Le prime due righe pesa
 Riletti con questo metro i miei 16: ne restano 7 (timpani, stelle lente, muco, Atacama, cenere, brezza, carne). Con i 5 della T4, tolto il doppione sulla carne: 11 su 300.
 `metro.py` controlla da solo i punti 1 e 4: sui copioni gia' letti segna 31 dei 53 bocciati e 5 degli 11 buoni, che vengono riscritti, non buttati.
 
-## IN PAUSA dal 30/12: si riprende solo dopo la consegna dell'app
-Deciso dall'utente. Produzione e maestro fermati; nessun addestramento e' partito.
+## Punto della situazione e come si riparte (30/12, ore 02 UTC)
+Produzione fermata per pochi minuti per un malinteso e poi ripresa dal punto salvato; nessun addestramento e' partito. La tabella e' di quel momento.
 
 **Dove siamo** (passo 1: Riparatore e Controllore; un lettore solo, non alla cieca)
 
