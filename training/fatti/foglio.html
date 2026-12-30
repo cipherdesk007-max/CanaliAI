@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lettura delle correzioni</title>
+<meta name="claude:search" content="Foglio da telefono per giudicare correzioni di frasi. Si legge un passo della fonte e una o due correzioni, e si sceglie quale dice solo quello che dice la fonte. Un caso per volta, con pulsanti grandi e una riga finale da copiare.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef6f1);--soft:light-dark(#eafaf2,#10261b);--line:light-dark(#b9d9c9,#2d4a3b);--go:light-dark(#007a49,#3ddc97);--on:light-dark(#fff,#07130d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+h1{font-size:32px;line-height:1.1;margin:16px 0}h2{font-size:21px;line-height:1.25;margin:12px 0}h3{font-size:14px;margin:16px 0 4px}p{margin:0 0 10px}
+.fonte{background:var(--soft);padding:12px 14px;border-radius:10px}.c{border:1px solid var(--line);padding:12px 14px;border-radius:10px;margin-bottom:10px}
+button{font-family:inherit;font-weight:600;font-size:17px;line-height:1.2;min-height:52px;width:100%;border:1.5px solid var(--go);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;padding:8px}
+button.si,button.on{background:var(--go);color:var(--on)}button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}button:disabled{opacity:.35}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.nav{margin-top:22px}.nav button{border-color:var(--line)}
+progress{width:100%;height:8px;accent-color:var(--go)}#riga{font:16px/1.4 monospace;overflow-wrap:anywhere;user-select:all}
+</style></head><body><main id="m"></main>
+<script>{
+const D=/*DATI*/null,N=D.casi.length,K='foglio-'+D.id,m=document.getElementById('m');
+let v=Array(N).fill(''),i=-1;try{const s=JSON.parse(localStorage.getItem(K));if(Array.isArray(s)&&s.length===N)v=s}catch(e){}
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const bt=(id,x,f,c)=>{const b=el('button',x,c);b.id=id;b.onclick=f;return b};
+const vai=n=>{i=n;draw();scrollTo(0,0)};
+const box=(c,...k)=>{const d=el('div',null,c);d.append(...k);return d};
+function draw(){m.replaceChildren();
+ if(i<0){const f=v.filter(Boolean).length;m.append(el('h1','Quale correzione è giusta?'),
+  el('p','Per ogni caso leggi il passo della fonte e poi le correzioni della frase sbagliata.'),
+  el('p','Una correzione è giusta se dice solo quello che dice la fonte, anche con altre parole. Se aggiunge, cambia o dà per certo qualcosa che la fonte non dice, è sbagliata.'),
+  el('p','Conta solo la fonte, non quello che sai tu. Lo stile non conta. Non parlarne con l’altro lettore prima di aver finito.'),
+  el('p',N+' casi. Puoi fermarti e riprendere da qui, su questo telefono.'),
+  bt('via',f?'Riprendi':'Comincia',()=>{const n=v.indexOf('');vai(n<0?N:n)},'si'));return}
+ if(i>=N){const manca=v.indexOf('');
+  if(manca>=0){m.append(el('h1','Manca ancora qualcosa'),bt('manca','Vai al caso '+(manca+1),()=>vai(manca),'si'));return}
+  const r=D.id+':'+v.join(''),q=el('p',r);q.id='riga';const b=bt('copia','Copia la riga',async()=>{try{await navigator.clipboard.writeText(r);b.textContent='Copiata'}catch(e){b.textContent='Tieni premuto sulla riga e copiala'}},'si');
+  m.append(el('h1','Finito, grazie'),el('p','Copia questa riga e mandala così com’è.'),box('fonte',q),el('p'),b,box('nav',bt('rivedi','Rivedi i casi',()=>vai(0))));return}
+ const c=D.casi[i],p=el('progress');p.max=N;p.value=v.filter(Boolean).length;p.setAttribute('aria-label','Casi fatti');
+ m.append(el('p','Caso '+(i+1)+' di '+N),p,el('h2',c.t),el('h3','Frase sbagliata, da correggere'),el('p',c.p),el('h3','Che cosa dice la fonte'),box('fonte',document.createTextNode(c.f)));
+ c.c.forEach((x,n)=>m.append(el('h3',c.c.length>1?'Correzione '+'AB'[n]:'Correzione'),box('c',document.createTextNode(x))));
+ const S=c.c.length>1?[['A','Solo A'],['B','Solo B'],['2','Tutte e due'],['0','Nessuna']]:[['A','È giusta'],['0','È sbagliata']];
+ m.append(el('h3',c.c.length>1?'Quale è giusta?':'È giusta?'),box('g',...S.map(([k,x])=>{const b=bt('s'+k,x,()=>{v[i]=k;try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}vai(i+1)},v[i]===k?'on':'');b.setAttribute('aria-pressed',v[i]===k);return b})));
+ const a=bt('dietro','Indietro',()=>vai(i-1)),z=bt('avanti','Avanti',()=>vai(i+1));z.disabled=!v[i];m.append(box('g nav',a,z))}
+draw()}</script></body></html>
