@@ -41,22 +41,26 @@ Nel dubbio, no. Un errore della fonte conta come errore. Le prime due righe pesa
 Riletti con questo metro i miei 16: ne restano 7 (timpani, stelle lente, muco, Atacama, cenere, brezza, carne). Con i 5 della T4, tolto il doppione sulla carne: 11 su 300.
 `metro.py` controlla da solo i punti 1 e 4: sui copioni gia' letti segna 31 dei 53 bocciati e 5 degli 11 buoni, che vengono riscritti, non buttati.
 
-## Punto della situazione e come si riparte (30/12, ore 02 UTC)
-Produzione fermata per pochi minuti per un malinteso e poi ripresa dal punto salvato; nessun addestramento e' partito. La tabella e' di quel momento.
+## FERMO, 30 dicembre, per decisione dell'utente
+Decisione riferita dalla sessione principale alle 04:43 UTC: ci si ferma sull'app e quindi anche sulla 2.0 per il telefono (arriva un Mac nuovo, con un'AI piu' grande). Maestro e produzione spenti; nessun addestramento e' mai partito per il primo passo. **Non si riavvia niente senza un nuovo ordine.**
 
 **Dove siamo** (passo 1: Riparatore e Controllore; un lettore solo, non alla cieca)
 
 | | approvati | scartati | da leggere | validi dopo i controlli | servono |
 |---|---|---|---|---|---|
-| Riparatore | 26 | 8 | 7 | 25 | 100 |
-| Controllore, false | 91 | 54 | 28 | 74 | 120 |
-| Controllore, vere | 89 | 17 | 139 | 59 | 80 |
+| Riparatore | 52 | 16 | 7 | 51 | 100 |
+| Controllore, false | 172 | 109 | 44 | 154 | 120 |
+| Controllore, vere | 368 | 34 | 55 | 316 | 80 |
 
-"Validi dopo i controlli" e' contato sugli approvati, PRIMA del confronto sul senso con le domande d'esame, che manca per 87 temi su 101. Temi passati al maestro per questo: 129 su 493. Con quelli rimasti stimo circa 110 riparazioni buone in circa 10 ore su questa macchina: possono non bastare.
+"Validi dopo i controlli" e' contato sugli approvati, PRIMA del confronto sul senso con le domande d'esame, che manca per 192 temi su 211: puo' ancora scendere. Temi passati al maestro: 266 su 493. Per gli altri 227 servono circa 4 ore e mezza su una macchina come questa (72 secondi a tema); le riparazioni arriverebbero intorno a 100, al limite: possono non bastare.
+
+**Da decidere prima di addestrare**: le vere sono il doppio delle false; usarle tutte puo' spingere il Controllore ad approvare troppo. `monta` oggi le mette tutte: va limitato il loro numero (non ancora scritto).
+
+**Se il modello cambia** (AI piu' grande sul Mac): misurare prima gli errori della base nuova. Riparatore e Controllore sono stati scelti perche' li' sbagliava la 4B; un modello piu' grande puo' sbagliare altrove.
 
 **Che cosa e' salvato qui**: `dati/v2/locale/` (tutti i temi e gli esempi grezzi), `dati/v2/passo1/letti.json` (le letture), `dati/v2/grezzi/`. **Fuori dal progetto**, da rifare se la macchina sparisce: il maestro (GGUF, 13,7 GB, indirizzo e impronta in `colab.py`), llama.cpp (versione in `colab.py`), Wikipedia italiana (indirizzo in `colab.py`), le richieste dell'esame da 280 in un file di testo, una per riga (le ha la sessione dell'esame; non vanno messe qui).
 
-**Come si riparte**
+**Come si riparte** (solo dopo un nuovo ordine)
 1. `mkdir -p $CART`, poi copiare li' `dati/v2/grezzi/*` e dopo `dati/v2/locale/*`; `quesiti_locali.json` va chiamato `quesiti.json`.
 2. Accendere il maestro (`dati/v2/locale/avvia_maestro.sh`, percorsi da adattare), aspettare che `/health` risponda.
 3. `ORE=11 RIP=120 python filone.py 8101 passi`: riprende dai temi non fatti.
@@ -67,7 +71,7 @@ Produzione fermata per pochi minuti per un malinteso e poi ripresa dal punto sal
 ## Primo passo della 2.0: solo Riparatore e Controllore (scritto il 29/12, prima dei dati e dell'addestramento)
 Perche' solo questi due: sono gli unici passi dell'uso dell'app dove la base sbaglia abbastanza da poter dimostrare un miglioramento (Riparatore 28 su 41, Controllore 77 su 86). Chat e porta non entrano: niente da dimostrare, e i casi delicati si tengono nel codice dell'app.
 - **Dati**: Riparatore 100, Controllore 120 false e 80 vere, un decimo da parte su domande diverse. Tutti dal maestro aperto; via le false assurde. Prima di addestrare si leggono TUTTE le riparazioni e almeno 50 righe del Controllore: al massimo 2 errori su 50.
-- **I dati hanno un solo lettore, non alla cieca** (30/12): lette finora 26 riparazioni buone e 8 scartate, 91 frasi false buone e 54 scartate, 89 vere buone e 17 scartate. **La seconda lettura alla cieca manca**: il tentativo del 30/12 e' stato fermato dai controlli di sicurezza prima di dare un giudizio e non e' stato ripetuto. L'utente ha dato l'ok all'addestramento il 30/12 (riferito dalla sessione principale): si monta e si addestra solo alle soglie scritte sopra, contate DOPO i controlli. `passo1.py monta` si rifiuta sotto le soglie, con esempi non letti o con temi non confrontati con le domande d'esame; toglie anche i motivi tagliati a meta', le frasi vere ricopiate dalla fonte e chi somiglia a un esame, compreso quello da 280. Prova del 30/12: 156 esempi, 0 trovati contro 1372 domande.
+- **I dati hanno un solo lettore, non alla cieca** (30/12): lette finora 52 riparazioni buone e 16 scartate, 172 frasi false buone e 109 scartate, 368 vere buone e 34 scartate. **La seconda lettura alla cieca manca**: il tentativo del 30/12 e' stato fermato dai controlli di sicurezza prima di dare un giudizio e non e' stato ripetuto. L'utente ha dato l'ok all'addestramento il 30/12 (riferito dalla sessione principale): si monta e si addestra solo alle soglie scritte sopra, contate DOPO i controlli. `passo1.py monta` si rifiuta sotto le soglie, con esempi non letti o con temi non confrontati con le domande d'esame; toglie anche i motivi tagliati a meta', le frasi vere ricopiate dalla fonte e chi somiglia a un esame, compreso quello da 280. Prova del 30/12: 156 esempi, 0 trovati contro 1372 domande.
 - **Esame**: P6b, gia' congelato. **Esce solo se** il Riparatore migliora per tutti e due i lettori alla cieca (p < 0,05), il Controllore non approva piu' false della base e approva al massimo 2 vere in meno, gli altri criteri "non peggio" di P6 reggono, e l'esame da 280 non si perde. Altrimenti resta l'AI di oggi e si scrive com'e' andata.
 - **Probabilita' di dimostrarlo**, simulata, un lettore solo: se corregge il 60% degli errori della base e ne guasta il 2%, 71%; se ne corregge il 40%, 28%.
 - Chi fa i dati ha letto le risposte della base su P6b il 29/12: nessun caso di quell'esame puo' entrare o ispirare i dati.
