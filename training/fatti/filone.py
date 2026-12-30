@@ -6,6 +6,7 @@ import dati_v2 as D, fonti_scelte as FS, metro
 if not os.path.isdir(D.M.CART): os.makedirs(D.M.CART)
 M, N, K, p1, G, S, SI = D.M, D.N, D.K, D.p1, D.G, D.S, D.SI_; ask, J, W, kw = M.ask, M.J, M.W, D.kw; CART = M.CART
 META = dict(autore=300, spiegatore=150, autore_bis=100, controllore_no=120, controllore_si=80, riparatore=100, porta_si=40, porta_no=40, chat=120)
+META['riparatore'] = int(os.environ.get('RIP', 100))   # prodotte: alla lettura ne resta il 76%, per averne 100 buone ne servono circa 135
 if os.environ.get('COLAB'): META['autore'] = 520   # accettati dai controlli: alla lettura uno per uno ne resta circa la meta'
 fine = time.time() + 3600 * float(os.environ.get('ORE', 99)); LUC = threading.Lock()
 def leggi(n):
