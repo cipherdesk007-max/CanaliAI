@@ -28,11 +28,11 @@ window.__video_tavola = (K) => {
   const P = (px, py, x = 540, y = FY, w = FW) => [x + ((px - X0) * w) / 1218, y + ((py - B0) * w) / 1218];
 
   // F1: due pentole, due temperature
-  const S1 = (t) => { cucina(1.08, 0, -40); const c = K.c, k = molla(t, T.questa), a = curva([[0.1, 0.12], [T.cento + 0.2, 0.62]])(t), b = curva([[T.questa, 0.12], [T.cv + 0.2, 0.92]])(t), Y = 1500;
+  const S1 = (t) => { cucina(1.08, 0, -40); const c = K.c, k = molla(t, T.questa), a = curva([[0.1, 0.56], [T.cento + 0.1, 0.62]])(t), b = curva([[T.questa, 0.12], [T.cv + 0.2, 0.92]])(t), Y = 1500;
     const D = ss(T.questa - 0.35, T.questa + 0.25, t), x1 = mix(540, 282, D), w1 = mix(620, 480, D), q = w1 / 1353, cx1 = x1 + 29 * q, cy1 = Y + 10 - 609 * q;
     fornello(t, x1, Y, w1 * 0.875, 1); fiamme(t, x1, Y + 14, w1 * 0.875, 0.8); K.img('tegame', x1, Y + 10, w1, { ay: 1 }); for (let i = 0; i < 18; i++) { const f = (t * 0.9 + rnd(i)) % 1, a = rnd(i, 1) * 6.28, r = Math.sqrt(rnd(i, 2)); K.bolla(cx1 + Math.cos(a) * 400 * q * r, cy1 + Math.sin(a) * 140 * q * r - 14 * f, 52 * q * Math.sin(Math.PI * f), 0.9); } K.getto(t, cx1, cy1 - 20, 14, -330, { n: 20, v: 0.5, r0: 40, r1: 100, o: 0.42, sp: 0.4 });
     K.con(D, () => { fornello(t, 798, Y, 420, 1); fiamme(t, 798, Y + 14, 420, 0.8); pentola(t, 798, Y + 6, 520 * mix(0.9, 1, Math.min(1, k)), {}); });
-    K.termometro(x1, mix(940, 990, D), 330, a, gradi(mix(20, 100, cl((a - 0.12) / 0.5))), molla(t, 0.02)); K.termometro(798, 990, 330, b, gradi(mix(20, 120, cl((b - 0.12) / 0.8))), k, { col: '#ff5a12' }); };
+    K.termometro(x1, mix(940, 990, D), 330, a, gradi(mix(90, 100, cl((a - 0.56) / 0.06))), molla(t, 0.02)); K.termometro(798, 990, 330, b, gradi(mix(20, 120, cl((b - 0.12) / 0.8))), k, { col: '#ff5a12' }); };
   // F2-F9: la pentola grande, camera che si avvicina
   const S2 = (t) => {
     const su = curva([[T.cop, 0], [T.cop + 0.7, 330], [I(4) - 0.1, 330], [I(4) + 0.55, 0]])(t), lat = curva([[I(3) - 0.15, 0], [I(3) + 0.35, 330], [I(4) - 0.35, 330], [I(4) + 0.2, 0]])(t), gira = lat / 330 * 0.42, anello = ss(T.cop, T.cop + 0.3, t) * (1 - ss(I(3) - 0.2, I(3) + 0.1, t)), taglio = ss(I(3) - 0.1, I(3) + 0.35, t);

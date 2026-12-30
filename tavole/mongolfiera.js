@@ -72,9 +72,9 @@ window.__video_tavola = (K) => {
     c.save(); c.translate(540, 1015 + dy); c.scale(z, z * 0.92); K.img('teloblu', 0, -975 * S, 972 * S, { ax: 488 / 972, ay: 0 }); c.restore();
     c.fillStyle = '#4a2c12'; c.beginPath(); c.ellipse(540, B + 14, W * 0.47, 26, 0, 0, 7); c.fill();
     // salgono a bordo: un saltello dentro la cesta; quello che sta sotto il bordo lo copre la cesta
-    const salta = (n, x, w, da, dal, alto, ay) => { const u = cl((t - da) / 0.75), X = mix(dal, x, ss(0, 1, u)), arco = Math.sin(Math.PI * Math.min(1, u)) * 190, giu = mix(250, 0, ss(0, 0.8, u)), Y = B + alto + giu - arco + (u >= 1 ? 5 * Math.sin(t * 3 + x) : 0); if (t < da - 0.02) return; K.img(n, X, Y, w, { ay, r: 0.14 * Math.sin(Math.PI * u) * (dal < x ? 1 : -1) }); };
+    const salta = (n, x, w, da, dal, alto, ay) => { const u = cl((t - da) / 0.75), X = mix(dal, x, ss(0, 0.66, u)), su = -alto - 128, Y = B + alto + curva([[0, 250], [0.42, su], [0.66, su], [1, 0]])(u) + (u >= 1 ? 5 * Math.sin(t * 3 + x) : 0); if (t < da - 0.02) return; K.img(n, X, Y, w, { ay, r: 0.14 * Math.sin(Math.PI * u) * (dal < x ? 1 : -1) }); };
     const chi = [['pecora', 580, 400, T.pec, 1380, 118, 0.62], ['anatra', 372, 250, T.ana, -260, 22, 0.62], ['gallo', 738, 270, T.gal, 1340, 22, 0.66]];
-    c.save(); for (const q of chi) { const u = cl((t - q[3]) / 0.75); c.save(); if (u > 0.55) { c.beginPath(); c.rect(-400, 0, 1900, B + 190); c.clip(); } salta(...q); c.restore(); } c.restore();
+    c.save(); for (const q of chi) { const u = cl((t - q[3]) / 0.75); c.save(); if (u > 0.66) { c.beginPath(); c.rect(-400, 0, 1900, B + 190); c.clip(); } salta(...q); c.restore(); } c.restore();
     K.img('cestas', 540, B, W, { ay: 0.02 });
     EL(t, '1783', 540, 1770, null, null, par(11, '1783') - 0.1, I(12), { col: '#8a4a12', g: 84 }); };
   const S7 = (t) => { const c = K.c, u = t - I(13); cielo(t, 10, 10, 1.3); K.c.fillStyle = 'rgba(20,110,210,.30)'; c.fillRect(0, 0, 1080, 1920); nuvole(-14 * t, 0, 0.5);
