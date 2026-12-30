@@ -218,6 +218,7 @@ def doppioni(solo=None):
     """Su tutti i temi che lasciano esempi. Si lancia prima di montare; monta si rifiuta se ne manca uno."""
     X = solo or [k for k, r in leggi('temi').items() if r.get('catena_ok') or r.get('falsi') or r.get('buone')]
     for n, L in enumerate(elenco_esami()): corri(f'doppioni{n}', [(q, q) for q in X], lambda q: dict(come=stessa_domanda(q, L)))
+def doppioni_passo1(): doppioni(json.load(open(f'{CART}/passo1_temi.json')))   # i temi del primo passo, scritti da passo1.py temi
 def uguali_esami():
     out = {}; N_ = [leggi(f'doppioni{n}') for n in range(len(elenco_esami()))]
     for k, r in leggi('temi').items():
