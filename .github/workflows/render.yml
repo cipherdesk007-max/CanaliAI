@@ -2,7 +2,7 @@
 name: Render a pezzi
 on:
   push:
-    branches: ["figure/video-render"]
+    branches: ["figure/video-render-1"]
 concurrency: {group: "render-${{ github.sha }}", cancel-in-progress: true}
 permissions:
   contents: read
