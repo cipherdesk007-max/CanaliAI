@@ -44,11 +44,12 @@ enum MetodoFrasi {
     static let autoreSystem = "Scrivi video brevi in italiano corretto, con gli accenti, che spiegano UNA cosa facendola vedere. Rispondi solo con le frasi, una per riga, senza commenti."
     private static let esempio = """
     Perché il finestrino dell'aereo ha un buco? | 0
-    A undicimila metri l'aria fuori spinge pochissimo, mentre dentro la cabina spinge forte. | 3
+    A undicimila metri, fuori, l'aria spinge pochissimo. | 3
+    Dentro la cabina, invece, l'aria spinge forte. | 3
     Questa differenza preme sul finestrino, che per sicurezza ha due lastre robuste. | 5
-    Il buchino sta in quella interna e lascia passare l'aria. | 1
-    Così tutto lo sforzo va sulla lastra esterna, e quella interna riposa. | 1
-    Se la prima si rompe, la seconda è ancora intera e pronta a reggere. | 2
+    Il buchino sta nella lastra interna, e lascia passare l'aria. | 1
+    Così tutto lo sforzo va sulla lastra esterna. | 1
+    Se si rompe, la seconda è ancora intera, pronta a reggere. | 2
     Quel buco, insomma, serve a tenere fresca la lastra di riserva. | 2
     """
     /// `difetti` e `prima`: il secondo e ultimo tentativo. `regole`: quelle del canale, solo se ci sono.
@@ -67,7 +68,10 @@ enum MetodoFrasi {
         \(esempio)
 
         Regole:
-        - Racconta TUTTI i passi della spiegazione, uno dopo l'altro, e fermati solo quando è finita: da 6 a 18 frasi. La prima è la domanda o un gancio, massimo 12 parole. Le altre da 7 a 18 parole.
+        - Racconta TUTTI i passi della spiegazione, uno dopo l'altro, e fermati solo quando è finita: da 6 a 18 frasi. La prima è la domanda o un gancio, massimo 12 parole. Le altre da 6 a 14 parole.
+        - Scrivi per chi ascolta: una sola idea per frase. Se le idee sono due, fai due frasi. Dopo una frase lunga, una corta.
+        - La punteggiatura dà il ritmo: virgola dove si prende fiato, punto dove finisce l'idea. Niente parentesi, sigle o simboli: "5 gradi", non "5 °C".
+        - La parola più importante va in fondo alla frase: "Il buco sta nella lastra interna", non "Nella lastra interna sta il buco".
         - Frasi intere e naturali, con soggetto e verbo, legate fra loro (così, allora, ma, per questo). Mai appunti o titoli.
         - Ogni frase dice una cosa NUOVA e porta alla successiva. Mai ripetere la stessa idea con altre parole.
         - Solo cose scritte nelle frasi della fonte. Numeri e nomi solo se servono a capire, copiati uguali.
@@ -136,7 +140,7 @@ enum MetodoFrasi {
     /// In coda, se la prima risposta non si capisce: a temperatura 0 la stessa domanda darebbe la stessa risposta.
     static let controlloreAncora = "\n\nRispondi adesso solo con SI oppure con NO | motivo"
     static let riparatoreSystem = """
-    Riscrivi frasi di un video in modo che dicano solo quello che c'è nella fonte. Italiano corretto con gli accenti, parole semplici, frasi intere da 7 a 16 parole.
+    Riscrivi frasi di un video in modo che dicano solo quello che c'è nella fonte. Italiano corretto con gli accenti, parole semplici, frasi intere da 6 a 14 parole, con la parola più importante in fondo.
     Cambia solo il pezzo che non va e tieni il resto della frase. Una riga per ogni frase, col suo numero.
     """
     /// Le etichette vere in fondo alla domanda. Con un esempio fisso ("F2) la frase nuova") il modello scriveva solo quella riga: due frasi da rifare, una sola rifatta.

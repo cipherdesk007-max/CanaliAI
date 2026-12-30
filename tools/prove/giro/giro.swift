@@ -75,10 +75,22 @@ func provaRiferimento() {
     struct Tutto: Codable { var temi: [Tema], sistemi: [String], stesse: [[Misto]], premesse: [[String?]] }
     let R = try! JSONDecoder().decode(Tutto.self, from: file("frasi.json"))
     // le sole righe cambiate dal riferimento misurato (28 dicembre): la lunghezza la decide la spiegazione
+    let orecchio = """
+    - Scrivi per chi ascolta: una sola idea per frase. Se le idee sono due, fai due frasi. Dopo una frase lunga, una corta.
+    - La punteggiatura dà il ritmo: virgola dove si prende fiato, punto dove finisce l'idea. Niente parentesi, sigle o simboli: "5 gradi", non "5 °C".
+    - La parola più importante va in fondo alla frase: "Il buco sta nella lastra interna", non "Nella lastra interna sta il buco".
+
+    """
     func oggi(_ s: String) -> String {
         s.replacingOccurrences(of: "da 3 a 5 passi, ognuno causa del successivo, dall'inizio alla risposta.", with: "tutti i passi che servono, da 3 a 9, ognuno causa del successivo, dall'inizio alla risposta, senza saltarne.")
             .replacingOccurrences(of: "- Da 6 a 8 frasi. La prima", with: "- Racconta TUTTI i passi della spiegazione, uno dopo l'altro, e fermati solo quando è finita: da 6 a 18 frasi. La prima")
             .replacingOccurrences(of: "devono essere 6-8", with: "devono essere da 6 a 18")
+            // e il testo per chi ascolta (29 dicembre): frasi piu' corte, una idea per frase, la parola importante in fondo. L'esempio dice gli stessi fatti
+            .replacingOccurrences(of: "A undicimila metri l'aria fuori spinge pochissimo, mentre dentro la cabina spinge forte. | 3", with: "A undicimila metri, fuori, l'aria spinge pochissimo. | 3\nDentro la cabina, invece, l'aria spinge forte. | 3")
+            .replacingOccurrences(of: "Il buchino sta in quella interna e lascia passare", with: "Il buchino sta nella lastra interna, e lascia passare")
+            .replacingOccurrences(of: "va sulla lastra esterna, e quella interna riposa.", with: "va sulla lastra esterna.")
+            .replacingOccurrences(of: "Se la prima si rompe, la seconda è ancora intera e pronta a reggere.", with: "Se si rompe, la seconda è ancora intera, pronta a reggere.")
+            .replacingOccurrences(of: "Le altre da 7 a 18 parole.\n", with: "Le altre da 6 a 14 parole.\n" + orecchio)
     }
     ok("riferimento: testi di sistema", R.sistemi == [MetodoFrasi.spiegatoreSystem, MetodoFrasi.autoreSystem, MetodoFrasi.portaSystem])
     ok("riferimento: parametri", MetodoFrasi.spiegatore == .init(tetto: 560, temperatura: 0.3, topP: 0.8, topK: 20) && MetodoFrasi.autore == .init(tetto: 900, temperatura: 0.5, topP: 0.8, topK: 20))
@@ -100,8 +112,30 @@ func provaRiferimento() {
     for p in R.premesse { ok("riferimento: premessa", Porta.premessa(p[0]!) == p[1], "\(p[0]!) -> \(Porta.premessa(p[0]!) ?? "nil")") }
 }
 
+/// Il testo per chi ascolta: si dice al modello, ma non costa mai un fatto.
+func provaOrecchio() async {
+    func righe(_ t: String) -> [Frasi.Riga] { Frasi.leggi(t, fonti: 6) }
+    let lunga = "La lastra che tocca il passeggero protegge le altre dai graffi, e quella di fuori regge la spinta dell'aria.", parentesi = "Il buco nella lastra di mezzo (quella interna) lascia passare l'aria."
+    ok("orecchio: frasi corte senza difetti", Frasi.perOrecchio(righe(frasiBuone)).isEmpty, "\(Frasi.perOrecchio(righe(frasiBuone)))")
+    let d = Frasi.perOrecchio(righe("Perché? No? | 0\n\(lunga) | 2\n\(parentesi) | 4"))
+    ok("orecchio: lunga e parentesi", d.count == 2 && d[0].contains("19 parole") && d[1].contains("parentesi"), "\(d)")
+    let q0 = Frasi.perOrecchio(righe("Perché? No? | 0\nQuando la differenza supera la rigidità dell'aria. | 2\nQuando il vetro si rompe, regge l'altro. | 3\nSe il vetro si rompe? | 3\nL'altro regge quando il primo si rompe. | 3"))
+    ok("orecchio: \"Quando...\" lasciato a meta'", q0.count == 1 && q0[0].contains("ci vuole la virgola"), "\(q0)")
+    // l'esempio dato al modello deve passare gli stessi controlli che si fanno a lui
+    let p = MetodoFrasi.racconta("D?", ["a"], catena: ""), e = righe(p.components(separatedBy: "altro argomento:\n")[1].components(separatedBy: "\n\nRegole")[0])
+    let q = Frasi.difettiInPiu(e, domanda: e[0].testo, risposta: e.last!.testo, ignote: [])
+    ok("orecchio: l'esempio segue le regole", e.count == 8 && Frasi.perOrecchio(e).isEmpty && q.detti.isEmpty && e.dropFirst().allSatisfy { $0.testo.count > 0 && Frasi.parole($0.testo) >= 6 }, "\(q.detti) \(e.map { Frasi.parole($0.testo) })")
+    // a pari fatti vince la piu' facile da ascoltare; con un fatto sbagliato in piu' perde anche se e' corta
+    let A = righe(frasiBuone + "\n\(lunga) | 2"), B = righe(frasiBuone), zero = ([String](), Set<Int>())
+    ok("orecchio: a pari fatti la piu' corta", Frasi.scelta([(A, zero), (B, zero)]) == B && Frasi.scelta([(B, zero), (A, zero)]) == B)
+    ok("orecchio: mai al posto di un fatto", Frasi.scelta([(A, zero), (B, (["la spiegazione non e' finita"], []))]) == A)
+    let riga = "La lastra che tocca il passeggero protegge le altre dai graffi. | 2", (_, f) = await prova(["Autore": [frasiBuone.replacingOccurrences(of: riga, with: lunga + " | 2"), frasiBuone]]), u = await f.ultima("Autore")
+    ok("orecchio: una frase lunga chiede il secondo tentativo", u.contains("dividila in due senza perdere niente"), String(u.suffix(300)))
+}
+
 func provaGiro() async {
     provaRiferimento()
+    await provaOrecchio()
     // 1. tutto buono: niente seconda stesura, niente Notaio, e il modello non sceglie immagini se il codice sa gia' quale
     let (r, f) = await prova(["Autore": [frasiBuone]])
     let l = try? r.get(), s = l?.scena

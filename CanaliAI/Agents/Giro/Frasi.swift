@@ -47,7 +47,7 @@ enum Frasi {
 
     /// Il tentativo con meno difetti, senza le frasi bocciate e mai riempito. nil = restano meno di quattro frasi buone.
     static func scelta(_ tentativi: [(righe: [Riga], difetti: Difetti)]) -> [Riga]? {
-        func voto(_ t: (righe: [Riga], difetti: Difetti)) -> (Int, Int) { (t.difetti.cattive.count + (t.righe.count < 5 ? 9 : 0), t.difetti.detti.count) }
+        func voto(_ t: (righe: [Riga], difetti: Difetti)) -> (Int, Int, Int) { (t.difetti.cattive.count + (t.righe.count < 5 ? 9 : 0), t.difetti.detti.count, perOrecchio(t.righe).count) }
         guard var m = tentativi.first else { return nil }
         for t in tentativi.dropFirst() where voto(t) < voto(m) { m = t }
         var out: [Riga] = [], tagliata = false
@@ -56,6 +56,18 @@ enum Frasi {
             out.append(tagliata && !out.isEmpty ? Riga(testo: sciolta(r.testo), fonti: r.fonti) : r); tagliata = false
         }
         return out.count >= 4 ? out : nil
+    }
+
+    /// Difetti per chi ascolta: si dicono al modello, ma fra due tentativi pesano solo a parita' di fatti. Mai una frase tolta per questo.
+    static let paroleOrecchio = 14
+    static func perOrecchio(_ F: [Riga]) -> [String] {
+        F.dropFirst().compactMap { r in
+            let n = parole(r.testo)
+            if n > paroleOrecchio { return "frase lunga da dire a voce (\(n) parole), dividila in due senza perdere niente: \"\(r.testo)\"" }
+            // "Quando la differenza supera la rigidita' dell'aria." e punto: manca il resto, o la virgola che lo divide
+            if !r.testo.hasSuffix("?"), !r.testo.contains(","), r.testo.range(of: #"^(?:Quando|Se|Mentre|Poiché|Siccome|Sebbene|Anche se|Appena|Dopo che|Prima che)\b"#, options: .regularExpression) != nil { return "dopo la prima parte ci vuole la virgola, e poi che cosa succede: \"\(r.testo)\"" }
+            return r.testo.contains(where: "()[]{}".contains) ? "niente parentesi, a voce non si sentono: \"\(r.testo)\"" : nil
+        }
     }
 
     // MARK: controlli in piu' (dopo la prova P1b: i difetti che restavano)

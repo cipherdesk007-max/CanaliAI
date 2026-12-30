@@ -196,9 +196,10 @@ struct Giro: Sendable {
         let raw = try await chiedi("Autore", MetodoFrasi.autoreSystem, MetodoFrasi.racconta(domanda, fonti, catena: l.catena ?? "", regole: regole), MetodoFrasi.autore)
         var tentativi = [await leggi(raw, l)]
         await log("Autore", raw)
-        if !tentativi[0].difetti.detti.isEmpty {
-            await log("Autore", "da rifare: " + tentativi[0].difetti.detti.joined(separator: "; "))
-            let due = try await chiedi("Autore", MetodoFrasi.autoreSystem, MetodoFrasi.racconta(domanda, fonti, catena: l.catena ?? "", difetti: tentativi[0].difetti.detti, prima: raw, regole: regole), MetodoFrasi.autore)
+        let daDire = tentativi[0].difetti.detti + Frasi.perOrecchio(tentativi[0].righe)
+        if !daDire.isEmpty {
+            await log("Autore", "da rifare: " + daDire.joined(separator: "; "))
+            let due = try await chiedi("Autore", MetodoFrasi.autoreSystem, MetodoFrasi.racconta(domanda, fonti, catena: l.catena ?? "", difetti: daDire, prima: raw, regole: regole), MetodoFrasi.autore)
             tentativi.append(await leggi(due, l))
             await log("Autore", due)
             if let d = tentativi.last?.difetti.detti, !d.isEmpty { await log("Autore", "restano: " + d.joined(separator: "; ")) }
