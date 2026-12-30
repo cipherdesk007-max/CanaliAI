@@ -13,8 +13,8 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      max-parallel: 4
-      matrix: {che: ["aereo-7","pop-7","ghiaccio-7","posti-7","aereo-7926","pop-7926","ghiaccio-7926","posti-7926"]}
+      max-parallel: 6
+      matrix: {che: ["tavole-a-11","tavole-b-11","tavole-c-11","tavole-a-4021","tavole-b-4021","tavole-c-4021"]}
     name: ${{ matrix.che }}
     steps:
       - uses: actions/checkout@v4
