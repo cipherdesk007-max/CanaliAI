@@ -1,19 +1,20 @@
 # Figure e posti di tre Short, col disegnatore vero dell'app. Non pubblica niente: numeri e immagini (base64) nel registro.
-name: Disegni per tre video
+name: Disegni lotto 2
 on:
   push:
-    branches: ["figure/video-pronti"]
-concurrency: {group: "figure-video-${{ github.sha }}", cancel-in-progress: true}
+    branches: ["figure/video-lotto2"]
+concurrency: {group: "figure-lotto2-${{ github.sha }}", cancel-in-progress: true}
 permissions:
   contents: read
 defaults: {run: {working-directory: tools/figure-posti}}
 jobs:
   disegna:
     runs-on: macos-26
-    timeout-minutes: 100
+    timeout-minutes: 60
     strategy:
       fail-fast: false
-      matrix: {che: ["g"]}
+      max-parallel: 4
+      matrix: {che: ["aereo-7","pop-7","ghiaccio-7","posti-7","aereo-7926","pop-7926","ghiaccio-7926","posti-7926"]}
     name: ${{ matrix.che }}
     steps:
       - uses: actions/checkout@v4

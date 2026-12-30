@@ -1,52 +1,400 @@
 {
- "g": [
+ "aereo-7": [
   {
-   "nome": "sub",
+   "nome": "aereo",
    "largo": 512,
    "alto": 512,
    "seme": 7,
    "sagoma": true,
    "voci": [
     {
-     "id": "tim1",
-     "testo": "A single gray steel submarine, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left, suspended in empty space. Conning tower on top. The narrow tail carries two large red triangular fins, one standing up above the hull and one pointing down below it, and behind them one golden propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "jet1",
+     "testo": "A single white passenger jet airplane in flight, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left, suspended in empty space. White fuselage with a row of small round windows, bright orange tail fin and bright orange engine under the wing, wheels folded away Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
     },
     {
-     "id": "tim2",
-     "testo": "A single yellow submarine, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left, suspended in empty space. Conning tower on top. The narrow tail has a tall red vertical rudder fin and a wide red horizontal fin, like the tail of an airplane, and behind them one golden propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "jet2",
+     "testo": "A single white passenger jet airplane in flight, the entire object centered and fully visible with wide empty margin on every side, three-quarter front view from slightly above, both long wings fully spread and visible, suspended in empty space. White fuselage, light gray wings, one big orange engine under each wing, bright orange tail fin, wheels folded away Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
     },
     {
-     "id": "tim3",
-     "testo": "A single gray submarine shaped like a shark with a tail like an airplane, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left, suspended in empty space. Conning tower on top, big red upright tail fin, red horizontal tail wing, small golden propeller at the very end. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "jet3",
+     "testo": "A single white passenger jet airplane standing on its landing gear, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left. White fuselage with a row of small round windows, bright orange tail fin, orange engine under the wing, black wheels lowered under the nose and under the wing Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
     },
     {
-     "id": "tim4",
-     "testo": "A single light blue steel submarine, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left, suspended in empty space. Conning tower on top. On the tail four big orange fins arranged in a cross, clearly larger than the hull is thick, and behind them one golden propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "jet4",
+     "testo": "A single white passenger jet airplane, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the front, perfectly symmetrical, both long wings spread to the left and to the right, suspended in empty space. White round nose with cockpit windows, two big orange engines under the wings, orange tail fin Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "motore1",
+     "testo": "A single jet engine of an airliner, the entire object centered and fully visible with wide empty margin on every side, slight three-quarter view from the front. Big round orange nacelle, shiny steel ring at the intake, many dark metal fan blades with a pointed gray cone in the middle Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "motore2",
+     "testo": "A single jet engine of an airliner, the entire object centered and fully visible with wide empty margin on every side, exact flat side view, intake on the right, exhaust cone on the left. Big round orange nacelle with a shiny steel intake ring, steel exhaust cone at the back Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "ala1",
+     "testo": "A single airplane wing cross-section, the entire object centered and fully visible with wide empty margin on every side, exact flat side view. A smooth airfoil slice like a long drop lying on its side: round thick front edge on the right, thin sharp back edge on the left, curved top and almost flat bottom, solid light blue metal Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "ala2",
+     "testo": "A single airplane wing cut open, the entire object centered and fully visible with wide empty margin on every side, three-quarter view, round thick front edge on the right, thin back edge on the left. A short piece of metal wing with a curved top, the cut end shows the airfoil shape like a long drop, orange painted Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "mano",
+     "testo": "A single open human hand, the entire object centered and fully visible with wide empty margin on every side, side view, held flat and horizontal like a small wing, palm facing down, fingers together pointing right, thumb side toward the viewer. Smooth skin, short blue sleeve at the wrist Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
     }
    ]
-  },
+  }
+ ],
+ "aereo-7926": [
   {
-   "nome": "sub",
+   "nome": "aereo",
    "largo": 512,
    "alto": 512,
    "seme": 7926,
    "sagoma": true,
    "voci": [
     {
-     "id": "tim1",
-     "testo": "A single gray steel submarine, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left, suspended in empty space. Conning tower on top. The narrow tail carries two large red triangular fins, one standing up above the hull and one pointing down below it, and behind them one golden propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "jet1",
+     "testo": "A single white passenger jet airplane in flight, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left, suspended in empty space. White fuselage with a row of small round windows, bright orange tail fin and bright orange engine under the wing, wheels folded away Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
     },
     {
-     "id": "tim2",
-     "testo": "A single yellow submarine, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left, suspended in empty space. Conning tower on top. The narrow tail has a tall red vertical rudder fin and a wide red horizontal fin, like the tail of an airplane, and behind them one golden propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "jet2",
+     "testo": "A single white passenger jet airplane in flight, the entire object centered and fully visible with wide empty margin on every side, three-quarter front view from slightly above, both long wings fully spread and visible, suspended in empty space. White fuselage, light gray wings, one big orange engine under each wing, bright orange tail fin, wheels folded away Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
     },
     {
-     "id": "tim3",
-     "testo": "A single gray submarine shaped like a shark with a tail like an airplane, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left, suspended in empty space. Conning tower on top, big red upright tail fin, red horizontal tail wing, small golden propeller at the very end. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "jet3",
+     "testo": "A single white passenger jet airplane standing on its landing gear, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left. White fuselage with a row of small round windows, bright orange tail fin, orange engine under the wing, black wheels lowered under the nose and under the wing Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
     },
     {
-     "id": "tim4",
-     "testo": "A single light blue steel submarine, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left, suspended in empty space. Conning tower on top. On the tail four big orange fins arranged in a cross, clearly larger than the hull is thick, and behind them one golden propeller. Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "jet4",
+     "testo": "A single white passenger jet airplane, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the front, perfectly symmetrical, both long wings spread to the left and to the right, suspended in empty space. White round nose with cockpit windows, two big orange engines under the wings, orange tail fin Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "motore1",
+     "testo": "A single jet engine of an airliner, the entire object centered and fully visible with wide empty margin on every side, slight three-quarter view from the front. Big round orange nacelle, shiny steel ring at the intake, many dark metal fan blades with a pointed gray cone in the middle Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "motore2",
+     "testo": "A single jet engine of an airliner, the entire object centered and fully visible with wide empty margin on every side, exact flat side view, intake on the right, exhaust cone on the left. Big round orange nacelle with a shiny steel intake ring, steel exhaust cone at the back Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "ala1",
+     "testo": "A single airplane wing cross-section, the entire object centered and fully visible with wide empty margin on every side, exact flat side view. A smooth airfoil slice like a long drop lying on its side: round thick front edge on the right, thin sharp back edge on the left, curved top and almost flat bottom, solid light blue metal Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "ala2",
+     "testo": "A single airplane wing cut open, the entire object centered and fully visible with wide empty margin on every side, three-quarter view, round thick front edge on the right, thin back edge on the left. A short piece of metal wing with a curved top, the cut end shows the airfoil shape like a long drop, orange painted Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "mano",
+     "testo": "A single open human hand, the entire object centered and fully visible with wide empty margin on every side, side view, held flat and horizontal like a small wing, palm facing down, fingers together pointing right, thumb side toward the viewer. Smooth skin, short blue sleeve at the wrist Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    }
+   ]
+  }
+ ],
+ "pop-7": [
+  {
+   "nome": "pop",
+   "largo": 512,
+   "alto": 512,
+   "seme": 7,
+   "sagoma": true,
+   "voci": [
+    {
+     "id": "chicco1",
+     "testo": "A single dry corn kernel, the entire object centered and fully visible with wide empty margin on every side, close view from the front, standing upright. One golden yellow glossy popcorn kernel shaped like a drop, pale pointed tip at the bottom, hard shiny skin Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "chicco2",
+     "testo": "A single dry popcorn kernel, the entire object centered and fully visible with wide empty margin on every side, macro view from the front, standing upright. Plump round golden orange corn seed with a glossy smooth hard skin and a small cream tip at the bottom Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "pop1",
+     "testo": "A single popped popcorn, the entire object centered and fully visible with wide empty margin on every side, macro close view. One single big fluffy white popcorn flake, puffy rounded white lobes with a little golden skin in the middle Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "pop2",
+     "testo": "A single popped popcorn flake, the entire object centered and fully visible with wide empty margin on every side, macro close view from the front. One piece only, puffy cream white clouds of starch bursting out of a small torn golden shell Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "dentro1",
+     "testo": "A single corn kernel cut in half, the entire object centered and fully visible with wide empty margin on every side, macro view from the front, the flat cut face toward the viewer. Thin golden hard skin all around, inside dense creamy white starch, small pale germ at the bottom Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "pentola1",
+     "testo": "A single glass saucepan with a glass lid, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the side at eye level. Transparent glass pot filled with fluffy white popcorn, two orange handles, steel rim Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "pentola2",
+     "testo": "A single open red cooking pot, the entire object centered and fully visible with wide empty margin on every side, slight three-quarter view, seen slightly from above. Glossy red pot with two handles, full to the top of fluffy white popcorn Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "secchio",
+     "testo": "A single paper popcorn bucket, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the front. Red and white vertical stripes, heaped with fluffy white popcorn Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "pannocchia",
+     "testo": "A single corn cob, the entire object centered and fully visible with wide empty margin on every side, standing upright, seen from the front. Bright yellow ripe corn on the cob with rows of kernels and open green leaves at the base Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "ciotola",
+     "testo": "A single glass bowl, the entire object centered and fully visible with wide empty margin on every side, slight three-quarter view, seen slightly from above. Clear glass bowl full of small dry golden popcorn kernels Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    }
+   ]
+  }
+ ],
+ "pop-7926": [
+  {
+   "nome": "pop",
+   "largo": 512,
+   "alto": 512,
+   "seme": 7926,
+   "sagoma": true,
+   "voci": [
+    {
+     "id": "chicco1",
+     "testo": "A single dry corn kernel, the entire object centered and fully visible with wide empty margin on every side, close view from the front, standing upright. One golden yellow glossy popcorn kernel shaped like a drop, pale pointed tip at the bottom, hard shiny skin Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "chicco2",
+     "testo": "A single dry popcorn kernel, the entire object centered and fully visible with wide empty margin on every side, macro view from the front, standing upright. Plump round golden orange corn seed with a glossy smooth hard skin and a small cream tip at the bottom Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "pop1",
+     "testo": "A single popped popcorn, the entire object centered and fully visible with wide empty margin on every side, macro close view. One single big fluffy white popcorn flake, puffy rounded white lobes with a little golden skin in the middle Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "pop2",
+     "testo": "A single popped popcorn flake, the entire object centered and fully visible with wide empty margin on every side, macro close view from the front. One piece only, puffy cream white clouds of starch bursting out of a small torn golden shell Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "dentro1",
+     "testo": "A single corn kernel cut in half, the entire object centered and fully visible with wide empty margin on every side, macro view from the front, the flat cut face toward the viewer. Thin golden hard skin all around, inside dense creamy white starch, small pale germ at the bottom Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "pentola1",
+     "testo": "A single glass saucepan with a glass lid, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the side at eye level. Transparent glass pot filled with fluffy white popcorn, two orange handles, steel rim Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "pentola2",
+     "testo": "A single open red cooking pot, the entire object centered and fully visible with wide empty margin on every side, slight three-quarter view, seen slightly from above. Glossy red pot with two handles, full to the top of fluffy white popcorn Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "secchio",
+     "testo": "A single paper popcorn bucket, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the front. Red and white vertical stripes, heaped with fluffy white popcorn Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "pannocchia",
+     "testo": "A single corn cob, the entire object centered and fully visible with wide empty margin on every side, standing upright, seen from the front. Bright yellow ripe corn on the cob with rows of kernels and open green leaves at the base Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "ciotola",
+     "testo": "A single glass bowl, the entire object centered and fully visible with wide empty margin on every side, slight three-quarter view, seen slightly from above. Clear glass bowl full of small dry golden popcorn kernels Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    }
+   ]
+  }
+ ],
+ "ghiaccio-7": [
+  {
+   "nome": "ghiaccio",
+   "largo": 512,
+   "alto": 512,
+   "seme": 7,
+   "sagoma": true,
+   "voci": [
+    {
+     "id": "cubo1",
+     "testo": "A single ice cube, the entire object centered and fully visible with wide empty margin on every side, slight three-quarter view. One clear light blue ice cube with rounded edges, small bubbles and white cracks inside, wet shiny surface Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "cubo2",
+     "testo": "A single ice cube, the entire object centered and fully visible with wide empty margin on every side, seen from the front, slightly from above. One big transparent pale blue ice cube, smooth rounded edges Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "bicchiere1",
+     "testo": "A single drinking glass, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the side at eye level. Tall clear glass full of light blue water, three ice cubes floating at the top of the water Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "bicchiere2",
+     "testo": "A single drinking glass, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the side at eye level. Tall clear glass full of light blue water, no ice, no straw Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "bottiglia1",
+     "testo": "A single glass bottle, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the front, standing upright. Transparent glass bottle completely filled with light blue water, red cap Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "bottiglia2",
+     "testo": "A single broken glass bottle, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the front, standing upright. Transparent glass bottle filled with solid white and blue ice, the glass is cracked with long cracks, ice pushing out of the neck, red cap lifted on top of the ice Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "iceberg1",
+     "testo": "A single iceberg, the entire object centered and fully visible with wide empty margin on every side, exact flat side view, the whole iceberg above and below the water line, no water, suspended in empty space. Small snowy white peak on top, enormous deep turquoise blue ice mass hanging below, much larger than the top Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "iceberg2",
+     "testo": "A single floating iceberg, the entire object centered and fully visible with wide empty margin on every side, exact flat side view, suspended in empty space. Huge irregular mountain of ice, small white top, wide light blue faceted ice body tapering to the bottom Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "pesce",
+     "testo": "A single orange fish, the entire object centered and fully visible with wide empty margin on every side, exact flat side view, swimming, head on the right. Cute round orange goldfish with big fins Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "goccia",
+     "testo": "A single water drop, the entire object centered and fully visible with wide empty margin on every side, seen from the front. One big glossy light blue water drop with a pointed top Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    }
+   ]
+  }
+ ],
+ "ghiaccio-7926": [
+  {
+   "nome": "ghiaccio",
+   "largo": 512,
+   "alto": 512,
+   "seme": 7926,
+   "sagoma": true,
+   "voci": [
+    {
+     "id": "cubo1",
+     "testo": "A single ice cube, the entire object centered and fully visible with wide empty margin on every side, slight three-quarter view. One clear light blue ice cube with rounded edges, small bubbles and white cracks inside, wet shiny surface Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "cubo2",
+     "testo": "A single ice cube, the entire object centered and fully visible with wide empty margin on every side, seen from the front, slightly from above. One big transparent pale blue ice cube, smooth rounded edges Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "bicchiere1",
+     "testo": "A single drinking glass, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the side at eye level. Tall clear glass full of light blue water, three ice cubes floating at the top of the water Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "bicchiere2",
+     "testo": "A single drinking glass, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the side at eye level. Tall clear glass full of light blue water, no ice, no straw Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "bottiglia1",
+     "testo": "A single glass bottle, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the front, standing upright. Transparent glass bottle completely filled with light blue water, red cap Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "bottiglia2",
+     "testo": "A single broken glass bottle, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the front, standing upright. Transparent glass bottle filled with solid white and blue ice, the glass is cracked with long cracks, ice pushing out of the neck, red cap lifted on top of the ice Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "iceberg1",
+     "testo": "A single iceberg, the entire object centered and fully visible with wide empty margin on every side, exact flat side view, the whole iceberg above and below the water line, no water, suspended in empty space. Small snowy white peak on top, enormous deep turquoise blue ice mass hanging below, much larger than the top Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "iceberg2",
+     "testo": "A single floating iceberg, the entire object centered and fully visible with wide empty margin on every side, exact flat side view, suspended in empty space. Huge irregular mountain of ice, small white top, wide light blue faceted ice body tapering to the bottom Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "pesce",
+     "testo": "A single orange fish, the entire object centered and fully visible with wide empty margin on every side, exact flat side view, swimming, head on the right. Cute round orange goldfish with big fins Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    },
+    {
+     "id": "goccia",
+     "testo": "A single water drop, the entire object centered and fully visible with wide empty margin on every side, seen from the front. One big glossy light blue water drop with a pointed top Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+    }
+   ]
+  }
+ ],
+ "posti-7": [
+  {
+   "nome": "posti",
+   "largo": 448,
+   "alto": 672,
+   "seme": 7,
+   "sagoma": false,
+   "voci": [
+    {
+     "id": "pista1",
+     "testo": "Wide view of a long straight empty airport runway going to the horizon between flat green lawns, clear blue sky with a few white clouds, low camera, bright daylight, horizon slightly above the middle. Foreground: gray smooth asphalt runway with white stripes across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "pista2",
+     "testo": "Wide side view of an empty airport runway crossing the picture from left to right, green lawn and small distant hills behind it, big clear blue sky, low camera, bright daylight, horizon slightly above the middle. Foreground: flat gray asphalt across the whole lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "alto1",
+     "testo": "A vast deserted deep blue sky above an endless soft carpet of white clouds, bright daylight, wide open space in the middle of the picture, deep perspective with far away details. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vertical composition."
+    },
+    {
+     "id": "tramonto",
+     "testo": "A vast deserted sky at sunset with orange and pink clouds and a turquoise top, golden light, wide open space in the middle of the picture, deep perspective with far away details. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vertical composition."
+    },
+    {
+     "id": "tavolo1",
+     "testo": "Wide view of an empty cozy kitchen with a sunny yellow wall and orange cabinets, low camera, warm daylight through a window. Foreground: wide empty light wooden table top across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "campo",
+     "testo": "Wide view of a vast deserted corn field with tall green plants in rows under a blue sky, low camera, bright daylight, horizon slightly above the middle. Foreground: open flat brown soil path across the whole lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "tavolo2",
+     "testo": "Wide view of an empty bright kitchen with a turquoise wall and white shelves, low camera, bright daylight through a window. Foreground: wide empty white table top across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "artico",
+     "testo": "Wide view of a vast deserted calm polar sea with small white icebergs and snowy mountains far away, clear light blue sky, low camera, bright daylight, horizon slightly above the middle. Foreground: open calm blue water across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "lago1",
+     "testo": "Wide view of a vast deserted frozen lake with pine trees and snowy hills far away, clear blue sky, low camera, bright winter daylight, horizon slightly above the middle. Foreground: smooth pale blue ice with a few thin white cracks across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "sottoghiaccio",
+     "testo": "Wide underwater view below the frozen surface of a deserted lake, a thick bright white and light blue ice ceiling across the top of the picture, clear turquoise water, sun rays through the ice, dark blue-green far below, a few green water plants at the bottom. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    }
+   ]
+  }
+ ],
+ "posti-7926": [
+  {
+   "nome": "posti",
+   "largo": 448,
+   "alto": 672,
+   "seme": 7926,
+   "sagoma": false,
+   "voci": [
+    {
+     "id": "pista1",
+     "testo": "Wide view of a long straight empty airport runway going to the horizon between flat green lawns, clear blue sky with a few white clouds, low camera, bright daylight, horizon slightly above the middle. Foreground: gray smooth asphalt runway with white stripes across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "pista2",
+     "testo": "Wide side view of an empty airport runway crossing the picture from left to right, green lawn and small distant hills behind it, big clear blue sky, low camera, bright daylight, horizon slightly above the middle. Foreground: flat gray asphalt across the whole lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "alto1",
+     "testo": "A vast deserted deep blue sky above an endless soft carpet of white clouds, bright daylight, wide open space in the middle of the picture, deep perspective with far away details. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vertical composition."
+    },
+    {
+     "id": "tramonto",
+     "testo": "A vast deserted sky at sunset with orange and pink clouds and a turquoise top, golden light, wide open space in the middle of the picture, deep perspective with far away details. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vertical composition."
+    },
+    {
+     "id": "tavolo1",
+     "testo": "Wide view of an empty cozy kitchen with a sunny yellow wall and orange cabinets, low camera, warm daylight through a window. Foreground: wide empty light wooden table top across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "campo",
+     "testo": "Wide view of a vast deserted corn field with tall green plants in rows under a blue sky, low camera, bright daylight, horizon slightly above the middle. Foreground: open flat brown soil path across the whole lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "tavolo2",
+     "testo": "Wide view of an empty bright kitchen with a turquoise wall and white shelves, low camera, bright daylight through a window. Foreground: wide empty white table top across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "artico",
+     "testo": "Wide view of a vast deserted calm polar sea with small white icebergs and snowy mountains far away, clear light blue sky, low camera, bright daylight, horizon slightly above the middle. Foreground: open calm blue water across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "lago1",
+     "testo": "Wide view of a vast deserted frozen lake with pine trees and snowy hills far away, clear blue sky, low camera, bright winter daylight, horizon slightly above the middle. Foreground: smooth pale blue ice with a few thin white cracks across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "sottoghiaccio",
+     "testo": "Wide underwater view below the frozen surface of a deserted lake, a thick bright white and light blue ice ceiling across the top of the picture, clear turquoise water, sun rays through the ice, dark blue-green far below, a few green water plants at the bottom. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
     }
    ]
   }
