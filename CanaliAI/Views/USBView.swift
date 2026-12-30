@@ -77,8 +77,8 @@ struct USBSection: View {
                     .disabled(usb.active)
             }
         } header: { Text("Col cavo USB") } footer: {
-            Text(!AddestramentoMac.acceso ? "Sul Mac apri YT Manager AI, poi basta il cavo.\n\n" + AddestramentoMac.spento
-                 : "Sul Mac apri YT Manager AI, poi basta il cavo: il Mac legge i video andati meglio e le risposte con il pollice in su, impara solo da quelli e rimette qui il risultato. Per cominciare gli servono almeno 30 esempi tuoi, e sa addestrare solo il modello 2B: se scrive un altro modello, o gli esempi sono pochi, qui sopra dice cosa manca. Mentre addestra puoi staccare il telefono; ricollegalo per ricevere il modello.")
+            Text(!AddestramentoMac.acceso ? "Sul Mac apri il programma YT Manager AI (sulla Scrivania l'icona si chiama CanaliAI PC), poi basta il cavo.\n\n" + AddestramentoMac.spento
+                 : "Sul Mac apri il programma YT Manager AI (sulla Scrivania l'icona si chiama CanaliAI PC), poi basta il cavo: il Mac legge i video andati meglio e le risposte con il pollice in su, impara solo da quelli e rimette qui il risultato. Per cominciare gli servono almeno 30 esempi tuoi, e sa addestrare solo il modello 2B: se scrive un altro modello, o gli esempi sono pochi, qui sopra dice cosa manca. Mentre addestra puoi staccare il telefono; ricollegalo per ricevere il modello.")
         }
         .confirmationDialog("Riaddestrare da zero?", isPresented: $chiediDaZero, titleVisibility: .visible) {
             Button("Riaddestra da zero") { usb.request(full: true) }
