@@ -7,13 +7,26 @@ extension ChatStore {
 
     /// Questo messaggio e' un testo tuo, o la risposta su che cosa farne: niente comandi veloci.
     func eTestoMio(_ t: String, in c: UUID) -> Bool {
+        if domandaIstruzioni(c, t) { return false }
+        if CopioneScene.somiglia(t) { return true }
         if let a = attesaTesto(c), a.testo == nil ? CopioneMio.sembraTesto(t) : CopioneMio.risposta(t) != nil { return true }
         return CopioneMio.leggi(t) != nil
     }
 
+    /// Una delle otto domande del canale e' aperta: la risposta puo' essere una lista ("Voce: ... Immagini: ..."), e la prende chi l'ha fatta. Un prompt intero, con l'argomento o il protagonista, resta un prompt.
+    private func domandaIstruzioni(_ c: UUID, _ t: String) -> Bool {
+        guard attesaTesto(c) == nil, let x = negozio?.channel(c)?.istruzioni, x.numero != nil, x.messaggio != nil else { return false }
+        if let s = CopioneScene.leggi(t) { return s.argomento.isEmpty && s.protagonista == nil && s.canale == nil }
+        return CopioneScene.somiglia(t)
+    }
+
     /// true = ci ho pensato io.
     func testoMio(_ t: String, store: AppStore) async -> Bool {
-        let c = conversazioneOra, a = attesaTesto(c), r = CopioneMio.leggi(t)
+        let c = conversazioneOra
+        if domandaIstruzioni(c, t) { return false }
+        // voce e scene ci sono ma scritte in un modo che non leggo: si dice come, invece di inventare un altro video
+        if CopioneScene.somiglia(t) { testoInAttesa[c] = nil; if !vietato(t) { post(CopioneScene.formato) }; return true }
+        let a = attesaTesto(c), r = CopioneMio.leggi(t)
         testoInAttesa[c] = nil
         if r != nil, vietato(t) { return true }     // anche le parole del comando: "copia il copione di..."
         if let a {
@@ -46,6 +59,7 @@ extension ChatStore {
     }
     /// L'elenco dei no e gli interruttori: valgono prima di tutto, sul testo e su come lo chiedi.
     private func vietato(_ x: String) -> Bool {
+        let x = CopioneScene.perControllo(x) ?? x     // le chiavi del formato non sono richieste
         guard let no = NoVero.trova(x)?.risposta(x) ?? Permessi.ora.ferma(x).map(Permessi.spento) else { return false }
         post(no); return true
     }
@@ -57,11 +71,30 @@ extension ChatStore {
 
     private func leggiTesto(_ x: String, _ comando: String, store: AppStore) async {
         if vietato(x) { return }
-        let m = store.misuraTesto(x), a = ChatBrain.Action(name: CopioneMio.azione, topic: CopioneMio.titolo(x).titolo, value: x)
-        guard let no = CopioneMio.avviso(m) else { await perform(a, store: store, said: comando); return }
+        let m = store.misuraTesto(x), scene = CopioneScene.leggi(x), suo = scene.flatMap { s in s.canale.flatMap { Self.canaleScritto($0, store.channels) } ?? Self.canaleDetto(s.richiesta, store.channels) }
+        let a = ChatBrain.Action(name: CopioneMio.azione, channel: suo?.title, topic: CopioneMio.titolo(x).titolo, value: x)
+        guard let no = CopioneMio.avviso(m) else {
+            if let s = scene {
+                post("Ho letto il tuo prompt: \(s.frasi.count) frasi con le loro scene." + (CopioneScene.dice(s.manca).map { " Che cosa manca:\n\($0)" } ?? ""))
+                if let n = s.canale, suo == nil { post("Non hai un canale che si chiama \"\(n)\": lo faccio per \(canaleDellaChat(detto: "", store: store)?.title ?? store.channels.first { $0.contentMix != .shorts }?.title ?? store.channels.first?.title ?? "un canale nuovo").") }
+            }
+            await perform(a, store: store, said: suo.map { "per il canale \"\($0.title)\"" } ?? (scene == nil ? comando : "")); return
+        }
         guard m.parti.count > 1 else { post(no); return }
         var b = a; b.field = Self.confermata
         chiedi(no + "\nLi faccio, uno dopo l'altro? Scrivi \"si'\".", .crea(b, detto: comando))
+    }
+
+    /// "... per il canale Aperto a Meta'": quello nominato dopo la parola canale. Vince il nome piu' lungo.
+    static func canaleDetto(_ s: String, _ C: [Channel]) -> Channel? {
+        let t = " " + ScriptParser.words(s).joined(separator: " ") + " "
+        return C.filter { c in let n = ScriptParser.words(c.title).joined(separator: " "); return !n.isEmpty && t.contains(" canale \(n) ") }.max { $0.title.count < $1.title.count }
+    }
+    /// "Aperto a Metà", "aperto a meta'": lo stesso canale.
+    static func canaleScritto(_ n: String, _ C: [Channel]) -> Channel? {
+        func p(_ s: String) -> String { ScriptParser.words(ScriptParser.fold(s.replacingOccurrences(of: "\u{2019}", with: "'"))).joined(separator: " ") }
+        let k = p(n)
+        return k.isEmpty ? nil : C.first { p($0.title) == k } ?? C.first { !p($0.title).isEmpty && (" " + k + " ").contains(" " + p($0.title) + " ") }
     }
 
     /// `value` e' il testo. Se e' troppo lungo hai gia' detto si' a dividerlo.

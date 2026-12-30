@@ -178,11 +178,13 @@ extension AppStore {
     /// nil = non si fa: il motivo e' in `createFailure`.
     func creaDalTesto(channel canale: Channel, testo: String, titolo: String? = nil, conFoto: Bool = false) async -> VideoProject? {
         guard let misura = RitmoVivo.video else { return await RitmoVivo.$video.withValue(UUID()) { await creaDalTesto(channel: canale, testo: testo, titolo: titolo, conFoto: conFoto) } }
-        let chat = ChatStore.shared, (suo, corpo) = CopioneMio.titolo(testo), nome = titolo ?? suo
+        // col prompt completo si dicono solo le voci, e le scene scritte comandano le immagini (RegiaScritta.swift)
+        let chat = ChatStore.shared, scene = CopioneScene.leggi(testo), (suo, intero) = CopioneMio.titolo(testo), corpo = scene?.testo ?? intero, nome = titolo ?? suo
         createFailure = ""
         guard busy == nil else { createFailure = "Sto lavorando: riprova quando ho finito."; avvisa(createFailure); return nil }
         if let no = senzaAI { createFailure = no; avvisa(no); return nil }
-        if let no = NoVero.trova(testo)?.risposta(testo) ?? Permessi.ora.ferma(testo).map(Permessi.spento) ?? CopioneMio.avviso(TestoTuo.misura(corpo)) { createFailure = no; avvisa(no); return nil }
+        let daGuardare = CopioneScene.perControllo(testo) ?? testo
+        if let no = NoVero.trova(daGuardare)?.risposta(daGuardare) ?? Permessi.ora.ferma(daGuardare).map(Permessi.spento) ?? CopioneMio.avviso(TestoTuo.misura(intero)) { createFailure = no; avvisa(no); return nil }
         let scheda = chat.apri(.copione, "Preparo il tuo testo: \(nome)", canale: canale.id)
         busy = "Preparo il tuo testo"
         var p = VideoProject(channelId: canale.id, topic: nome), fatto = false
@@ -193,8 +195,24 @@ extension AppStore {
         p.kind = .short; p.format = .vertical; p.youtubeTitle = nome; p.seed = Int.random(in: 1...9999)
         let team = self.team, frasi = TestoTuo.frasi(corpo)
         do {
-            let creati = libreriaCreati.nominati(nome + " " + corpo)
-            if !conFoto, var g = giro(team, creati: creati.isEmpty ? nil : creati), canale.language.hasPrefix("it") {      // la scena spiegata non sa mostrare le foto: con le tue si usano le scene di prima
+            if let scene, canale.language.hasPrefix("it"), let cartella = cartellaGiro(p.id), let g = giro(team) {
+                do {
+                    var l = try await g.daScene(scene, id: p.id.uuidString.lowercased(), seme: p.seed, figura: figuraGenerata(g.chiedi)) { try cartella.salva($0) }
+                    if conFoto { l.regia?.note.append("le foto che hai aggiunto non le uso: con le scene scritte si vede quello che c'e' scritto") }
+                    try cartella.salva(l)
+                    await mettiPosti(&l, cartella: cartella, team: team)
+                    raccogliSaltati(&l); try cartella.salva(l)
+                    p.giro = true
+                    applica(l, a: &p)
+                } catch {
+                    togliGiro(p.id)
+                    if error is CancellationError || Task.isCancelled { throw error }
+                    log("Autore", "le scene scritte non le ho potute montare: \(error.localizedDescription) Tengo le tue frasi e le immagini le scelgo io")
+                    chat.post("Le tue scene non le ho potute seguire: \(error.localizedDescription) Tengo le tue frasi e le immagini le scelgo io.")
+                }
+            }
+            let creati = p.giro == true ? [:] : libreriaCreati.nominati(nome + " " + corpo)
+            if p.giro != true, !conFoto, var g = giro(team, creati: creati.isEmpty ? nil : creati), canale.language.hasPrefix("it") {      // la scena spiegata non sa mostrare le foto: con le tue si usano le scene di prima
                 guard let cartella = cartellaGiro(p.id) else { throw ErroreGiro.nonRiuscito("Non riesco a scrivere sul telefono: controlla lo spazio libero.") }
                 do {
                     var inizio = TestoTuo.lavoro(id: p.id.uuidString.lowercased(), seme: p.seed, domanda: nome, frasi: frasi), l: Giro.Lavoro
@@ -298,11 +316,13 @@ extension AppStore {
         SchedeGiro.shared.lavoro[id] = "Preparo le figure: non chiudere l'app"
         guard let g = giro(team, creati: c.lavoro?.creati) else { return false }
         // la seconda AI: il Mac collegato rilegge la scheda mentre qui si disegna (AppStore+RevisoreMac.swift)
+        // le scene scritte dalla persona non le cambia nessuno: niente AI che riguarda e rifa'
+        let regista = regista && c.lavoro?.scritta != true
         let dalMac: Task<RiletturaMac?, Never>? = regista ? Task { await rileggeIlMac(c) } : nil
         defer { dalMac?.cancel() }
         do {
             let o = Officina(cartella: c, giro: g, log: { [weak self] a, t in await MainActor.run { self?.log(a, t) } }), pagina = pagina
-            let r = try await LavoroGPU.rifai(.pagina, aspettaPrima: false) { try await o.scheda(pagina) }      // le figure gia' fatte restano
+            let r = try await LavoroGPU.rifai(.pagina, aspettaPrima: false) { try await o.scheda(pagina, ridisegna: c.lavoro?.scritta != true) }      // le figure gia' fatte restano
             await MLXEngine.shared.unload()
             SchedeGiro.shared.avviso[id] = r.difetti.isEmpty ? nil : "Da guardare: " + r.difetti.prefix(3).map { "\(c.lavoro?.scena?.nome($0.dove) ?? $0.dove): \($0.messaggio)" }.joined(separator: "; ")
             await guardaCreati(id, c)
@@ -326,7 +346,8 @@ extension AppStore {
         guard !Task.isCancelled else { return }
         let dubbi = cartellaGiro(p.id)?.lavoro?.dubbi?.count ?? 0, pronta = schedaPronta(p.id)
         let quante = cartellaGiro(p.id)?.lavoro?.immaginiSemplici?.count ?? 0
-        let figure: String = quante == 0 ? "" : " Frasi con un'immagine semplice: \(quante), nella scheda c'e' scritto quali e perche'. Questo video il pilota automatico non lo pubblica."
+        let regia = cartellaGiro(p.id)?.lavoro?.regia
+        let figure: String = regia != nil ? " Ho seguito le tue scene." + (quante == 0 ? "" : " Frasi con un'immagine diversa o piu' semplice di quella scritta: \(quante).") + (CopioneScene.dice(regia!.note).map { " Diverso da come l'hai scritto:\n\($0)\n" } ?? "") + " Se il disegno somiglia a quello che volevi lo vedi solo tu: guarda l'anteprima prima di pubblicarlo." : quante == 0 ? "" : " Frasi con un'immagine semplice: \(quante), nella scheda c'e' scritto quali e perche'. Questo video il pilota automatico non lo pubblica."
         let nuovi = cartellaGiro(p.id)?.lavoro?.creatiVisti == true ? [] : cartellaGiro(p.id)?.lavoro?.creatiUsati ?? []
         let nuoviOggetti = cartellaGiro(p.id)?.lavoro?.oggettiFatti.filter(\.nuovo).map(\.nome) ?? []
         let veri = nuovi.filter(\.cosa), tutto = cartellaGiro(p.id)?.lavoro?.schema == true

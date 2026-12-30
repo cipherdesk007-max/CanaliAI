@@ -46,6 +46,8 @@ struct Fondali: Sendable {
     // MARK: il testo per chi disegna
 
     private static let terra: [Posto.Materia: String] = [.sabbia: "sand", .erba: "grass", .roccia: "rocky ground", .neve: "snow", .terriccio: "earth", .asfalto: "concrete floor", .legno: "wooden floor", .piastrelle: "tiled floor", .acqua: "water surface"]
+    /// Sott'acqua, ma non sul fondo: chi "scende" deve avere dove scendere.
+    static let acquaAperta = "deep open blue water"
     static func sotto(_ p: Posto) -> String {
         let m = terra[p.materia] ?? "ground"
         switch p.tipo {
@@ -75,6 +77,7 @@ struct Fondali: Sendable {
         case nil: break
         }
         let riga = p.tipo == .terra || p.tipo == .acqua ? ", horizon slightly above the middle" : "", coda = piu.isEmpty ? "" : ", \(piu)"
+        if p.inglese == acquaAperta { return "Wide view inside \(acquaAperta), \(luce(p)). Soft rays of light from above, darker blue far below, clear blue water filling the whole picture\(coda). \(stile), vivid saturated colors, vertical composition." }
         // dove c'e' un suolo: macchina bassa e tre distanze. Provato con Bonsai sul Mac (12 posti, 3 modi): il piu' ricco. Dove il suolo non c'e' quelle parole lo fanno comparire (la neve nello spazio, le montagne in una vena)
         if p.tipo == .terra || p.tipo == .acqua || p.tipo == .sottacqua || p.tipo == .stanza {
             let capo = p.tipo == .stanza ? "Wide view of an empty spacious \(n)" : "Wide view of a vast deserted \(n)"
@@ -225,6 +228,7 @@ struct Fondali: Sendable {
     /// Dove il terreno smette di allontanarsi. Senza mappa: il salto di colore piu' netto da una riga all'altra. Se non si capisce, quello solito. `.no` = si capisce, ed e' fuori misura.
     static func orizzonte(_ p: Posto, _ v: Visto, _ d: Distanza?) -> Riga {
         guard p.tipo == .terra || p.tipo == .acqua || p.tipo == .stanza || p.tipo == .sottacqua else { return .si(Posto.orizzonteSolito) }
+        if p.inglese == acquaAperta { return .si(Posto.orizzonteSolito) }
         if let d, let r = riga(d.grigi, d.w, d.h) { return Posto.orizzonti.contains(r) ? .si(r) : .no }
         return .si(salto(v, da: p.tipo == .stanza ? 0.4 : 0.2) ?? Posto.orizzonteSolito)
     }

@@ -10,7 +10,7 @@ from PIL.PngImagePlugin import PngInfo
 # I disegni veri del nostro disegnatore, fatti sul Mac: figure/NOME.jpg con la sua sagoma NOME.m.png. Lo spaccato e' NOME-dentro: se non c'e' si torna al disegno finto, che si vede che e' finto.
 VERE = Path(__file__).resolve().parent / "figure"
 NOMI = {"submarine": "sottomarino", "pyramid": "piramide", "heart": "cuore", "bee": "ape", "refrigerator": "frigo", "fridge": "frigo", "eye": "occhio", "eyeball": "occhio", "engine": "motore", "bread": "pane", "compressor": "motore",
-        "sled": "slitta", "block": "blocco", "ramp": "rampa", "boat": "barca", "flower": "fiore", "pipe": "tubo", "tube": "tubo", "door": "porta", "ice": "cristallo", "crystal": "cristallo", "hail": "grandine", "hailstone": "grandine", "chisel": "scalpello", "hammer": "scalpello"}      # chisel: ha disegnato un martello, e un martello e' (hammer). L'occhio lo dice nelle risposte registrate
+        "sled": "slitta", "block": "blocco", "ramp": "rampa", "boat": "barca", "sailboat": "barca", "flower": "fiore", "pipe": "tubo", "tube": "tubo", "door": "porta", "ice": "cristallo", "crystal": "cristallo", "hail": "grandine", "hailstone": "grandine", "chisel": "scalpello", "hammer": "scalpello"}      # chisel: ha disegnato un martello, e un martello e' (hammer). L'occhio lo dice nelle risposte registrate
 
 
 def vera(nome, t):
@@ -19,6 +19,8 @@ def vera(nome, t):
         n += "-dentro"
     if n and "the classic, most typical" in t and (VERE / f"{n}-rifatta.jpg").exists():      # il secondo tentativo
         n += "-rifatta"
+    if n and "suspended in empty space" in t and (VERE / f"{n}-sospeso.jpg").exists():      # rifatto perche' sotto c'era dell'acqua: FLUX.2 klein sul server col testo di FiguraGenerata.corretta(.attorno), non Bonsai sul telefono
+        n += "-sospeso"
     return n if n and (VERE / f"{n}.jpg").exists() else None
 
 

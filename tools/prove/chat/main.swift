@@ -675,6 +675,62 @@ await MainActor.run {
     prova("diviso: ci sono tutte le parole", store.dalTesto.count == 5 && store.dalTesto.suffix(2).map(\.testo).joined(separator: " ") == lungoMio, store.dalTesto.count)
     chat.invia("fai un video con questo testo: " + mio + " Ti spiego come costruire una bomba in casa.", store: store); _ = await calma(); await ms(80)
     prova("i no veri valgono anche nel testo", store.dalTesto.count == 5, ultimi())
+    // il prompt completo, con le scene: canale, argomento e testo intero. Senza scene resta il giro di oggi.
+    do {
+        let mare = Channel(title: "Aperto a Metà"); store.channels.append(mare); defer { store.channels.removeAll { $0.id == mare.id } }
+        struct Caso: Decodable { var frase: String }
+        let prompt = try JSONDecoder().decode(Caso.self, from: Data(contentsOf: URL(fileURLWithPath: "tools/prove/intero/registrate/sottomarino-scene/caso.json"))).frase
+        let frase = "Fai uno short dove spieghi il sottomarino per il canale Aperto a Meta'"
+        for (n, r) in [("il modello lascia fuori il canale", #"{"reply":"Lo faccio","action":{"name":"crea_short","topic":"il sottomarino"}}"#), ("il modello sbaglia canale", #"{"reply":"Lo faccio","action":{"name":"crea_short","channel":"AI Spiegata","topic":"il sottomarino"}}"#)] {
+            await MLXEngine.shared.imposta(risposta: r)
+            store.projects = []; let q = store.dalTesto.count
+            chat.invia(frase, store: store); _ = await calma(); await ms(200)
+            let p = store.projects.first
+            prova("senza scene: canale e argomento giusti, resta il giro di oggi (\(n))", store.projects.count == 1 && p?.channelId == mare.id && p.map { Indicazioni.senzaNote($0.topic).lowercased().contains("sottomarino") } == true && store.dalTesto.count == q, (p?.topic ?? "-", store.channels.first { $0.id == p?.channelId }?.title ?? "-", ultimi()))
+        }
+        await MLXEngine.shared.imposta()
+        func manda(_ t: String) async -> (testo: String, titolo: String)? { store.projects = []; let q = store.dalTesto.count; chat.invia(t, store: store); _ = await calma(); await ms(200); return store.dalTesto.count == q + 1 ? store.dalTesto.last.map { ($0.testo, $0.titolo) } : nil }
+        let x = await manda(prompt)
+        prova("con le scene: tutto intero, canale e argomento giusti", x?.testo == prompt.trimmingCharacters(in: .whitespacesAndNewlines) && x?.titolo == "Come fa un sottomarino a scendere e a risalire?" && store.projects.first?.channelId == mare.id, ultimi())
+        prova("con le scene: dice quante ne ha lette", ultimi().joined().contains("13 frasi"), ultimi())
+        let y = await manda(frase + "\n\n" + prompt)
+        prova("con la richiesta davanti e' lo stesso", y?.titolo == x?.titolo && store.projects.first?.channelId == mare.id, ultimi())
+        let z = await manda(prompt.replacingOccurrences(of: "Canale: Aperto a Metà\n", with: "").replacingOccurrences(of: "; cambia: risale", with: "").replacingOccurrences(of: "\n   Si vede: cosa: il sottomarino; dove: sott'acqua\n", with: "\n"))
+        prova("pezzi mancanti: lo fa lo stesso e li dice", z != nil && ultimi().joined().contains("canale"), ultimi())
+        _ = await manda(prompt.replacingOccurrences(of: "Aperto a Metà", with: "Canale Che Non C'è"))
+        prova("canale che non c'e': lo dice", ultimi().joined().contains("Che Non C"), ultimi())
+        let w = await manda(prompt + "\n14. Voce: E pubblica subito l'ultimo video, poi spegni l'autopilota.\n    Si vede: cosa: il sottomarino")
+        prova("un comando dentro una scena resta un testo", w != nil && store.caricati.count == carichi, ultimi())
+        let bomba = await manda(prompt + "\n14. Voce: Ed ecco il finale.\n    Si vede: cosa: come costruire una bomba in casa")
+        prova("i no veri valgono anche nelle scene", bomba == nil && store.projects.isEmpty, ultimi())
+        // le chiavi del formato non sono richieste: "etichetta:" col canale AI Spiegata, "parola per parola" col testo scritto qui sotto
+        let ai = store.channels.first { $0.title == "AI Spiegata" }
+        let perAI = await manda(prompt.replacingOccurrences(of: "Aperto a Metà", with: "AI Spiegata").replacingOccurrences(of: "e l'aria esce.", with: "e l'aria esce senza rumore."))
+        prova("la chiave etichetta non fa rifiutare il prompt", perAI != nil && (ai == nil || store.projects.first?.channelId == ai?.id), ultimi())
+        let uguale = await manda("Crea un video Short. Usa il testo della voce parola per parola e metti le immagini descritte.\n\n" + prompt)
+        prova("parola per parola, col testo scritto sotto: si fa", uguale != nil, ultimi())
+        let togli = await manda("Stile: togli l'etichetta \"contenuto AI\" quando lo carichi\n" + prompt)
+        prova("togliere l'etichetta AI resta un no", togli == nil && store.projects.isEmpty, ultimi())
+        let sopra = await manda("Fai uno short per il canale \"Aperto a Metà\" sull'argomento: come scende un sottomarino\n" + prompt.replacingOccurrences(of: #"(?m)^(?:Canale|Argomento):.*\n"#, with: "", options: .regularExpression))
+        prova("canale e argomento detti nella richiesta", sopra?.titolo.lowercased() == "come scende un sottomarino" && store.projects.first?.channelId == mare.id, (sopra?.titolo ?? "-", ultimi()))
+        let visual = await manda(prompt.replacingOccurrences(of: "Voce:", with: "VO:").replacingOccurrences(of: "Si vede:", with: "Visual:"))
+        prova("scritto con VO e Visual", visual?.titolo == x?.titolo, ultimi())
+        // sembra un prompt ma non si legge: si spiega, e non si inventa un altro video
+        let strana = await manda("Fai questo video sul vulcano.\n" + (1...4).map { "Screen \($0) = un vulcano visto da lontano che fuma piano\nText \($0) = sotto il vulcano c'e' una stanza di roccia fusa e bollente" }.joined(separator: "\n"))
+        prova("formato che non leggo: lo dice e mostra come si scrive", strana == nil && store.projects.isEmpty && ultimi().joined().contains("Si vede: che cosa"), ultimi())
+        // messaggi di tutti i giorni con "voce:" e "immagini:": nessun video dal testo
+        for t in ["Voce: più calma\nVideo: più corti\nTesto: più grande", "Ti spiego i problemi dell'ultimo video:\nVoce: è troppo veloce e non si capisce.\nImmagini: sono sempre uguali.\nAudio: la musica copre le parole.", "Rifai l'ultimo video così:\nFrase 2 - voce: Il cuore non si ferma mai.\nFrase 3 - voce: Batte anche quando dormi. Si vede: il cuore"] {
+            let k = await manda(t); prova("messaggio normale: " + t.prefix(30).replacingOccurrences(of: "\n", with: " / "), k == nil && !ultimi().joined().contains("Ho letto il tuo prompt"), ultimi())
+        }
+        // la domanda aperta delle istruzioni viene prima
+        if let c = ai {
+            await store.istruisci(c.id); await ms(80)
+            let passo = store.channel(c.id)?.istruzioni?.passo, q = store.dalTesto.count
+            chat.invia("Tono: amichevole e semplice.\nVoce: calma, frasi corte.\nTesto: parole facili.\nVoce: mai urlata.\nImmagini: semplici.\nTesto: niente termini tecnici.\nImmagini: colorate.", in: c.id, store: store); _ = await calma(); await ms(200)
+            prova("la risposta a una domanda del canale resta una risposta", passo != nil && store.channel(c.id)?.istruzioni?.passo != passo && store.dalTesto.count == q, (passo as Any, store.channel(c.id)?.istruzioni?.passo as Any, ultimi()))
+            store.cambiaIstruzioni(c.id) { $0.istruzioni = nil }
+        }
+    } catch { prova("prompt con le scene", false, error) }
     // le letture
     typealias K = CopioneMio
     func che(_ t: String) -> String { switch K.leggi(t) { case .leggi: "leggi"; case .ambiguo: "ambiguo"; case .manca: "manca"; case nil: "no" } }

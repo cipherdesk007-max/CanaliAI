@@ -17,6 +17,7 @@ let controllo = ControlloScena(catalogo: catalogo, schemaScena: try! SchemaJSON.
 
 // "mancanti" da solo: per chi corregge la lettura delle frasi
 if CommandLine.arguments.contains("mancanti") { await provaPuntate(); provaInsieme(); try await provaMancanti(); await provaSchema(); await provaMisto(); print("KO \(no), riuscite \(si)"); exit(no == 0 ? 0 : 1) }
+if CommandLine.arguments.contains("scritte") { await provaRegiaScritta(); print("KO \(no), riuscite \(si)"); exit(no == 0 ? 0 : 1) }
 provaContratto()
 provaRighe()
 provaTempi()
@@ -44,7 +45,7 @@ await provaGiro()
 await provaPuntate(); provaInsieme(); try await provaMancanti()
 await provaMiglioria()
 await provaTreShort()
-await provaTestoTuo()
+await provaTestoTuo(); await provaRegiaScritta()
 await provaSchema()
 await provaOggetti()
 await provaMisto()

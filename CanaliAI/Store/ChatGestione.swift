@@ -234,8 +234,12 @@ extension ChatStore {
     /// "domani fai un video sui gatti su Cucina Lampo" -> senza "su Cucina Lampo": non e' l'argomento.
     static func senzaCanale(_ s: String, _ c: Channel?) -> String {
         guard let c else { return s }
-        let n = NSRegularExpression.escapedPattern(for: c.title)
-        let t = ScriptParser.replace("(?i)[ ,]*\\b(?:su|per|di|nel|sul|del)(?: canale)? [\"\u{201C}«]?\(n)[\"\u{201D}»]?(?=$|[ ,.:!?])[,:]?", in: s, with: "")
+        // "Aperto a Metà" scritto "aperto a meta'" e' lo stesso nome
+        let n = c.title.map { x -> String in
+            let v = NSRegularExpression.escapedPattern(for: String(x)), f = ScriptParser.fold(String(x))
+            return f == String(x).lowercased() ? v : "(?:\(v)|\(f)['\u{2019}]?)"
+        }.joined()
+        let t = ScriptParser.replace("(?i)[ ,]*\\b(?:su|per|di|nel|sul|del)(?: (?:il |mio |tuo )*canale)? [\"\u{201C}«]?\(n)[\"\u{201D}»]?(?=$|[ ,.:!?])[,:]?", in: s, with: "")
         return ScriptParser.replace("(?i)^[\"\u{201C}«]?\(n)[\"\u{201D}»]?\\s*[,:]\\s*", in: t, with: "").trimmingCharacters(in: .whitespaces)
     }
 

@@ -1,0 +1,14 @@
+{
+ "frase": "Canale: Aperto a Metà\nArgomento: Come fa un sottomarino a scendere e a risalire?\nProtagonista: un sottomarino, lungo e affusolato, con la torretta in alto e l'elica in fondo. Colore: grigio acciaio\nPezzi: casse di zavorra, elica, timoni\n\n1. Voce: Un sottomarino è un cilindro d'acciaio. Eppure galleggia sul mare.\n   Si vede: cosa: il sottomarino; dove: sul mare; cambia: galleggia\n2. Voce: Il segreto sono le casse di zavorra, grandi serbatoi attorno allo scafo.\n   Si vede: cosa: le casse di zavorra; dove: sul mare; cambia: si illuminano; etichetta: casse di zavorra\n3. Voce: Quando sono piene d'aria, il sottomarino pesa meno dell'acqua che sposta, e resta a galla.\n   Si vede: cosa: il sottomarino; dove: sul mare; cambia: galleggia\n4. Voce: Per immergersi apre gli sfoghi in alto, e l'aria esce.\n   Si vede: cosa: il sottomarino; dove: sott'acqua; cambia: escono bolle d'aria\n5. Voce: Intanto le casse si riempiono di acqua di mare, che entra dal basso.\n   Si vede: cosa: le casse di zavorra; dove: sott'acqua; cambia: si riempiono d'acqua\n6. Voce: Ora il sottomarino pesa di più, e scende verso il fondo.\n   Si vede: cosa: il sottomarino; dove: sott'acqua; cambia: scende verso il fondo\n7. Voce: A 300 metri l'acqua preme con circa 30 chili su ogni centimetro quadrato dello scafo.\n   Si vede: cosa: il sottomarino; dove: in fondo al mare; cambia: l'acqua lo preme da ogni lato\n8. Voce: Quando il peso è uguale alla spinta dell'acqua, il sottomarino resta fermo a quella profondità.\n   Si vede: cosa: il sottomarino; dove: in fondo al mare; cambia: la camera gli gira attorno\n9. Voce: L'elica a poppa spinge l'acqua indietro, e il sottomarino avanza.\n   Si vede: cosa: il sottomarino; dove: in fondo al mare; cambia: avanza; etichetta: elica a poppa\n10. Voce: I timoni orizzontali lo inclinano verso l'alto o verso il basso.\n   Si vede: cosa: il sottomarino; dove: in fondo al mare; cambia: si inclina; etichetta: timoni\n11. Voce: Per risalire, l'aria compressa svuota le casse dell'acqua.\n   Si vede: cosa: le casse di zavorra; dove: sott'acqua; cambia: si svuotano\n12. Voce: Il sottomarino torna leggero e risale verso la superficie.\n   Si vede: cosa: il sottomarino; dove: sott'acqua; cambia: risale\n13. Voce: E galleggia di nuovo. Sale e scende così: cambiando il proprio peso.\n   Si vede: cosa: il sottomarino; dove: sul mare; cambia: galleggia\n",
+ "argomento": "Come fa un sottomarino a scendere e a risalire?",
+ "canale": "Aperto a Metà",
+ "durata": [
+  55,
+  100
+ ],
+ "figure": [
+  "submarine"
+ ],
+ "passo": 45,
+ "scene": true
+}

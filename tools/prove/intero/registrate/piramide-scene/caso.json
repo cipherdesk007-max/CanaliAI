@@ -1,0 +1,19 @@
+{
+ "frase": "**Canale:** Aperto a Metà\n**Argomento:** Come è stata costruita la piramide di Cheope?\n**Protagonista:** la piramide, di pietra color sabbia, con quattro facce lisce\n\n**Altre cose:**\n- blocco di pietra: squadrato, grigio\n- slitta di legno: due pattini lunghi\n- rampa di mattoni: in salita\n- barca a vela: di legno, con una vela bianca\n- martello: con la testa di rame\n\n| # | Voce | Cosa | Dove | Cambia | Etichetta |\n|---|------|------|------|--------|-----------|\n| 1 | La piramide di Cheope ha circa 2,3 milioni di blocchi di pietra. | la piramide | nel deserto | la camera le gira attorno | - |\n| 2 | Quasi tutti i blocchi venivano da una cava vicina. | il blocco di pietra | in una cava | la camera si avvicina | blocco di pietra |\n| 3 | Gli operai tagliavano la pietra con scalpelli di rame e martelli. | il martello e il blocco di pietra | in una cava | uno accanto all'altro | - |\n| 4 | Poi trascinavano ogni blocco sopra una slitta di legno. | il blocco di pietra sopra la slitta | nel deserto | la slitta porta il blocco di pietra | - |\n| 5 | Bagnavano la sabbia davanti: così la slitta scivola meglio. | la slitta | nel deserto | avanza | - |\n| 6 | Il granito delle stanze interne arrivava da Assuan, in barca lungo il Nilo. | la barca a vela | sul fiume | avanza | - |\n| 7 | Per portare i blocchi in alto si usavano rampe di terra e mattoni. | il blocco di pietra sopra la rampa | nel deserto | il blocco di pietra sale sulla rampa | - |\n| 8 | La piramide sale così, uno strato dopo l'altro. | la piramide | nel deserto | si costruisce un pezzo alla volta | - |\n| 9 | Più la piramide cresceva, più le rampe diventavano lunghe e alte. | la rampa di mattoni | nel deserto | cresce | - |\n| 10 | Alla fine la coprirono con lastre di calcare bianco e liscio. | la piramide | nel deserto | si copre di lastre bianche | - |\n| 11 | Per questo, circa 4500 anni fa, la piramide brillava al sole. | la piramide | nel deserto | la camera le gira attorno | - |\n",
+ "argomento": "Come è stata costruita la piramide di Cheope?",
+ "canale": "Aperto a Metà",
+ "durata": [
+  45,
+  100
+ ],
+ "figure": [
+  "pyramid",
+  "block",
+  "sled",
+  "ramp",
+  "boat",
+  "hammer"
+ ],
+ "passo": 45,
+ "scene": true
+}
