@@ -1,0 +1,442 @@
+{
+"aspetto": {
+"ritmo": "calmo"
+},
+"capitoli": {
+"4": "Il motore",
+"13": "Il decollo",
+"18": "L'ala",
+"25": "La curva",
+"30": "La cabina",
+"35": "Senza motori",
+"40": "L'atterraggio",
+"45": "Riepilogo"
+},
+"atti": [
+{
+"frasi": [
+{
+"testo": "Come fa una macchina da quasi 400 tonnellate a restare in aria?",
+"sottotitoli": [
+"Come fa una macchina",
+"da quasi *400* tonnellate a restare in aria?"
+],
+"immagini": []
+},
+{
+"testo": "Andiamo a bordo, e seguiamola per tutto il viaggio: dal decollo all'atterraggio.",
+"sottotitoli": [
+"Andiamo a bordo, e seguiamola per tutto",
+"il viaggio: dal *decollo* all'*atterraggio*."
+],
+"immagini": []
+},
+{
+"testo": "Lungo la strada apriremo un motore, taglieremo un'ala, e in mezzo all'oceano spegneremo tutto.",
+"sottotitoli": [
+"Lungo la strada apriremo un motore,",
+"taglieremo un'ala,",
+"e in mezzo all'*oceano* spegneremo tutto."
+],
+"immagini": []
+},
+{
+"testo": "Cominciamo dal motore. Da fuori sembra un barile, con una grande ventola davanti.",
+"sottotitoli": [
+"Cominciamo dal motore.",
+"Da fuori sembra un barile,",
+"con una grande *ventola* davanti."
+],
+"immagini": []
+},
+{
+"testo": "Adesso apriamolo a metà.",
+"sottotitoli": [
+"Adesso apriamolo a *metà*."
+],
+"immagini": []
+},
+{
+"testo": "La ventola risucchia l'aria. E proprio qui, l'aria si divide.",
+"sottotitoli": [
+"La *ventola* risucchia l'aria.",
+"E proprio qui, l'aria si *divide*."
+],
+"immagini": []
+},
+{
+"testo": "Una piccola parte entra nel cuore del motore, e viene schiacciata, anche 40 volte.",
+"sottotitoli": [
+"Una piccola parte entra nel cuore del motore,",
+"e viene schiacciata, anche *40* volte."
+],
+"immagini": []
+},
+{
+"testo": "Poi arriva il carburante, e si accende: l'aria diventa rovente, e scappa via veloce.",
+"sottotitoli": [
+"Poi arriva il *carburante*, e si accende:",
+"l'aria diventa rovente, e scappa via veloce."
+],
+"immagini": []
+},
+{
+"testo": "Uscendo, fa girare questa turbina. E la turbina, con un lungo albero, fa girare la ventola.",
+"sottotitoli": [
+"Uscendo, fa girare questa *turbina*.",
+"E la *turbina*, con un lungo *albero*,",
+"fa girare la *ventola*."
+],
+"immagini": []
+},
+{
+"testo": "Ma la sorpresa è qui fuori: quasi tutta l'aria non tocca mai il fuoco. Gli passa intorno.",
+"sottotitoli": [
+"Ma la *sorpresa* è qui fuori:",
+"quasi tutta l'aria non tocca mai il *fuoco*.",
+"Gli passa intorno."
+],
+"immagini": []
+},
+{
+"testo": "Nei motori più recenti, su 10 chili d'aria, circa 9 fanno questa strada.",
+"sottotitoli": [
+"Nei motori più recenti, su *10* chili d'aria,",
+"circa *9* fanno questa strada."
+],
+"immagini": []
+},
+{
+"testo": "La spinta più grande la dà quest'aria: va indietro, e l'aereo va avanti.",
+"sottotitoli": [
+"La spinta più grande la dà quest'aria:",
+"va *indietro*, e l'aereo va *avanti*."
+],
+"immagini": []
+},
+{
+"testo": "Siamo in pista. I motori spingono forte, ma l'aereo resta a terra: gli manca la velocità.",
+"sottotitoli": [
+"Siamo in pista.",
+"I motori spingono forte, ma l'aereo",
+"resta a terra: gli manca la *velocità*."
+],
+"immagini": []
+},
+{
+"testo": "Per aiutarlo, da dietro le ali escono i flap. L'ala diventa più grande e più curva, e regge di più.",
+"sottotitoli": [
+"Per aiutarlo, da dietro le ali escono i *flap*.",
+"L'ala diventa più grande e più curva,",
+"e regge di più."
+],
+"immagini": []
+},
+{
+"testo": "Poi arriva un momento in cui non ci si può più fermare: la pista che resta non basta.",
+"sottotitoli": [
+"Poi arriva un momento in cui",
+"non ci si può più *fermare*:",
+"la pista che resta non basta."
+],
+"immagini": []
+},
+{
+"testo": "Da lì in poi si decolla, anche se un motore si rompe.",
+"sottotitoli": [
+"Da lì in poi si decolla,",
+"anche se un motore si *rompe*."
+],
+"immagini": []
+},
+{
+"testo": "Vicino ai 300 all'ora il muso si alza, e l'aereo si stacca da terra.",
+"sottotitoli": [
+"Vicino ai *300* all'ora il *muso* si alza,",
+"e l'aereo si stacca da terra."
+],
+"immagini": []
+},
+{
+"testo": "Ma che cosa lo tiene su? Forse a scuola ti hanno raccontato questa storia.",
+"sottotitoli": [
+"Ma che cosa lo tiene su?",
+"Forse a scuola ti hanno",
+"raccontato questa storia."
+],
+"immagini": []
+},
+{
+"testo": "L'aria di sopra fa una strada più lunga, quindi corre, per arrivare in fondo insieme a quella di sotto.",
+"sottotitoli": [
+"L'aria di sopra fa una strada più lunga,",
+"quindi corre, per arrivare",
+"in fondo insieme a quella di sotto."
+],
+"immagini": []
+},
+{
+"testo": "È una bella storia, ma è falsa. Nelle prove, l'aria di sopra arriva molto prima.",
+"sottotitoli": [
+"È una bella storia, ma è *falsa*.",
+"Nelle prove,",
+"l'aria di sopra arriva molto prima."
+],
+"immagini": []
+},
+{
+"testo": "E poi, certi aerei volano anche a testa in giù.",
+"sottotitoli": [
+"E poi, certi aerei volano",
+"anche a testa in *giù*."
+],
+"immagini": []
+},
+{
+"testo": "La verità è più semplice: l'ala è un po' inclinata, e piega l'aria verso il basso.",
+"sottotitoli": [
+"La verità è più semplice:",
+"l'ala è un po' *inclinata*,",
+"e piega l'aria verso il basso."
+],
+"immagini": []
+},
+{
+"testo": "L'ala spinge giù l'aria, e l'aria spinge su l'ala. È così che vola anche un aquilone.",
+"sottotitoli": [
+"L'ala spinge *giù* l'aria,",
+"e l'aria spinge su l'ala.",
+"È così che vola anche un aquilone."
+],
+"immagini": []
+},
+{
+"testo": "Questa spinta si chiama portanza. Quando è uguale al peso, l'aereo rimane alla stessa quota.",
+"sottotitoli": [
+"Questa spinta si chiama *portanza*.",
+"Quando è uguale al *peso*,",
+"l'aereo rimane alla stessa quota."
+],
+"immagini": []
+},
+{
+"testo": "Bene, siamo in alto. Ma come si gira, senza una strada e senza ruote?",
+"sottotitoli": [
+"Bene, siamo in alto.",
+"Ma come si *gira*,",
+"senza una strada e senza ruote?"
+],
+"immagini": []
+},
+{
+"testo": "In fondo alle ali ci sono gli alettoni. Quando uno si abbassa, l'altro si alza.",
+"sottotitoli": [
+"In fondo alle ali ci sono gli *alettoni*.",
+"Quando uno si abbassa, l'altro si alza."
+],
+"immagini": []
+},
+{
+"testo": "Dove l'alettone si abbassa, l'ala spinge di più, e sale. Dall'altra parte, scende.",
+"sottotitoli": [
+"Dove l'alettone si abbassa,",
+"l'ala spinge di più, e *sale*.",
+"Dall'altra parte, *scende*."
+],
+"immagini": []
+},
+{
+"testo": "Ora l'aereo è inclinato, e la portanza tira anche di lato. È lei che lo fa girare.",
+"sottotitoli": [
+"Ora l'aereo è inclinato,",
+"e la *portanza* tira anche di *lato*.",
+"È lei che lo fa girare."
+],
+"immagini": []
+},
+{
+"testo": "E il timone, in coda? Serve soprattutto a tenere il muso dritto durante la curva.",
+"sottotitoli": [
+"E il *timone*, in coda?",
+"Serve soprattutto a tenere",
+"il *muso* dritto durante la curva."
+],
+"immagini": []
+},
+{
+"testo": "Intanto siamo a 11 mila metri. Fuori ci sono più di 50 gradi sotto zero.",
+"sottotitoli": [
+"Intanto siamo a *11* mila metri.",
+"Fuori ci sono più di *50* gradi sotto zero."
+],
+"immagini": []
+},
+{
+"testo": "L'aria è così sottile che, senza aiuto, perderesti i sensi in meno di un minuto.",
+"sottotitoli": [
+"L'aria è così *sottile* che, senza aiuto,",
+"perderesti i sensi in meno di un *minuto*."
+],
+"immagini": []
+},
+{
+"testo": "Per questo la cabina viene gonfiata, come una gomma. Di solito, l'aria arriva proprio dai motori.",
+"sottotitoli": [
+"Per questo la *cabina* viene gonfiata,",
+"come una gomma.",
+"Di solito, l'aria arriva proprio dai motori."
+],
+"immagini": []
+},
+{
+"testo": "Dentro, però, non è come a casa: è come stare in montagna, a circa 2 mila metri.",
+"sottotitoli": [
+"Dentro, però, non è come a casa: è come stare",
+"in *montagna*, a circa 2 mila metri."
+],
+"immagini": []
+},
+{
+"testo": "E quel buchino nel finestrino? È fatto apposta: lascia passare l'aria, così a reggere la pressione è il vetro esterno.",
+"sottotitoli": [
+"E quel *buchino* nel finestrino?",
+"È fatto apposta: lascia passare l'aria, così",
+"a reggere la pressione è il vetro *esterno*."
+],
+"immagini": []
+},
+{
+"testo": "E adesso, la domanda che si fanno tutti: e se i motori si spengono?",
+"sottotitoli": [
+"E adesso, la domanda che si fanno tutti:",
+"e se i motori si *spengono*?"
+],
+"immagini": []
+},
+{
+"testo": "È successo davvero. Nel 2001, sull'Atlantico, un aereo restò senza carburante per una perdita.",
+"sottotitoli": [
+"È successo davvero.",
+"Nel *2001*, sull'Atlantico, un aereo",
+"restò senza *carburante* per una perdita."
+],
+"immagini": []
+},
+{
+"testo": "Si spensero tutti e due i motori. Ma un'ala non ha bisogno del motore: le basta l'aria che scorre.",
+"sottotitoli": [
+"Si spensero tutti e due i motori.",
+"Ma un'ala non ha bisogno del motore:",
+"le basta l'aria che *scorre*."
+],
+"immagini": []
+},
+{
+"testo": "Scendendo piano piano, l'aereo planò per 19 minuti e circa 120 chilometri, fino a un'isola.",
+"sottotitoli": [
+"Scendendo *piano* *piano*,",
+"l'aereo planò per *19* minuti",
+"e circa *120* chilometri, fino a un'isola."
+],
+"immagini": []
+},
+{
+"testo": "A bordo c'erano 306 persone. Si salvarono tutte.",
+"sottotitoli": [
+"A bordo c'erano *306* persone.",
+"Si salvarono tutte."
+],
+"immagini": []
+},
+{
+"testo": "Anche il nostro aereo sta arrivando. E deve fare una cosa difficile: andare piano, senza cadere.",
+"sottotitoli": [
+"Anche il nostro aereo sta arrivando.",
+"E deve fare una cosa difficile:",
+"andare *piano*, senza cadere."
+],
+"immagini": []
+},
+{
+"testo": "Tornano i flap, aperti del tutto. E sotto la pancia scende il carrello.",
+"sottotitoli": [
+"Tornano i *flap*, aperti del tutto.",
+"E sotto la pancia *scende* il *carrello*."
+],
+"immagini": []
+},
+{
+"testo": "Un attimo prima di toccare, il muso si alza un po': così le ruote di dietro arrivano per prime, e piano.",
+"sottotitoli": [
+"Un attimo prima di toccare,",
+"il *muso* si alza un po': così le ruote",
+"di dietro arrivano per prime, e *piano*."
+],
+"immagini": []
+},
+{
+"testo": "Appena tocca, sulle ali si alzano dei pannelli. Tolgono portanza, e il peso va sulle ruote: ora i freni mordono.",
+"sottotitoli": [
+"Appena tocca,",
+"sulle ali si alzano dei *pannelli*.",
+"Tolgono *portanza*, e il *peso* va sulle ruote:",
+"ora i *freni* mordono."
+],
+"immagini": []
+},
+{
+"testo": "Che fanno i motori? Continuano a girare nello stesso verso, ma l'aria della ventola viene mandata in avanti.",
+"sottotitoli": [
+"Che fanno i motori?",
+"Continuano a girare nello stesso verso,",
+"ma l'aria della *ventola*",
+"viene mandata in *avanti*."
+],
+"immagini": []
+},
+{
+"testo": "Rimettiamo insieme i pezzi. Il motore spinge l'aria indietro, e l'aereo va avanti.",
+"sottotitoli": [
+"Rimettiamo insieme i pezzi.",
+"Il motore spinge l'aria *indietro*,",
+"e l'aereo va *avanti*."
+],
+"immagini": []
+},
+{
+"testo": "Le ali spingono l'aria in giù, e l'aereo resta su.",
+"sottotitoli": [
+"Le ali spingono l'aria in *giù*,",
+"e l'aereo resta su."
+],
+"immagini": []
+},
+{
+"testo": "Per girare, inclina quella spinta. Per fermarsi, se ne libera.",
+"sottotitoli": [
+"Per girare, inclina quella spinta.",
+"Per *fermarsi*, se ne libera."
+],
+"immagini": []
+},
+{
+"testo": "Ecco come fa una macchina da quasi 400 tonnellate a restare in aria: non smette mai di spingere l'aria in giù.",
+"sottotitoli": [
+"Ecco come fa una macchina",
+"da quasi *400* tonnellate a restare in aria:",
+"non smette mai di spingere l'aria in *giù*."
+],
+"immagini": []
+},
+{
+"testo": "La prossima volta, chiedi un posto vicino all'ala: adesso sai che cosa sta facendo.",
+"sottotitoli": [
+"La prossima volta, chiedi un posto vicino",
+"all'ala: adesso sai che cosa sta facendo."
+],
+"immagini": []
+}
+]
+}
+]
+}
