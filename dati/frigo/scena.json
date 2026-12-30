@@ -1,0 +1,206 @@
+{
+ "atti": [
+  {
+   "frasi": [
+    {
+     "id": "F1",
+     "testo": "Il frigorifero non crea il freddo. Porta via il calore.",
+     "sottotitoli": [
+      "Il frigorifero",
+      "non crea il freddo.",
+      "Porta via il *calore*."
+     ],
+     "immagini": [
+      {
+       "evento": "batte",
+       "parola": "calore",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F2",
+     "testo": "Lo fa con un fluido speciale, che gira dentro un tubo chiuso.",
+     "sottotitoli": [
+      "Lo fa con un *fluido*",
+      "speciale, che gira",
+      "dentro un tubo chiuso."
+     ],
+     "immagini": []
+    },
+    {
+     "id": "F3",
+     "testo": "Dentro il frigo, questo liquido evapora: diventa gas.",
+     "sottotitoli": [
+      "Dentro il frigo,",
+      "questo liquido *evapora*:",
+      "diventa gas."
+     ],
+     "immagini": [
+      {
+       "evento": "attraversa",
+       "parola": "evapora",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F4",
+     "testo": "Per evaporare gli serve calore, e lo prende dall'aria e dal cibo.",
+     "sottotitoli": [
+      "Per evaporare gli serve",
+      "*calore*, e lo prende",
+      "dall'aria e dal *cibo*."
+     ],
+     "immagini": []
+    },
+    {
+     "id": "F5",
+     "testo": "Succede anche quando esci dalla doccia: l'acqua evapora, e tu senti freddo.",
+     "sottotitoli": [
+      "Succede anche quando",
+      "esci dalla *doccia*:",
+      "l'acqua evapora,",
+      "e tu senti *freddo*."
+     ],
+     "immagini": []
+    },
+    {
+     "id": "F6",
+     "testo": "Poi il gas arriva al compressore, il motore che senti ronzare.",
+     "sottotitoli": [
+      "Poi il gas arriva",
+      "al *compressore*,",
+      "il motore",
+      "che senti ronzare."
+     ],
+     "immagini": [
+      {
+       "evento": "apre",
+       "parola": "compressore",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F7",
+     "testo": "Il compressore lo schiaccia, e il gas diventa molto caldo.",
+     "sottotitoli": [
+      "Il compressore",
+      "lo *schiaccia*, e il gas",
+      "diventa molto *caldo*."
+     ],
+     "immagini": [
+      {
+       "evento": "batte",
+       "parola": "schiaccia",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F8",
+     "testo": "Ora è più caldo della cucina, così il calore esce dal retro.",
+     "sottotitoli": [
+      "Ora è più caldo",
+      "della cucina,",
+      "così il calore",
+      "*esce* dal retro."
+     ],
+     "immagini": [
+      {
+       "evento": "attraversa",
+       "parola": "esce",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F9",
+     "testo": "Ecco la sorpresa: se lasci la porta aperta, la cucina si scalda.",
+     "sottotitoli": [
+      "Ecco la sorpresa:",
+      "se lasci",
+      "la porta *aperta*,",
+      "la cucina si *scalda*."
+     ],
+     "immagini": [
+      {
+       "evento": "apre",
+       "parola": "aperta",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F10",
+     "testo": "Mentre cede calore, il gas torna liquido.",
+     "sottotitoli": [
+      "Mentre cede calore,",
+      "il gas torna *liquido*."
+     ],
+     "immagini": []
+    },
+    {
+     "id": "F11",
+     "testo": "Poi passa in un tubo sottilissimo, la pressione cala, e diventa gelido.",
+     "sottotitoli": [
+      "Poi passa in un tubo",
+      "*sottilissimo*,",
+      "la pressione cala,",
+      "e diventa *gelido*."
+     ],
+     "immagini": [
+      {
+       "evento": "attraversa",
+       "parola": "gelido",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    },
+    {
+     "id": "F12",
+     "testo": "Rientra nel frigo, e il giro ricomincia.",
+     "sottotitoli": [
+      "Rientra nel frigo,",
+      "e il giro *ricomincia*."
+     ],
+     "immagini": []
+    },
+    {
+     "id": "F13",
+     "testo": "Ecco il freddo del frigo: calore portato fuori.",
+     "sottotitoli": [
+      "Ecco il freddo",
+      "del frigo:",
+      "calore portato *fuori*."
+     ],
+     "immagini": [
+      {
+       "evento": "batte",
+       "parola": "fuori",
+       "volta": 1,
+       "taglio": "parola",
+       "durata": null
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "aspetto": {}
+}
