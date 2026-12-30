@@ -1,7 +1,2 @@
-"""Che cosa disegnare: lavori.json = [{"v": nome, "da": fotogramma, "a": fotogramma}]; senza da/a tutto il video. Un lavoro ogni 150 fotogrammi (5 secondi)."""
-import json
-out = []
-for l in json.load(open("lavori.json")):
-    tot = json.load(open(f"video/{l['v']}/lavoro/audio.json"))["fotogrammi"]
-    for x in range(l.get("da", 0) // 150 * 150, min(tot, l.get("a", tot)), 150): out.append({"v": l["v"], "da": x, "a": min(tot, x + 150)})
-print("pezzi=" + json.dumps(out))
+import json, os
+print("pezzi=" + json.dumps([{"v": v, "da": x, "a": min(n, x + 300)} for v in sorted(os.listdir("dati")) for n in [json.load(open(f"dati/{v}/lavoro/audio.json"))["fotogrammi"]] for x in range(0, n, 300)]))

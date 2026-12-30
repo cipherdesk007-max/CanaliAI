@@ -1,4 +1,4 @@
-# Il render grande degli Short, a pezzi da 5 secondi in parallelo. Non pubblica niente: i pezzi (senza audio) stanno in base64 nel registro.
+# Il render grande degli Short, a pezzi da 10 secondi in parallelo. Non pubblica niente: i pezzi (senza audio) stanno in base64 nel registro.
 name: Render a pezzi
 on:
   push:
@@ -30,11 +30,11 @@ jobs:
         with: {persist-credentials: false}
       - name: Attrezzi
         run: |
-          sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg xvfb libgl1-mesa-dri libegl1 libglx-mesa0 mesa-utils >/dev/null
-          npm install --silent --no-save --prefix "$RUNNER_TEMP/n" playwright-core@1.56.1; google-chrome --version; nproc; xvfb-run -a glxinfo -B | grep -E 'Device|renderer|core profile version' || true
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          npm install --silent --no-save --prefix "$RUNNER_TEMP/n" playwright-core@1.56.1; google-chrome --version; nproc
       - name: Disegna
         env: {V: "${{ matrix.pezzo.v }}", DA: "${{ matrix.pezzo.da }}", A: "${{ matrix.pezzo.a }}"}
         run: |
-          export PLAYWRIGHT="$RUNNER_TEMP/n/node_modules/playwright-core" CHROME="$(command -v google-chrome)" SCENA="$PWD/motore/Scene"
-          node motore/finale/rendi.js "video/$V" fuori 1080x1920 5 1 "$DA" "$A"
+          export PLAYWRIGHT="$RUNNER_TEMP/n/node_modules/playwright-core" CHROME="$(command -v google-chrome)" DATI="$PWD/dati/$V"
+          node tavole/rendi.js "$V" pezzo fuori "$DA" "$A"
           ls -l fuori; for f in fuori/*.mp4; do n=$(basename "$f"); echo "SHA $V/$n $(sha256sum "$f" | cut -d' ' -f1)"; base64 -w 60000 "$f" | sed "s#^#PEZZO $V/$n #"; done
