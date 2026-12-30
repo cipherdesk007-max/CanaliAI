@@ -36,5 +36,5 @@ jobs:
         env: {V: "${{ matrix.pezzo.v }}", DA: "${{ matrix.pezzo.da }}", A: "${{ matrix.pezzo.a }}"}
         run: |
           export PLAYWRIGHT="$RUNNER_TEMP/n/node_modules/playwright-core" CHROME="$(command -v google-chrome)" DATI="$PWD/dati/$V"
-          node tavole/rendi.js "$V" pezzo fuori "$DA" "$A"
+          for k in 1 2 3; do timeout -k 5 150 node tavole/rendi.js "$V" pezzo fuori "$DA" "$A" && break; pkill -9 chrome || true; done
           ls -l fuori; for f in fuori/*.mp4; do n=$(basename "$f"); echo "SHA $V/$n $(sha256sum "$f" | cut -d' ' -f1)"; base64 -w 60000 "$f" | sed "s#^#PEZZO $V/$n #"; done
