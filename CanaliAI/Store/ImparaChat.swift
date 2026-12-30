@@ -7,14 +7,19 @@ extension ChatStore {
     /// o la coda in pausa. Quel messaggio non fa altro; la chat resta aperta. Un testo che chiedi tu di leggere in un video non passa di qui: li' valgono i no veri.
     func aiutoSubito(_ testo: String, media: [ChatMedia], in c: UUID) -> Bool {
         if case .leggi? = CopioneMio.leggi(testo) { return false }
-        guard let a = AiutoSubito.trova(testo) else { return false }
+        guard let a = aiuto(testo, in: c) else { return false }
         scrivi(testo, media: media.isEmpty ? nil : media, in: c)
         ContestoChat.$conversazione.withValue(c) { post(a) }
         return true
     }
+    /// La risposta con il numero. Quella di Fiuto, che puo' sbagliare, non si ripete se il numero e' appena stato dato: "grazie, sto un po' meglio" merita una risposta vera.
+    /// Allora parla il modello, ma da quel messaggio non parte lo stesso nessuna azione (ChatStore.answer).
+    private func aiuto(_ testo: String, in c: UUID) -> String? {
+        AiutoSubito.regola(testo) ?? (messages.filter { $0.conversazione == c }.suffix(10).contains { !$0.fromUser && AiutoSubito.eSua($0.text) } ? nil : AiutoSubito.forse(testo))
+    }
     /// true = il messaggio e' gia' stato servito.
     func primaDiTutto(_ testo: String, store: AppStore) async -> Bool {
-        if let a = AiutoSubito.trova(testo) { post(a); return true }
+        if let a = aiuto(testo, in: ContestoChat.conversazione ?? aperta) { post(a); return true }
         // 1. l'elenco chiuso dei no: vale prima del modello e anche per una foto con la didascalia
         if let no = NoVero.trova(testo) { post(no.risposta(testo)); return true }
         // 2. gli interruttori, a voce

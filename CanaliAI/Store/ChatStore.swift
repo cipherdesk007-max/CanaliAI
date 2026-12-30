@@ -219,7 +219,7 @@ final class ChatStore: ObservableObject {
             let prompt = ChatBrain.prompt(history: history, message: text) + linkContext + Tutorial.blocco(text, ImparaStore.shared.abilita) + SchedeSwift.blocco(text) + (linkContext.isEmpty ? SapereStore.blocco(text) : "")
             // con dentro una regola del programmatore, o la sua risposta, non diventa mai un esempio
             // e nemmeno se poco prima qualcuno ha scritto che sta male: quelle parole non si conservano per insegnare
-            if !MemoriaEsempi.delProgrammatore([prompt], RulesStore.shared.testiDelProgrammatore), !history.contains(where: { $0.0 && AiutoSubito.trova($0.1) != nil }) { record = PromptRecord(system: system, prompt: prompt) }
+            if !MemoriaEsempi.delProgrammatore([prompt], RulesStore.shared.testiDelProgrammatore), !(history + [(true, text)]).contains(where: { $0.0 && AiutoSubito.trova($0.1) != nil }) { record = PromptRecord(system: system, prompt: prompt) }
             do {
                 let detto = history.map(\.1) + [text]
                 let (letta, come) = try await EngineLimits.$maxTokens.withValue(ChatBrain.parole) {
@@ -246,6 +246,7 @@ final class ChatStore: ObservableObject {
             reply = ChatBrain.Reply(reply: quick == nil ? "Senza modello AI capisco solo i comandi semplici: \"fai uno Short\", \"video lungo su…\", \"pubblica\", \"stato\", \"mostra\". Scaricalo in Impostazioni." : "Ok!", action: quick)
         }
         guard !Task.isCancelled else { return }   // Stop: nemmeno l'azione parte
+        if reply.action != nil, AiutoSubito.trova(text) != nil { reply.action = nil }      // forse sta ancora male: gli si risponde e basta
         if reply.action?.name.hasPrefix("crea_") == true, Self.vietaVideo(text) { reply.action = nil }      // il modello puo' perdersi il "non"
         // manca il nome, l'indirizzo o che cosa cambiare: si chiede, invece di dire "fatto" o di inventarlo
         if reply.action?.name == "apri", let u = urls.first, ChatBrain.indirizzo(reply.action?.value) == nil { reply.action?.value = u.absoluteString }
