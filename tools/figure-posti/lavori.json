@@ -1,202 +1,54 @@
 {
- "tavole-a-11": [
+ "tavole-p-11": [
   {
-   "nome": "tavole-a",
-   "largo": 512,
-   "alto": 512,
+   "nome": "tavole-p",
+   "largo": 448,
+   "alto": 672,
    "seme": 11,
-   "sagoma": true,
+   "sagoma": false,
    "voci": [
     {
-     "id": "jumbo1",
-     "testo": "A single huge four-engine jumbo jet airliner in flight, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left, suspended in empty space. Very long white fuselage with two rows of small round windows and a raised upper deck hump behind the cockpit, two bright orange engines under the wing, bright orange tail fin, wheels folded away Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+     "id": "freezer",
+     "testo": "View straight into the inside of an empty home freezer, pale blue and white walls covered with frost and small icicles, two empty shelves high up, soft cold light. Foreground: flat empty frosty white shelf across the whole lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
     },
     {
-     "id": "jumbo2",
-     "testo": "A single huge four-engine jumbo jet airliner, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the front, perfectly symmetrical, both very long wings spread to the left and to the right, suspended in empty space. White round nose with a tall double deck, four orange engines, two under each wing, orange tail fin Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+     "id": "fornello",
+     "testo": "Wide view of a cozy kitchen with a sunny yellow wall and orange cabinets, low camera, warm daylight. Foreground: flat clean dark steel gas stove top with one empty round burner in the middle, across the whole lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
     },
     {
-     "id": "jumbo3",
-     "testo": "A single huge four-engine jumbo jet airliner standing on its many wheels, the entire object centered and fully visible with wide empty margin on every side, three-quarter front view, nose on the right. White fuselage with a raised upper deck hump, four big orange engines, orange tail fin, black wheels Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+     "id": "oceano",
+     "testo": "Wide aerial view of a vast deserted blue ocean at sunset, golden clouds, small green volcanic islands far away on the horizon. Foreground: calm deep blue ocean surface across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
     },
     {
-     "id": "turbina",
-     "testo": "A single jet engine of an airliner, the entire object centered and fully visible with wide empty margin on every side, exact side profile view, long horizontal shape, wide round intake on the right end, narrow metal exhaust cone on the left end. Smooth orange cylinder cover, shiny steel ring around the intake on the right, steel exhaust nozzle on the left Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "pista",
-     "testo": "A single huge white airliner landing, the entire object centered and fully visible with wide empty margin on every side, side view, nose on the right slightly raised, wheels lowered. White fuselage, orange tail fin, orange engines, black wheels hanging below Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+     "id": "isola",
+     "testo": "Wide side view of an empty airport runway crossing the picture from left to right on a green island, bright blue ocean and a green volcano behind it, big clear blue sky, low camera, bright daylight. Foreground: flat gray asphalt across the whole lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
     }
    ]
   }
  ],
- "tavole-a-4021": [
+ "tavole-p-4021": [
   {
-   "nome": "tavole-a",
-   "largo": 512,
-   "alto": 512,
+   "nome": "tavole-p",
+   "largo": 448,
+   "alto": 672,
    "seme": 4021,
-   "sagoma": true,
+   "sagoma": false,
    "voci": [
     {
-     "id": "jumbo1",
-     "testo": "A single huge four-engine jumbo jet airliner in flight, the entire object centered and fully visible with wide empty margin on every side, exact flat side profile view at eye level, nose on the right, tail on the left, suspended in empty space. Very long white fuselage with two rows of small round windows and a raised upper deck hump behind the cockpit, two bright orange engines under the wing, bright orange tail fin, wheels folded away Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+     "id": "freezer",
+     "testo": "View straight into the inside of an empty home freezer, pale blue and white walls covered with frost and small icicles, two empty shelves high up, soft cold light. Foreground: flat empty frosty white shelf across the whole lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
     },
     {
-     "id": "jumbo2",
-     "testo": "A single huge four-engine jumbo jet airliner, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the front, perfectly symmetrical, both very long wings spread to the left and to the right, suspended in empty space. White round nose with a tall double deck, four orange engines, two under each wing, orange tail fin Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+     "id": "fornello",
+     "testo": "Wide view of a cozy kitchen with a sunny yellow wall and orange cabinets, low camera, warm daylight. Foreground: flat clean dark steel gas stove top with one empty round burner in the middle, across the whole lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
     },
     {
-     "id": "jumbo3",
-     "testo": "A single huge four-engine jumbo jet airliner standing on its many wheels, the entire object centered and fully visible with wide empty margin on every side, three-quarter front view, nose on the right. White fuselage with a raised upper deck hump, four big orange engines, orange tail fin, black wheels Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+     "id": "oceano",
+     "testo": "Wide aerial view of a vast deserted blue ocean at sunset, golden clouds, small green volcanic islands far away on the horizon. Foreground: calm deep blue ocean surface across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
     },
     {
-     "id": "turbina",
-     "testo": "A single jet engine of an airliner, the entire object centered and fully visible with wide empty margin on every side, exact side profile view, long horizontal shape, wide round intake on the right end, narrow metal exhaust cone on the left end. Smooth orange cylinder cover, shiny steel ring around the intake on the right, steel exhaust nozzle on the left Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "pista",
-     "testo": "A single huge white airliner landing, the entire object centered and fully visible with wide empty margin on every side, side view, nose on the right slightly raised, wheels lowered. White fuselage, orange tail fin, orange engines, black wheels hanging below Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    }
-   ]
-  }
- ],
- "tavole-b-11": [
-  {
-   "nome": "tavole-b",
-   "largo": 512,
-   "alto": 512,
-   "seme": 11,
-   "sagoma": true,
-   "voci": [
-    {
-     "id": "mais1",
-     "testo": "A single dry yellow corn kernel taken off the cob, the entire object centered and fully visible with wide empty margin on every side, macro view from the front, standing upright. Flat tooth shape: wide rounded top, straight sides getting narrower toward a small pale cream pointed base, bright golden yellow glossy skin, a pale oval mark in the middle Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "mais2",
-     "testo": "A single kernel of maize, the entire object centered and fully visible with wide empty margin on every side, macro view, lying on its flat side. Wedge-shaped golden yellow grain, wide at the top and narrow at the pale base, small dent on the top, shiny skin Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "fiocco1",
-     "testo": "A single popped popcorn flake, the entire object centered and fully visible with wide empty margin on every side, macro close view. One single irregular butterfly-shaped flake of popcorn, white crispy puffy lobes sticking out in every direction, thin golden brown hull bits in the center Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "fiocco2",
-     "testo": "A single piece of popcorn, the entire object centered and fully visible with wide empty margin on every side, macro close view from the side. One white fluffy irregular piece of popped corn with four uneven rounded lobes and a small amber skin fragment at the bottom Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "pentola",
-     "testo": "A single open empty red cooking pot, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the side at eye level. Glossy red pot with two side handles and a steel rim, nothing inside Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "ciotola",
-     "testo": "A single white ceramic bowl, the entire object centered and fully visible with wide empty margin on every side, slight three-quarter view from above. Heaped with white popcorn Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    }
-   ]
-  }
- ],
- "tavole-b-4021": [
-  {
-   "nome": "tavole-b",
-   "largo": 512,
-   "alto": 512,
-   "seme": 4021,
-   "sagoma": true,
-   "voci": [
-    {
-     "id": "mais1",
-     "testo": "A single dry yellow corn kernel taken off the cob, the entire object centered and fully visible with wide empty margin on every side, macro view from the front, standing upright. Flat tooth shape: wide rounded top, straight sides getting narrower toward a small pale cream pointed base, bright golden yellow glossy skin, a pale oval mark in the middle Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "mais2",
-     "testo": "A single kernel of maize, the entire object centered and fully visible with wide empty margin on every side, macro view, lying on its flat side. Wedge-shaped golden yellow grain, wide at the top and narrow at the pale base, small dent on the top, shiny skin Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "fiocco1",
-     "testo": "A single popped popcorn flake, the entire object centered and fully visible with wide empty margin on every side, macro close view. One single irregular butterfly-shaped flake of popcorn, white crispy puffy lobes sticking out in every direction, thin golden brown hull bits in the center Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "fiocco2",
-     "testo": "A single piece of popcorn, the entire object centered and fully visible with wide empty margin on every side, macro close view from the side. One white fluffy irregular piece of popped corn with four uneven rounded lobes and a small amber skin fragment at the bottom Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "pentola",
-     "testo": "A single open empty red cooking pot, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the side at eye level. Glossy red pot with two side handles and a steel rim, nothing inside Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "ciotola",
-     "testo": "A single white ceramic bowl, the entire object centered and fully visible with wide empty margin on every side, slight three-quarter view from above. Heaped with white popcorn Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    }
-   ]
-  }
- ],
- "tavole-c-11": [
-  {
-   "nome": "tavole-c",
-   "largo": 512,
-   "alto": 512,
-   "seme": 11,
-   "sagoma": true,
-   "voci": [
-    {
-     "id": "iceberg",
-     "testo": "A single iceberg, the entire object centered and fully visible with wide empty margin on every side, exact flat side view, the whole iceberg, suspended in empty space. Irregular rugged mountain of ice, small snowy white jagged peak on top, enormous pale turquoise blue faceted ice body below getting narrower at the bottom Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "bottiglia",
-     "testo": "A single closed glass bottle completely full of water up to the cap, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the front, standing upright. Transparent glass bottle, light blue water fills the body and the whole neck, no air, red cap Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "rotta",
-     "testo": "A single broken glass bottle full of white ice, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the front, standing upright. Transparent glass bottle filled with solid pale blue ice up to the cap, long cracks in the glass, red cap Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "bicchiere",
-     "testo": "A single clear drinking glass full of light blue water, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the side at eye level. Straight tall glass, water almost up to the rim, no ice, no straw Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "cubo",
-     "testo": "A single ice cube, the entire object centered and fully visible with wide empty margin on every side, seen from the front, slightly from above. One pale blue transparent ice cube with rounded edges and small bubbles inside Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "carpa",
-     "testo": "A single goldfish, the entire object centered and fully visible with wide empty margin on every side, exact flat side view, swimming, head on the right. Cute round orange goldfish, big soft fins, open friendly eye Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    }
-   ]
-  }
- ],
- "tavole-c-4021": [
-  {
-   "nome": "tavole-c",
-   "largo": 512,
-   "alto": 512,
-   "seme": 4021,
-   "sagoma": true,
-   "voci": [
-    {
-     "id": "iceberg",
-     "testo": "A single iceberg, the entire object centered and fully visible with wide empty margin on every side, exact flat side view, the whole iceberg, suspended in empty space. Irregular rugged mountain of ice, small snowy white jagged peak on top, enormous pale turquoise blue faceted ice body below getting narrower at the bottom Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
-    },
-    {
-     "id": "bottiglia",
-     "testo": "A single closed glass bottle completely full of water up to the cap, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the front, standing upright. Transparent glass bottle, light blue water fills the body and the whole neck, no air, red cap Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "rotta",
-     "testo": "A single broken glass bottle full of white ice, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the front, standing upright. Transparent glass bottle filled with solid pale blue ice up to the cap, long cracks in the glass, red cap Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "bicchiere",
-     "testo": "A single clear drinking glass full of light blue water, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the side at eye level. Straight tall glass, water almost up to the rim, no ice, no straw Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "cubo",
-     "testo": "A single ice cube, the entire object centered and fully visible with wide empty margin on every side, seen from the front, slightly from above. One pale blue transparent ice cube with rounded edges and small bubbles inside Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
-    },
-    {
-     "id": "carpa",
-     "testo": "A single goldfish, the entire object centered and fully visible with wide empty margin on every side, exact flat side view, swimming, head on the right. Cute round orange goldfish, big soft fins, open friendly eye Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a pure white seamless background."
+     "id": "isola",
+     "testo": "Wide side view of an empty airport runway crossing the picture from left to right on a green island, bright blue ocean and a green volcano behind it, big clear blue sky, low camera, bright daylight. Foreground: flat gray asphalt across the whole lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
     }
    ]
   }
