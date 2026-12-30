@@ -41,6 +41,29 @@ Nel dubbio, no. Un errore della fonte conta come errore. Le prime due righe pesa
 Riletti con questo metro i miei 16: ne restano 7 (timpani, stelle lente, muco, Atacama, cenere, brezza, carne). Con i 5 della T4, tolto il doppione sulla carne: 11 su 300.
 `metro.py` controlla da solo i punti 1 e 4: sui copioni gia' letti segna 31 dei 53 bocciati e 5 degli 11 buoni, che vengono riscritti, non buttati.
 
+## IN PAUSA dal 30/12: si riprende solo dopo la consegna dell'app
+Deciso dall'utente. Produzione e maestro fermati; nessun addestramento e' partito.
+
+**Dove siamo** (passo 1: Riparatore e Controllore; un lettore solo, non alla cieca)
+
+| | approvati | scartati | da leggere | validi dopo i controlli | servono |
+|---|---|---|---|---|---|
+| Riparatore | 26 | 8 | 7 | 25 | 100 |
+| Controllore, false | 91 | 54 | 28 | 74 | 120 |
+| Controllore, vere | 89 | 17 | 139 | 59 | 80 |
+
+"Validi dopo i controlli" e' contato sugli approvati, PRIMA del confronto sul senso con le domande d'esame, che manca per 87 temi su 101. Temi passati al maestro per questo: 129 su 493. Con quelli rimasti stimo circa 110 riparazioni buone in circa 10 ore su questa macchina: possono non bastare.
+
+**Che cosa e' salvato qui**: `dati/v2/locale/` (tutti i temi e gli esempi grezzi), `dati/v2/passo1/letti.json` (le letture), `dati/v2/grezzi/`. **Fuori dal progetto**, da rifare se la macchina sparisce: il maestro (GGUF, 13,7 GB, indirizzo e impronta in `colab.py`), llama.cpp (versione in `colab.py`), Wikipedia italiana (indirizzo in `colab.py`), le richieste dell'esame da 280 in un file di testo, una per riga (le ha la sessione dell'esame; non vanno messe qui).
+
+**Come si riparte**
+1. `mkdir -p $CART`, poi copiare li' `dati/v2/grezzi/*` e dopo `dati/v2/locale/*`; `quesiti_locali.json` va chiamato `quesiti.json`.
+2. Accendere il maestro (`dati/v2/locale/avvia_maestro.sh`, percorsi da adattare), aspettare che `/health` risponda.
+3. `ORE=11 RIP=120 python filone.py 8101 passi`: riprende dai temi non fatti.
+4. `python passo1.py leggere rip no`, leggere TUTTO, `python passo1.py segna ...`; delle vere basta arrivare a 80 valide.
+5. `python passo1.py temi`, `python filone.py 8101 doppioni_passo1`, `E280=FILE python passo1.py monta`. Se si rifiuta, mancano esempi: non si abbassa la soglia.
+6. Solo dopo: i due lettori umani, poi il quaderno Colab (mai provato su una T4).
+
 ## Primo passo della 2.0: solo Riparatore e Controllore (scritto il 29/12, prima dei dati e dell'addestramento)
 Perche' solo questi due: sono gli unici passi dell'uso dell'app dove la base sbaglia abbastanza da poter dimostrare un miglioramento (Riparatore 28 su 41, Controllore 77 su 86). Chat e porta non entrano: niente da dimostrare, e i casi delicati si tengono nel codice dell'app.
 - **Dati**: Riparatore 100, Controllore 120 false e 80 vere, un decimo da parte su domande diverse. Tutti dal maestro aperto; via le false assurde. Prima di addestrare si leggono TUTTE le riparazioni e almeno 50 righe del Controllore: al massimo 2 errori su 50.
