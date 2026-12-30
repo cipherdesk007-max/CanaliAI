@@ -8,6 +8,9 @@ Prima era 3.0 (52). Il numero fra parentesi lo mette GitHub a ogni compilazione 
 - **Dentro le cose.** Una parte nascosta che si riempie o si svuota si vede da dentro, col livello che sale e scende.
 - **Calore.** Se il telefono scalda, l'app aspetta che si raffreddi invece di saltare i disegni, e dice quali mancano. Puoi anche toccare "Vai avanti adesso".
 - **Chat.** Capisce i messaggi di più frasi e i sì, pubblica solo quello che hai chiesto e all'ora che hai detto. Le tue regole arrivano a chi scrive e a chi disegna.
+- **Prompt con le scene.** Incolli in chat un messaggio solo con la voce e, frase per frase, "si vede: ...": l'app legge le tue parole e segue le tue scene. Se qualcosa manca o viene diverso, lo dice. Come si scrive: `tools/prompt/guida.md`.
+- **Vapore, livelli e movimenti.** Il vapore esce a sbuffi, chi si sposta non salta più indietro, chi sale resta sotto i sottotitoli.
+- **Chi sta male.** Se scrivi che stai male o sei in pericolo, la chat ti dà subito il numero giusto e non fa altro. Fermate anche altre richieste di truffa.
 - **Mac.** Se non disegna, dice perché; se una prova di velocità non riesce, la rifà da solo.
 
 ## Che cosa non va ancora

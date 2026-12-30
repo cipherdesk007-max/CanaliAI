@@ -192,6 +192,13 @@ enum AiutoSubito {
         }
         return nil
     }
+    /// Un testo da leggere nel video puo' raccontare qualsiasi cosa: ci si ferma solo se chi lo legge saluta per sempre.
+    static func addio(_ testo: String) -> String? {
+        let d = Detto(testo)
+        guard d.t.count > 5, !trascrizione(testo), vita(d) || troppePastiglie(d) else { return nil }
+        // "se senti puzza di gas esci", "se pensi di farla finita chiama": spiegano, e aiutano chi guarda
+        return d.c(#"addio|(?:scusate|perdonate|salutate)(?:mi)?|non (?:cercatemi|piangete)|(?:vi|ti) (?:ho voluto|voglio) (?:\w+ )?bene|non (?:ci saro|torno|mi vedrete) piu|non ci fossi|senza di me"#) && !d.c(#"112|2327|numero verde|parlane|chiedi aiuto|chiama\w*"#) ? regola(testo) : nil
+    }
     /// Nessuna regola, ma le parole insieme pesano da quella parte (Fiuto): una risposta che vale per piu' casi, e che ammette di poter sbagliare.
     static func forse(_ testo: String) -> String? {
         guard !trascrizione(testo) else { return nil }

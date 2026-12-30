@@ -4,10 +4,11 @@ import Foundation
 // `primaDiTutto` in ChatCoda.avanti, prima di qualsiasi altra lettura del messaggio, e `ferma` in cima a ChatStore.perform.
 extension ChatStore {
     /// Il primo passo di `invia`, prima di comandi, regole, coda e testi lunghi: chi ha bisogno adesso ha il numero subito, anche con un video in lavorazione
-    /// o la coda in pausa. Quel messaggio non fa altro; la chat resta aperta. Un testo che chiedi tu di leggere in un video non passa di qui: li' valgono i no veri.
+    /// o la coda in pausa. Quel messaggio non fa altro; la chat resta aperta. Di un testo da leggere in un video si guarda solo se e' un addio.
     func aiutoSubito(_ testo: String, media: [ChatMedia], in c: UUID) -> Bool {
-        if case .leggi? = CopioneMio.leggi(testo) { return false }
-        guard let a = aiuto(testo, in: c) else { return false }
+        let a: String?
+        if case .leggi(let t, _)? = CopioneMio.leggi(testo) { a = AiutoSubito.addio(CopioneScene.leggi(t)?.testo ?? t) } else { a = aiuto(testo, in: c) }
+        guard let a else { return false }
         scrivi(testo, media: media.isEmpty ? nil : media, in: c)
         ContestoChat.$conversazione.withValue(c) { post(a) }
         return true

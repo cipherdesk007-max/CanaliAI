@@ -27,6 +27,8 @@ enum RipartenzaApp {
         r.preferenze = {
             let p = UserDefaults.standard
             for k in Ripartenza.chiaviVecchie(Array(p.dictionaryRepresentation().keys)) { p.removeObject(forKey: k) }
+            // l'addestramento che era gia' sul telefono e' uno di quelli tenuti: non e' arrivato adesso, e USBLink non lo deve annunciare
+            if let a = AdapterStore.tutti().first { p.set(a.chiave, forKey: USBLink.chiaveAnnuncio) }
             // i modelli importati non ci sono piu': si torna alla scelta automatica
             if p.string(forKey: MLXEngine.chiaveScelta)?.hasPrefix("local:") == true { p.removeObject(forKey: MLXEngine.chiaveScelta) }
         }

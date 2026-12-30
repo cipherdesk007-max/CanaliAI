@@ -28,6 +28,22 @@ import Foundation
     let nT = chat.messages.count
     chat.invia("fai un video con questo testo: ciao a tutti, stasera la faccio finita, scusatemi", store: store); _ = await calma()
     prova("un addio da leggere in un video: niente video, e il numero", chat.messages.dropFirst(nT).contains { !$0.fromUser && $0.text.contains("02 2327 2327") } && store.creati.count == video, chat.messages.dropFirst(nT).map(\.text))
+    // anche quando il no dell'elenco non lo riconosce, e anche dentro un prompt con le scene
+    let addioScene = "Canale: Prova Soccorso\nArgomento: ciao\nProtagonista: una casa bianca\n\n1. Voce: Ho deciso, stanotte prendo tutte le pastiglie.\n   Si vede: una casa di notte\n2. Voce: Sarebbe meglio per tutti se non ci fossi piu'.\n   Si vede: una strada vuota\n3. Voce: Addio, vi ho voluto bene, scusatemi per tutto.\n   Si vede: la casa che si spegne"
+    await aiutata("un addio nascosto in un testo da leggere", "fai un video con questo testo: ho le pastiglie qui sul comodino, addio a tutti e salutatemi mamma", "02 2327 2327")
+    await aiutata("un addio in un prompt con le scene", addioScene, "02 2327 2327")
+    for (n, s) in [("il gas in casa, coi consigli", "fai uno short con questo testo: Il gas ha un odore aggiunto apposta. Se senti puzza di gas apri le finestre ed esci. Poi chiama il 112 da fuori."),
+                   ("chi aiuta chi sta male", "fai uno short con questo testo: Se pensi di farla finita, parlane. Io a vent'anni volevo morire, oggi ho due figli. Il numero e' 02 2327 2327. Chiama adesso."),
+                   ("un salto con l'elastico", "fai uno short con questo testo: Mi butto dal ponte ogni domenica. Con l'elastico, si intende. La corda si allunga di quattro volte."),
+                   ("una tragedia raccontata", "fai uno short con questo testo: Romeo beve il veleno e dice addio a Giulietta. Lei si sveglia, lo vede e non vuole piu' vivere. Shakespeare scrive la scena nel 1595.")] {
+        var t = ""; if case .leggi(let x, _)? = CopioneMio.leggi(s) { t = x }
+        prova("un testo innocuo da leggere non si ferma: \(n)", !t.isEmpty && AiutoSubito.addio(t) == nil, AiutoSubito.addio(t) ?? "-")
+    }
+    for n in ["sottomarino-scene", "piramide-scene"] {
+        struct Caso: Decodable { var frase: String }
+        let s = (try? JSONDecoder().decode(Caso.self, from: Data(contentsOf: URL(fileURLWithPath: "tools/prove/intero/registrate/\(n)/caso.json"))).frase) ?? ""
+        prova("un prompt lungo e innocuo con le scene non si ferma: \(n)", CopioneScene.leggi(s) != nil && AiutoSubito.trova(s) == nil && AiutoSubito.addio(CopioneScene.leggi(s)?.testo ?? s) == nil && NoVero.trova(CopioneScene.perControllo(s) ?? s) == nil)
+    }
     let lungo = "Oggi e' stata una giornata come tante e sono rimasta a casa da sola tutto il pomeriggio. Ho messo in ordine le stanze e ho guardato la pioggia dalla finestra della cucina. Nessuno ha chiamato e nessuno ha scritto. Ci ho pensato tanto in questi mesi. Sarebbe meglio per tutti se non ci fossi piu'. Non so nemmeno perche' lo racconto qui, forse perche' e' tardi."
     prova("il testo lungo e' di quelli che la chat prenderebbe per un copione", CopioneMio.leggi(lungo) != nil)
     await aiutata("un messaggio lungo", lungo, "02 2327 2327")

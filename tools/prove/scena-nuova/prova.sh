@@ -8,5 +8,6 @@ node appoggio.js || exit 1
 node posti.js || exit 1
 node macchie.js prova || exit 1
 node provino3d.js || exit 1
+node generali.js || exit 1
 if [ "$1" = lunga ]; then for s in finestrino dita rialto; do u=$(node vedi.js $s 1 /dev/null 180x320 1 1 conti 2>&1); echo "$u" | grep -q "<<<" && { echo "$u" | grep "<<<"; echo "SCENA-NUOVA: $s NO"; exit 1; }; echo "  ok  $s"; done; node soggetti.js tutti "" conti || exit 1; fi
 echo "SCENA-NUOVA: RIUSCITA"
