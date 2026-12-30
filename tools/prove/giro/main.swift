@@ -16,7 +16,7 @@ let schemi = URL(fileURLWithPath: CommandLine.arguments[2])
 let controllo = ControlloScena(catalogo: catalogo, schemaScena: try! SchemaJSON.leggi(Data(contentsOf: schemi.appendingPathComponent("scena.schema.json"))), schemaTempi: try! SchemaJSON.leggi(Data(contentsOf: schemi.appendingPathComponent("tempi.schema.json"))))
 
 // "mancanti" da solo: per chi corregge la lettura delle frasi
-if CommandLine.arguments.contains("mancanti") { await provaPuntate(); provaInsieme(); provaAzioni(); try await provaMancanti(); await provaSchema(); await provaMisto(); print("KO \(no), riuscite \(si)"); exit(no == 0 ? 0 : 1) }
+if CommandLine.arguments.contains("mancanti") { await provaPuntate(); provaInsieme(); provaAzioni(); await provaRitorno(); try await provaMancanti(); await provaSchema(); await provaMisto(); print("KO \(no), riuscite \(si)"); exit(no == 0 ? 0 : 1) }
 provaContratto()
 provaRighe()
 provaTempi()
@@ -41,7 +41,7 @@ do {   // la stessa figura non torna mai uguale: cambiano lato e distanza, non p
 }
 await provaCreato(); await provaGenerata(); await provaRiferimenti(); await provaUnione()
 await provaGiro()
-await provaPuntate(); provaInsieme(); provaAzioni(); try await provaMancanti()
+await provaPuntate(); provaInsieme(); provaAzioni(); await provaRitorno(); try await provaMancanti()
 await provaMiglioria()
 await provaTreShort()
 await provaTestoTuo()

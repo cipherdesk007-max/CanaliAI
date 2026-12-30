@@ -84,13 +84,20 @@ const SCENE = {
     const A = B.metti(p.da, fianco, 2.3), Z = B.metti(p.a, 1.75, 2.3, 0.1), d = tocca(A, Z), y = Math.min(1.8, TERRA + Math.max(A.h, Z.h) + 0.32), f = B.freccia([V(-0.6, y, 0.6), V(1.6, y, 0.6)]);
     return (k) => { const u = fase(k, 0.12, 0.7); B.in(A, -1.0); B.in(Z, lerp(-1.0 + d, 1.3, u)); Z.ruota(-0.08 * Math.sin(Math.PI * u)); f(fase(k, 0.08, 0.42)); };
   },
+  /** Chi aspira scendendo o butta fuori salendo: la materia sta nello spazio che la cosa apre o chiude sopra (o sotto) di se', ed entra o esce da li'. Non passa attraverso la cosa. */
+  pompa(B, p, dentro) {
+    const giu = p.verso === 'giu', sopra = giu === dentro /* lo spazio che cresce quando aspira, o che cala quando butta fuori */, A = B.metti(p.da, 2.5, 1.85, 0.05), m = B.nube(p.cosa, 46, 0.3), corsa = 1.45, f = B.freccia(giu ? [V(1.55, 1.3, 0.9), V(1.55, -1.3, 0.9)] : [V(1.55, -1.3, 0.9), V(1.55, 1.3, 0.9)]), w = Math.max(1.3, A.w * 0.9);
+    return (k, t) => { const u = fase(k, 0.08, 0.78), q = corsa * (giu ? 1 - u : u); B.in(A, 0, q); f(fase(k, 0.05, 0.4)); const base = B.piede(A), a0 = sopra ? base + A.h * 0.94 : TERRA, a1 = sopra ? TERRA + corsa + A.h + 0.35 : base, alto = Math.max(0.12, a1 - a0), bocca = sopra ? a1 : TERRA + 0.3;
+      m((i, r) => { const s = (r[0] + t * 0.45) % 1, e = dentro ? s : 1 - s /* quanto e' gia' dentro lo spazio */, x1 = (r[1] - 0.5) * w, y1 = a0 + 0.1 + r[2] * Math.max(0.05, alto - 0.2); /* i due terzi stanno nello spazio, gli altri arrivano o se ne vanno di lato */ if (i % 3) return [x1 + 0.03 * Math.sin(t * 4 + i), y1, 0.1 + r[2] * 0.4, dentro ? fase(k, 0.05 + 0.3 * r[0], 0.3 + 0.4 * r[0]) : 1 - 0.75 * fase(k, 0.1 + 0.5 * r[0], 0.35 + 0.6 * r[0])]; return [lerp(-1.95, x1 * 0.6 - 0.2, e), lerp(bocca + 0.1 + (r[2] - 0.5) * 0.35, y1, e * e), 0.5, Math.min(1, s * 6, (1 - s) * 4)]; }, dentro ? fase(k, 0, 0.12) : 1); };
+  },
   entra(B, p, K, verso = 1) {
-    const A = B.metti(p.da, 3.0, 2.9, -0.35), h = TERRA + A.h * 0.55, moto = p.verso ? (p.verso === 'su' ? 1 : -1) : 0, X = verso > 0 ? -1.5 : 1.45, c = new THREE.CatmullRomCurve3([V(X, 1.95, 0.7), V(X * 0.72, 1.35, 0.75), V(X * 0.25, h + 0.35, 0.6), V(0, h, 0.35)]);
+    if (!p.a && p.verso) return SCENE.pompa(B, p, verso > 0);
+    const A = B.metti(p.da, 3.0, 2.9, -0.35), h = TERRA + A.h * 0.55, X = verso > 0 ? -1.5 : 1.45, c = new THREE.CatmullRomCurve3([V(X, 1.95, 0.7), V(X * 0.72, 1.35, 0.75), V(X * 0.25, h + 0.35, 0.6), V(0, h, 0.35)]);
     if (p.a) { const Z = B.metti(p.a, 1.45, 1.35, 0.5), f = B.freccia([V(X * 1.12, 1.05, 0.9), V(X * 0.75, h + 0.1, 0.95)]), c2 = [V(X * 0.72, TERRA + Z.h / 2 - Z.y1, 0.75), V(0, TERRA + Math.max(Z.h / 2, A.h * 0.36), 0.3)];
       return (k) => { const u = fase(k, 0.1, 0.8), e = verso > 0 ? u : 1 - u; B.in(A, 0.35 * -Math.sign(X)); Z.position.lerpVectors(c2[0], c2[1], e); Z.position.x += 0.35 * -Math.sign(X) * e; Z.position.y += 0.35 * Math.sin(Math.PI * e); /* entra davvero: la parte che ha passato il bordo non si vede piu' */ const s = lerp(1, 0.45, s01(e * 1.05)); Z.scale.setScalar(s); Z.sciolto(0); Z.visible = e < 0.985; f(verso > 0 ? fase(k, 0.05, 0.35) : 0); if (Z.visible === false) Z.ombraTerra(); }; }
     const m = B.nube(p.cosa, 42, 0.3), col = materiaDi(p.cosa).c, f = B.freccia(verso > 0 ? [V(X * 1.15, 1.2, 1), V(X * 0.62, h + 0.35, 1)] : [V(X * 0.62, h + 0.35, 1), V(X * 1.15, 1.3, 1)]);
-    return (k, t) => { const u = fase(k, 0.04, 0.55), piena = fase(k, 0.15, 0.85); B.in(A, 0, moto ? lerp(moto > 0 ? 0 : 0.7, moto > 0 ? 0.7 : 0, fase(k, 0.08, 0.7)) : 0); const dy = B.piede(A) - TERRA; B.tinge(A, col, 0.42 * (verso > 0 ? piena : 1 - piena), verso > 0 ? piena * 0.75 : 0.75 * (1 - piena * 0.85)); f(fase(k, 0.05, 0.3));
-      m((i, r) => { const s = (r[0] + t * 0.3) % 1, q = c.getPoint(verso > 0 ? s : 1 - s), largo = lerp(0.42, 0.12, verso > 0 ? s : 1 - s); return [q.x + (r[1] - 0.5) * 2 * largo, q.y + (r[2] - 0.5) * 2 * largo + dy, q.z, (s < u * 1.6 ? 1 : 0) * Math.min(1, s * 6, (1 - s) * 4)]; }, 1); };
+    return (k, t) => { const u = fase(k, 0.04, 0.55), piena = fase(k, 0.15, 0.85); B.in(A, 0); B.tinge(A, col, 0.42 * (verso > 0 ? piena : 1 - piena), verso > 0 ? piena * 0.75 : 0.75 * (1 - piena * 0.85)); f(fase(k, 0.05, 0.3));
+      m((i, r) => { const s = (r[0] + t * 0.3) % 1, q = c.getPoint(verso > 0 ? s : 1 - s), largo = lerp(0.42, 0.12, verso > 0 ? s : 1 - s); return [q.x + (r[1] - 0.5) * 2 * largo, q.y + (r[2] - 0.5) * 2 * largo, q.z, (s < u * 1.6 ? 1 : 0) * Math.min(1, s * 6, (1 - s) * 4)]; }, 1); };
   },
   fuori: (B, p, K) => SCENE.entra(B, p, K, -1),
   comprime(B, p, K) {
@@ -106,6 +113,8 @@ const SCENE = {
     return (k, t) => { const u = fase(k, 0.1, 0.75), s = lerp(0.6, 1, u); B.forma(Z, s, s); B.in(Z, 0); if (A) B.in(A, -1.3); f.forEach((g) => g(fase(k, 0.08, 0.4))); m?.((i, r) => { const a = r[0] * TAU, d = Math.sqrt(r[1]) * 0.42 * s; return [Math.cos(a) * d * Z.w, TERRA + Z.h * s * 0.5 + Math.sin(a) * d * Z.h, 0.5, 0.7 + 0.3 * Math.sin(t * 2 + i)]; }, fase(k, 0.05, 0.3)); };
   },
   scoppia(B, p, K) {
+    if (!p.a && !p.da) { /* solo quello che scoppia: il gas fermo, la scintilla, lo scoppio che si allarga */ const m = B.nube(p.cosa, 46, 0.4), F = B.nube({ modo: 'fuoco', c: '#ff6a10' }, 54, 0.5), S = B.lampo(7, '#fff2b0'), L = B.lampo(12), y = -0.15;
+      return (k) => { const u = fase(k, 0.24, 0.66), q = 0.25 + 1.2 * (1 - (1 - u) ** 3), via = fase(k, 0.24, 0.42); m((i, r) => { const a = r[0] * TAU, d = Math.sqrt(r[1]) * 1.1; return [Math.cos(a) * d * 1.15, y + Math.sin(a) * d * 0.85, 0.3, 1]; }, 1 - via); S(c01((k - 0.06) / 0.2), 0, y, 1); F((i, r) => { const a = r[0] * TAU, d = Math.sqrt(r[1]) * q; return [Math.cos(a) * d * 1.05, y + Math.sin(a) * d, 0.5 + r[2] * 0.3, 0.55 + 0.6 * u]; }, fase(k, 0.24, 0.34)); L(c01((k - 0.24) / 0.5), 0, y, 1.3); }; }
     if (!p.a) { const A = B.metti(p.da, 2.5, 2.4, -0.2), m = B.nube(p.cosa, 30, 0.34), F = B.nube({ modo: 'fuoco', c: '#ff6a10' }, 44, 0.42), L = B.lampo(12), y = Math.min(1.25, TERRA + A.h + 0.55);
       return (k, t) => { const u = fase(k, 0.18, 0.6), q = 0.3 + 0.75 * (1 - (1 - u) ** 3); B.in(A, 0); const tremo = Math.sin(t * 60) * 0.03 * fase(k, 0.2, 0.3) * (1 - fase(k, 0.5, 0.8)); A.position.x += tremo; B.tinge(A, '#ff9a3c', 0.3 * Math.sin(Math.PI * c01(u)), 1, 0.4); m((i, r) => { const a = r[0] * TAU, d = Math.sqrt(r[1]) * 0.75; return [Math.cos(a) * d * 1.2, y + Math.sin(a) * d * 0.8, 0.4, 1]; }, 1 - fase(k, 0.16, 0.36)); F((i, r) => { const a = r[0] * TAU, d = Math.sqrt(r[1]) * q; return [Math.cos(a) * d * 1.15, y + Math.sin(a) * d, 0.5 + r[2] * 0.3, 0.6 + 0.5 * u]; }, fase(k, 0.16, 0.3)); L(c01((k - 0.16) / 0.55), 0, y, 1.2); }; }
     const X = [0, 1].map(() => B.metti(p.a, 2.9, 2.9, 0, { taglio: true, et: 0 })), A = p.da ? B.metti(p.da, 1.5, 1.4, 0.5) : null, S = K.schegge(26, 1.4), L = B.lampo(10); { const o = X[1].ombraTerra; X[1].ombraTerra = () => o(true); }
@@ -184,7 +193,7 @@ const tocca = (A, Z) => (A.w + Z.w) * 0.46;
 /** Una cinghia fra chi fa girare e la cosa che gira. */
 function K0(B, A, x, y) { const f = [0, 1].map(() => B.filo()); return () => f.forEach((g, i) => { const s = i ? 1 : -1; g.metti(1, 0, V(A.position.x + s * A.w * 0.18, A.position.y + A.y1 + A.h * 0.1, 0.3), V(x + s * 0.55, y - 0.1, 0.05)); }); }
 
-export const VISTE = Object.keys(SCENE);
+export const VISTE = Object.keys(SCENE).filter((e) => e !== 'pompa');
 /** La scena di un'azione. `prima`: dove stavano le cose alla fine del passo prima; chi c'era gia' riparte da li', chi arriva entra. */
 export function scenaAzione(P, K, p, prima) {
   const B = banco(P, K, p); B.filo = () => P.filo(V(), V(), 0.035); const scena = SCENE[p.esito](B, p, K), con = prima && B.O.some((q) => prima.has(q.nome)) ? prima : null, fine = new Map();

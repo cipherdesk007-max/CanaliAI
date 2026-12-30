@@ -166,9 +166,12 @@ extension Giro {
             let ferme = riempitive.contains(j) && !(catalogo.parte(sog[0].sog, "insieme").map { comp.sicuri($0, frase: f.testo, di: sog[0].sog).contains("ricopre") } ?? false)
             var mie = scelte[j].map { comp.semplice($0, frase: f.testo, sog, dopo: ultima, soloCamera: ferme, colori: &colori) }
             // un atto comincia con un'immagine: se la frase non ne ha una sua si resta su quella di prima, muovendo solo la camera
-            if mie.isEmpty, comincia, let u = ultima, let (n, r) = Self.spezza(u.parte), let s = sog.first(where: { $0.nome == n })?.sog {
+            if mie.isEmpty, comincia, let u = ultima, let (n0, r0) = Self.spezza(u.parte), sog.contains(where: { $0.nome == n0 }) {
+                // "riconoscono fiumi e strade" dopo la calamita: una cosa che serviva solo alla frase di prima qui direbbe altro. Si torna al soggetto della domanda
+                let casa = domanda.contains(n0) ? nil : sog.first { domanda.contains($0.nome) && catalogo.parte($0.sog, "insieme") != nil }?.nome, n = casa ?? n0, r1 = casa == nil ? r0 : "insieme"
+                let s = sog.first { $0.nome == n }!.sog
                 // se quella parte non si puo' inquadrare da sola, si inquadra tutto il soggetto
-                let r = comp.sicuri(catalogo.parte(s, r), frase: "", soloCamera: true).isEmpty ? "insieme" : r
+                let r = comp.sicuri(catalogo.parte(s, r1), frase: "", soloCamera: true).isEmpty ? "insieme" : r1
                 mie = [comp.semplice(.init(nome: n, parte: r, parola: "", punti: 0, sicura: false, dice: ""), frase: f.testo, sog, dopo: u, soloCamera: true, colori: &colori)]
             }
             tutte.append(mie); ultima = mie.last ?? ultima

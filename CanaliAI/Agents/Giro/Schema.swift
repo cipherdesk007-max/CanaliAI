@@ -59,7 +59,7 @@ struct SchemaVideo: Codable, Hashable, Sendable {
         case .confronta, .attacca: return n == 2
         case .passaggi, .elenca, .collega, .rompe, .cresce, .cala, .ripete, .mostra: return n >= 1
         case .fa where p.esito == .attrezzi: return n >= (p.a == nil ? 2 : 1)
-        case .fa where p.esito.map(Esito.visibili.contains) == true: return (p.a != nil || p.cosa != nil && p.da != nil) && (p.da != nil || !Esito.inDue.contains(p.esito!)) && n <= 1
+        case .fa where p.esito.map(Esito.visibili.contains) == true: return (p.a != nil || p.cosa != nil && (p.da != nil || p.esito == .scoppia)) && (p.da != nil || !Esito.inDue.contains(p.esito!)) && n <= 1
         case .fa: return p.porta != nil && (p.da != nil || p.a != nil) || p.da != nil && p.a != nil
         case .riempie: return p.cosa != nil || p.a != nil
         case .svuota: return p.cosa != nil || p.da != nil

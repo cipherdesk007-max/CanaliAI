@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "impronta": "47193866c225a22c",
+ "impronta": "24ecceb4aac700ef",
  "piani": {
   "intero": {
    "copre": 0.25
@@ -10704,6 +10704,26 @@
    "casualita": "dado"
   },
   "dubbie": {
+   "candela": [
+    {
+     "re": "di cera|profumat|di compleanno|accesa",
+     "oggetto": "candela"
+    },
+    {
+     "campo": "cera",
+     "oggetto": "candela"
+    }
+   ],
+   "candele": [
+    {
+     "re": "di cera|profumat|di compleanno|accese",
+     "oggetto": "candela"
+    },
+    {
+     "campo": "cera",
+     "oggetto": "candela"
+    }
+   ],
    "virus": [
     {
      "re": "informatic",
@@ -12150,6 +12170,17 @@
     "vaccino",
     "digestione"
    ],
+   "cera": [
+    "cera",
+    "fiamma",
+    "stoppino",
+    "lucignolo",
+    "candeliere",
+    "paraffina",
+    "buio",
+    "compleanno",
+    "torta"
+   ],
    "fisica": [
     "gravita",
     "attrito",
@@ -12284,7 +12315,7 @@
    "finlandia",
    "irlanda"
   ],
-  "cambia": "^(sito|siti) (archeolog|storic|di )|^letter[ae] (dell'alfabeto|maiuscol|minuscol)|^caten[ae] (montuos|aliment|di montagn|di negozi)|^cas[ae] (editric|discograf|automobil)|^lent[ei] a contatto|^cervello elettronico|^mondo del|^libr[oi] paga|^muro del suono|^satellit[ei] natural|^documento storico|^satellite di giove|^ricerca scientific|^scud[oi] termic|^battaglia naval|^parol[ae] chiave|^porta logica|^file indiana|^occhio (del ciclon|di bue|per occhio)|^colonn[ae] (sonor|vertebral|d'acqua|di fum)|^pass[oi] (alpin|carrabil|di montagn)|^gioc[ohi]+ di parol|^potere calorific|^periodo ipotetic|^materi[ae] (prim|scolastic|oscur)|^vista mare|^batteria di (test|pentol)|^corona solare|^caten[ae] di montaggio|^regn[oi] (animale|vegetale|minerale)|^cartell[ae] clinic|^indirizzo (di studi|politic)|^cors[ao]|^prodott[oi] (di|scalare|vettoriale)|^foto di gruppo|^pagin[ae] di storia|^cellul[ae] (solar|fotovolt|telefon)|^cuore (dell|del|di )|^fuoco amico|^sangue freddo|^acqua di colonia",
+  "cambia": "^(sito|siti) (archeolog|storic|di )|^letter[ae] (dell'alfabeto|maiuscol|minuscol)|^caten[ae] (montuos|aliment|di montagn|di negozi)|^cas[ae] (editric|discograf|automobil)|^lent[ei] a contatto|^cervello elettronico|^mondo del|^libr[oi] paga|^muro del suono|^satellit[ei] natural|^documento storico|^satellite di giove|^ricerca scientific|^scud[oi] termic|^battaglia naval|^parol[ae] chiave|^porta logica|^file indiana|^occhio (del ciclon|di bue|per occhio)|^colonn[ae] (sonor|vertebral|d'acqua|di fum)|^pass[oi] (alpin|carrabil|di montagn)|^gioc[ohi]+ di parol|^potere calorific|^periodo ipotetic|^materi[ae] (prim|scolastic|oscur)|^vista mare|^batteria di (test|pentol)|^corona solare|^caten[ae] di montaggio|^regn[oi] (animale|vegetale|minerale)|^cartell[ae] clinic|^indirizzo (di studi|politic)|^cors[ao]|^prodott[oi] (di|scalare|vettoriale)|^foto di gruppo|^pagin[ae] di storia|^cellul[ae] (solar|fotovolt|telefon)|^cuore (dell|del|di )|^fuoco amico|^sangue freddo|^acqua di colonia|^alber[oi] (motor|a camme|a gomiti|di trasmission|genealogic)|^candel[ae] (d'accension|di accension)",
   "dice": {
    "telefono": "un telefono cellulare",
    "computer": "un computer portatile",

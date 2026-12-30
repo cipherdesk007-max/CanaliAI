@@ -22,6 +22,8 @@ struct AzioneVisibile: Hashable {
     var verso: SchemaVideo.Verso? = nil
     /// Quello che passa o che bagna: "l'inchiostro si trasferisce dal legno al foglio".
     var conChe: Nome? = nil
+    /// Detto di passaggio, attaccato al nome: "perni spinti da molle".
+    var detto = false
 
     /// Come regge il verbo: su = chi fa qualcosa a qualcosa; solo = succede alla cosa; entrambi = tutti e due; prende/manda = la cosa entra in chi agisce o ne esce; posto = la cosa e un posto.
     private enum Reggenza { case su, solo, entrambi, prende, manda, posto, colpo, cattura }
@@ -108,6 +110,11 @@ struct AzioneVisibile: Hashable {
             // "non i tagli", "poco" dopo il verbo
             nega = nega || v + 1 < f.count && ["poco", "mai", "male"].contains(f[v + 1])
             let infinito = w.range(of: "(?:are|ere|ire|rre)$", options: .regularExpression) != nil, participio = w.range(of: #"(?:[aiu]t|int|ess|ett|att|ott|os|ert|us|is|es|ans|uls)[oaie]$"#, options: .regularExpression) != nil && w.range(of: #"^(?:sbatt|sput|alz|emett)e?"#, options: .regularExpression) == nil
+            // "è diviso in due pezzi", "è bloccato da una fila di perni": come sta la cosa, non una cosa che succede. Farla succedere sarebbe una scena falsa
+            let ausiliare = (max(0, i + 1)..<v).last { passivi.contains(f[$0]) && (f[$0] != "e" || !vero($0, "e")) }.map { f[$0] }
+            if participio, !avere, !si, !fare, ausiliare == nil && [.divide, .ferma].contains(che) || ausiliare.map { !["viene", "vengono", "venne", "vennero", "veniva", "venivano", "fu", "furono", "stato", "stata", "stati", "state"].contains($0) } == true && [.divide, .ferma].contains(che) { prima = (N.last { $0.h < v && $0.prep.isEmpty } ?? prima?.S, v); continue }
+            // "c'è un cilindro che può girare": che cosa sa fare, non che cosa fa
+            if puo, !fare, f[..<v].last(where: { ["che", "quando", "se", "mentre"].contains($0) }) == "che" { prima = (prima?.S, v); continue }
             if nega || infinito && !fare && !puo || f[v].hasSuffix("ando") { if !nega, !infinito { prima = (prima?.S, v) }; continue }
             // il pezzo di frase di questo verbo
             let taglio = f.indices.last { $0 < v && $0 >= 0 && (fine($0) || congiunge($0) || apre.contains(f[$0])) } ?? -1
@@ -163,7 +170,7 @@ struct AzioneVisibile: Hashable {
             // "la pompa spinge l'acqua nel radiatore": quello che non ha forma passa, non si sposta come un oggetto
             if che == .spinge, chi != nil, sciolta(a), !sciolta(chi) { if let d = inDove { out.append(.init(che: .trasferisce, chi: chi, cosa: d, verbo: v, conChe: a)) } else { out.append(.init(che: .fuori, chi: chi, cosa: a, verbo: v)) }; prima = (S ?? prima?.S, v); continue }
             let conChe = [.bagna, .riempie, .svuota].contains(che) ? mieiDopo.first { $0.prep == "con" || $0.prep == "di" && $0.h != a.h } : nil
-            out.append(.init(che: che, chi: chi == a ? nil : chi, cosa: a, verbo: v, conChe: conChe))
+            out.append(.init(che: che, chi: chi == a ? nil : chi, cosa: a, verbo: v, conChe: conChe, detto: attaccato))
             prima = (passivo || !attaccato ? S ?? prima?.S : prima?.S, v)
         }
         return out
@@ -183,16 +190,19 @@ struct AzioneVisibile: Hashable {
         }
         var scelte: [(p: SchemaVideo.Passo, punti: Int, verbo: Int)] = []
         for x in tutte {
-            var x = x; x.chi = intero(x.chi); x.cosa = intero(x.cosa) ?? x.cosa
+            // "i suoi denti sollevano i perni": li sollevano i denti, non la chiave intera. Senza il disegno dei denti si vede solo che cosa cambia
+            var x = x; if let c = x.chi, !corpo(c), !sciolta(c), let q = intero(c), q != c { x.chi = nil }; x.cosa = intero(x.cosa) ?? x.cosa
             let ca = corpo(x.cosa), cc = x.chi.map(corpo) ?? false, sa = !ca && sciolta(x.cosa), sc = !cc && sciolta(x.chi)
             if ca, cc, let c = x.chi, ScriptParser.fold(c.testa) == ScriptParser.fold(x.cosa.testa) { continue }
+            // "perni spinti da molle" senza le molle: detto di passaggio, da solo non spiega
+            if x.detto, x.chi != nil, !cc, !sc { continue }
             var p = SchemaVideo.Passo(id: "p1", azione: .fa, esito: x.che)
             switch x.che {
             case .entra, .fuori: guard cc, ca || sa else { continue }; p.da = x.chi!.testo; if ca { p.a = x.cosa.testo } else { p.cosa = x.cosa.testo }
             case .trasferisce: guard cc, ca, let m = x.conChe, sciolta(m) else { continue }; p.da = x.chi!.testo; p.a = x.cosa.testo; p.cosa = m.testo
             case .bagna, .riempie, .svuota: guard ca else { continue }; p.a = x.cosa.testo; if let m = x.conChe ?? x.chi, sciolta(m) { p.cosa = m.testo } else if x.che != .bagna { continue }
             case .comprime, .allarga, .scoppia, .scalda, .raffredda:
-                if ca { p.a = x.cosa.testo; if cc { p.da = x.chi!.testo } else if sc { p.cosa = x.chi!.testo } } else if sa, x.che == .scoppia || x.che == .comprime && cc { p.cosa = x.cosa.testo; if cc { p.da = x.chi!.testo } else if let d = L.nomi.last(where: { $0.h < x.verbo && corpo($0) }) { p.da = d.testo } else { continue } } else { continue }
+                if ca { p.a = x.cosa.testo; if cc { p.da = x.chi!.testo } else if sc { p.cosa = x.chi!.testo } } else if sa, x.che == .scoppia || x.che == .comprime && cc { p.cosa = x.cosa.testo; if cc { p.da = x.chi!.testo } else if let d = L.nomi.last(where: { $0.h < x.verbo && corpo($0) }) { p.da = d.testo } else if x.che != .scoppia { continue } } else { continue }
             default: guard ca else { continue }; p.a = x.cosa.testo; if cc { p.da = x.chi!.testo } else if sc { p.cosa = x.chi!.testo }
             }
             if Esito.inDue.contains(x.che), p.da == nil { continue }
@@ -213,6 +223,11 @@ struct AzioneVisibile: Hashable {
         return .init(passo: s.p, parola: L.grezze[d].trimmingCharacters(in: CharacterSet(charactersIn: ".,:;?!\"«»()")), punti: 9, dove: d)
     }
 
+    /// "Il pistone risale": per chi legge la frase il nome e' "pistone risale", nel passo e' "pistone". Senza accordarli la figura non si trova e la scena si perde.
+    static func accorda(_ N: [Nome], _ p: SchemaVideo.Passo) -> [Nome] {
+        N.map { n in var n = n; if !p.nomi.contains(n.testo), let c = p.nomi.filter({ n.testo.hasPrefix($0 + " ") }).max(by: { $0.count < $1.count }) { n.testo = c }; return n }
+    }
+
     static func dice(_ p: SchemaVideo.Passo) -> String {
         let a = p.a ?? p.cosa ?? "", d = p.da, m = p.a == nil ? nil : p.cosa, chi = d ?? m, per = chi.map { ", per: \($0)" } ?? "", v = p.verso.map { $0 == .su ? " (che sale)" : " (che scende)" } ?? ""
         switch p.esito {
@@ -226,7 +241,7 @@ struct AzioneVisibile: Hashable {
         case .fuori: return "\(a) esce da: \(d ?? "")\(v)"
         case .comprime: return "\(a) viene schiacciato" + per + v
         case .allarga: return "\(a) si allarga" + per
-        case .scoppia: return p.a == nil ? "\(a) scoppia dentro: \(d ?? "")" : "\(a) si rompe" + per
+        case .scoppia: return p.a == nil ? "\(a) scoppia" + (d.map { " dentro: \($0)" } ?? "") : "\(a) si rompe" + per
         case .divide: return "\(a) si divide in \(p.quante ?? 2) pezzi"
         case .scalda: return "\(a) diventa caldo" + per
         case .raffredda: return "\(a) diventa freddo" + per

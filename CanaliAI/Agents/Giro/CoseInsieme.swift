@@ -201,7 +201,7 @@ extension Giro {
             guard var q, !L(f.testo).contains(where: { n in disegno(n) == nil && vero.contains { Catalogo.nomina(ScriptParser.fold($0), ScriptParser.fold(n.testa)) } }) else { continue }
             func suo(_ n: LettoreSchema.Nome) -> SoggettoCreato? { disegno(n) ?? lavorata(n, f.testo) }
             // "blocchi" e "blocchi di pietra" sono la stessa figura: un nome solo, una foto sola (piu' foto = piu' peso, e le ultime resterebbero una scritta)
-            let N = L(f.testo) + Self.attrezzi(f.testo).filter { a in !L(f.testo).contains { $0.h == a.h } } + [manda, riceve].compactMap { $0 }, nome = { (n: LettoreSchema.Nome) -> String in suo(n)?.nome ?? n.testo }
+            let letti = vista == nil ? L(f.testo) : AzioneVisibile.accorda(L(f.testo), q.passo), N = letti + Self.attrezzi(f.testo).filter { a in !L(f.testo).contains { $0.h == a.h } } + [manda, riceve].compactMap { $0 }, nome = { (n: LettoreSchema.Nome) -> String in suo(n)?.nome ?? n.testo }
             let presi = N.filter { q.passo.nomi.contains($0.testo) && !(vista != nil && $0.testo == q.passo.cosa) }     // l'aria, il gas: li disegna il motore
             q.passo.chiama(Dictionary(presi.map { ($0.testo, nome($0)) }, uniquingKeysWith: { (a: String, _: String) in a }))
             var O: [OggettoCreato] = []
@@ -214,7 +214,7 @@ extension Giro {
             guard y.monta(O, vie: Dictionary(O.map { ($0.nome, "figura della frase") }, uniquingKeysWith: { a, _ in a })) else { await log("Immagini", "\(f.id): \(LettoreSchema.dice(q.passo)): le figure insieme non entrano (\(OggettoCreato.guasti(O).joined(separator: "; "))), resta la figura di prima"); continue }
             // niente scritte al posto delle cose: se una non ha preso corpo resta la figura di prima
             let corpi = Set((y.creati?[SoggettoCreato.chiaveSchema]?.schema?.oggetti ?? []).map(\.nome)), usati = Set((y.creati?[SoggettoCreato.chiaveSchema]?.schema?.passi ?? []).flatMap(\.nomi))
-            guard O.allSatisfy({ corpi.contains($0.nome) }), q.passo.esito != .attrezzi || q.passo.nomi.allSatisfy(corpi.contains), O.count >= 2 || q.passo.azione != .mostra, !O.isEmpty, (x.creati?[SoggettoCreato.chiaveSchema]?.schema?.oggetti ?? []).allSatisfy({ corpi.contains($0.nome) || !usati.contains($0.nome) }) else { await log("Immagini", "\(f.id): \(LettoreSchema.dice(q.passo)): una delle cose resterebbe una scritta, resta la figura di prima"); continue }
+            guard O.allSatisfy({ corpi.contains($0.nome) }), q.passo.esito != .attrezzi || q.passo.nomi.allSatisfy(corpi.contains), O.count >= 2 || q.passo.azione != .mostra, !O.isEmpty || q.passo.esito == .scoppia /* "la miscela esplode": lo disegna tutto il motore */, (x.creati?[SoggettoCreato.chiaveSchema]?.schema?.oggetti ?? []).allSatisfy({ corpi.contains($0.nome) || !usati.contains($0.nome) }) else { await log("Immagini", "\(f.id): \(LettoreSchema.dice(q.passo)): una delle cose resterebbe una scritta, resta la figura di prima"); continue }
             y.immaginiSemplici = con(catalogo.con(y.creati)).immaginiSemplici(y.scena!, senza: y.senzaImmagine ?? [])
             x = y
             await log("Immagini", "\(f.id) tutte insieme: \(LettoreSchema.dice(q.passo))")
