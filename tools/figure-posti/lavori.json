@@ -1,54 +1,144 @@
 {
- "tavole-p-11": [
+ "lotto3b-11": [
   {
-   "nome": "tavole-p",
+   "nome": "lotto3b-p",
    "largo": 448,
    "alto": 672,
    "seme": 11,
    "sagoma": false,
    "voci": [
     {
-     "id": "freezer",
-     "testo": "View straight into the inside of an empty home freezer, pale blue and white walls covered with frost and small icicles, two empty shelves high up, soft cold light. Foreground: flat empty frosty white shelf across the whole lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+     "id": "temporale",
+     "testo": "Wide landscape under a stormy violet and deep blue evening sky, far soft rolling green hills low on the horizon, empty sky with no clouds in the middle, dramatic but colorful light. Foreground: flat green grass meadow across the whole lower quarter of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
     },
     {
-     "id": "fornello",
-     "testo": "Wide view of a cozy kitchen with a sunny yellow wall and orange cabinets, low camera, warm daylight. Foreground: flat clean dark steel gas stove top with one empty round burner in the middle, across the whole lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+     "id": "collina",
+     "testo": "Wide landscape of soft green rolling hills with small round trees far away, enormous clear bright blue sky with no clouds filling the upper three quarters of the picture, sunny day. Foreground: flat green grass meadow with a few yellow flowers across the whole lower quarter of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
     },
     {
-     "id": "oceano",
-     "testo": "Wide aerial view of a vast deserted blue ocean at sunset, golden clouds, small green volcanic islands far away on the horizon. Foreground: calm deep blue ocean surface across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+     "id": "sera",
+     "testo": "Wide landscape of soft rolling hills with small round trees far away at sunset, enormous clear orange and red sky with no clouds filling the upper three quarters of the picture, warm red light. Foreground: flat meadow in warm evening light across the whole lower quarter of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
     },
     {
-     "id": "isola",
-     "testo": "Wide side view of an empty airport runway crossing the picture from left to right on a green island, bright blue ocean and a green volcano behind it, big clear blue sky, low camera, bright daylight. Foreground: flat gray asphalt across the whole lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+     "id": "luna",
+     "testo": "Wide view of the bright gray surface of the Moon with round craters and soft hills, strong sunlight, empty pure dark blue black sky without stars filling the upper half of the picture. Foreground: flat pale gray moon dust with small stones across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "cucina",
+     "testo": "Wide view of a cheerful kitchen with a sky blue wall, white cabinets and a big window with daylight, low camera. Foreground: flat clean light wood kitchen counter, completely empty, across the whole lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "sala",
+     "testo": "Wide view of a cozy dining room with a coral pink wall, green plants and a big window with daylight, low camera. Foreground: flat empty round white table top across the whole lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    }
+   ]
+  },
+  {
+   "nome": "lotto3b-s",
+   "largo": 512,
+   "alto": 512,
+   "seme": 11,
+   "sagoma": true,
+   "voci": [
+    {
+     "id": "casa",
+     "testo": "A single small two-storey country house, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the front at eye level, perfectly symmetrical, standing on its flat base. Cream walls, triangular bright red tiled roof, one brown chimney, blue door in the middle, four small windows with warm light Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "albero",
+     "testo": "A single big round oak tree, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the side at eye level, standing upright. Thick brown trunk, one big round bright green leafy crown Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "nuvola",
+     "testo": "A single huge storm cloud, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the side, wide shape, suspended in empty space. Tall puffy cumulonimbus cloud, bright white rounded towers on top, flat dark blue gray base Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "ciotola",
+     "testo": "A single white ceramic soup bowl full of orange tomato soup, the entire object centered and fully visible with wide empty margin on every side, slight three-quarter view from above at table height. Round deep white bowl with a thin blue rim, bright orange red soup up to the rim, two small green basil leaves on top Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "patata",
+     "testo": "A single big baked potato cut exactly in half, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the front, the flat cut face toward the camera, oval shape lying horizontally. Pale yellow smooth flesh inside, thin brown skin all around the edge Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "chicco",
+     "testo": "A single hailstone, the entire object centered and fully visible with wide empty margin on every side, macro view. One rounded lumpy pale blue white ball of ice, frosty translucent layers Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "astronauta",
+     "testo": "A single astronaut standing, the entire object centered and fully visible with wide empty margin on every side, full body seen from behind, three-quarter view, arms relaxed. Plain white space suit with orange stripes, round white helmet, white backpack, no flags, no writing Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
     }
    ]
   }
  ],
- "tavole-p-4021": [
+ "lotto3b-4021": [
   {
-   "nome": "tavole-p",
+   "nome": "lotto3b-p",
    "largo": 448,
    "alto": 672,
    "seme": 4021,
    "sagoma": false,
    "voci": [
     {
-     "id": "freezer",
-     "testo": "View straight into the inside of an empty home freezer, pale blue and white walls covered with frost and small icicles, two empty shelves high up, soft cold light. Foreground: flat empty frosty white shelf across the whole lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+     "id": "temporale",
+     "testo": "Wide landscape under a stormy violet and deep blue evening sky, far soft rolling green hills low on the horizon, empty sky with no clouds in the middle, dramatic but colorful light. Foreground: flat green grass meadow across the whole lower quarter of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
     },
     {
-     "id": "fornello",
-     "testo": "Wide view of a cozy kitchen with a sunny yellow wall and orange cabinets, low camera, warm daylight. Foreground: flat clean dark steel gas stove top with one empty round burner in the middle, across the whole lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+     "id": "collina",
+     "testo": "Wide landscape of soft green rolling hills with small round trees far away, enormous clear bright blue sky with no clouds filling the upper three quarters of the picture, sunny day. Foreground: flat green grass meadow with a few yellow flowers across the whole lower quarter of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
     },
     {
-     "id": "oceano",
-     "testo": "Wide aerial view of a vast deserted blue ocean at sunset, golden clouds, small green volcanic islands far away on the horizon. Foreground: calm deep blue ocean surface across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+     "id": "sera",
+     "testo": "Wide landscape of soft rolling hills with small round trees far away at sunset, enormous clear orange and red sky with no clouds filling the upper three quarters of the picture, warm red light. Foreground: flat meadow in warm evening light across the whole lower quarter of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
     },
     {
-     "id": "isola",
-     "testo": "Wide side view of an empty airport runway crossing the picture from left to right on a green island, bright blue ocean and a green volcano behind it, big clear blue sky, low camera, bright daylight. Foreground: flat gray asphalt across the whole lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+     "id": "luna",
+     "testo": "Wide view of the bright gray surface of the Moon with round craters and soft hills, strong sunlight, empty pure dark blue black sky without stars filling the upper half of the picture. Foreground: flat pale gray moon dust with small stones across the whole lower half of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "cucina",
+     "testo": "Wide view of a cheerful kitchen with a sky blue wall, white cabinets and a big window with daylight, low camera. Foreground: flat clean light wood kitchen counter, completely empty, across the whole lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    },
+    {
+     "id": "sala",
+     "testo": "Wide view of a cozy dining room with a coral pink wall, green plants and a big window with daylight, low camera. Foreground: flat empty round white table top across the whole lower third of the picture. Middle and far distance: rich crisp detail in clear air. Modern 3D animated movie look, real structure with gently rounded edges, smooth painted materials, bright cheerful colors, vivid saturated colors, vertical composition."
+    }
+   ]
+  },
+  {
+   "nome": "lotto3b-s",
+   "largo": 512,
+   "alto": 512,
+   "seme": 4021,
+   "sagoma": true,
+   "voci": [
+    {
+     "id": "casa",
+     "testo": "A single small two-storey country house, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the front at eye level, perfectly symmetrical, standing on its flat base. Cream walls, triangular bright red tiled roof, one brown chimney, blue door in the middle, four small windows with warm light Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "albero",
+     "testo": "A single big round oak tree, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the side at eye level, standing upright. Thick brown trunk, one big round bright green leafy crown Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "nuvola",
+     "testo": "A single huge storm cloud, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the side, wide shape, suspended in empty space. Tall puffy cumulonimbus cloud, bright white rounded towers on top, flat dark blue gray base Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "ciotola",
+     "testo": "A single white ceramic soup bowl full of orange tomato soup, the entire object centered and fully visible with wide empty margin on every side, slight three-quarter view from above at table height. Round deep white bowl with a thin blue rim, bright orange red soup up to the rim, two small green basil leaves on top Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "patata",
+     "testo": "A single big baked potato cut exactly in half, the entire object centered and fully visible with wide empty margin on every side, seen exactly from the front, the flat cut face toward the camera, oval shape lying horizontally. Pale yellow smooth flesh inside, thin brown skin all around the edge Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "chicco",
+     "testo": "A single hailstone, the entire object centered and fully visible with wide empty margin on every side, macro view. One rounded lumpy pale blue white ball of ice, frosty translucent layers Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
+    },
+    {
+     "id": "astronauta",
+     "testo": "A single astronaut standing, the entire object centered and fully visible with wide empty margin on every side, full body seen from behind, three-quarter view, arms relaxed. Plain white space suit with orange stripes, round white helmet, white backpack, no flags, no writing Polished 3D render, smooth detailed materials, rich natural colors, plain blank surfaces, soft even studio lighting, isolated on a plain medium gray seamless background."
     }
    ]
   }
