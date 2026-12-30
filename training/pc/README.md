@@ -82,8 +82,8 @@ Quindi toglie anche gli esempi e i modelli imparati di prima, compresi i tuoi. L
 
 ## Per toglierlo
 
-Apri Togli-CanaliAI-PC.command. I tuoi esempi, le regole e gli addestramenti restano nella cartella CanaliAI-PC, dentro la tua cartella Inizio,
-a meno che tu scriva TUTTO.
+Apri Togli-CanaliAI-PC.command. I tuoi esempi, le regole, i modelli e il Python del programma (la parte più pesante, diversi GB) restano nella
+cartella CanaliAI-PC, dentro la tua cartella Inizio, a meno che tu scriva TUTTO.
 
 ## Cosa non è stato provato
 

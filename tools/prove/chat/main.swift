@@ -315,6 +315,8 @@ await MainActor.run {
     let id = chat.apri(.voce, "Voce"); chat.save()
     let letti = [ChatMessage].leggi(try! Data(contentsOf: fileChat))!.senzaLavoriAppesi()
     prova("lavoro rimasto a meta': fermato alla riapertura", letti.last { $0.id == id }?.attivita?.stato == .fermata)
+    let nota = { (t: Attivita.Tipo, p: UUID?) -> String in var m = ChatMessage(fromUser: false, text: ""); m.attivita = Attivita(tipo: t, titolo: "x", progetto: p); return [m].senzaLavoriAppesi()[0].attivita!.passi.last!.testo }
+    prova("copione rimasto a meta': dice di riscrivere la richiesta", nota(.copione, nil).contains("scrivi di nuovo la stessa richiesta") && !nota(.copione, UUID()).contains("scrivi di nuovo") && !nota(.voce, nil).contains("scrivi di nuovo"), nota(.copione, nil))
 
     // una foto dell'utente gia' nello Studio, chiamata per nome in chat, finisce davvero nel video
     var st = Studio.vivo
@@ -396,6 +398,23 @@ await MainActor.run {
         prova("poi la porta", ultimi().joined().contains("Vado avanti lo stesso?"), ultimi())
         chat.invia("si'", store: store); _ = await calma(); await ms(200)
         prova("porta: un si' e parte", store.projects.count == n + 3, ultimi())
+    }
+    // la voce si sceglie nel canale: niente domanda e niente regola che non cambia niente. L'addestramento e' spento: non si promette
+    do {
+        let regole = RulesStore.shared.libro
+        for s in ["Usa la voce da uomo", "da adesso usa sempre la voce da donna"] {
+            chat.invia(s, in: ai.id, store: store); _ = await calma(); await ms(60)
+            prova("voce dalla chat: \(s)", ultimi().last?.contains("Canali > Voce") == true && !ultimi().last!.contains("solo adesso") && RulesStore.shared.libro == regole, ultimi())
+        }
+        prova("voce insieme ad altro: la regola resta", !RegolaLetta.soloVoce("usa la voce da uomo e tanti esempi di tutti i giorni"))
+        let n = store.projects.count
+        chat.invia("Fammi uno short sulle lontre. Voce da uomo", in: ai.id, store: store); _ = await calma(); await ms(80)
+        prova("voce dentro la richiesta: dice dove si sceglie", store.projects.count == n && ultimi().last?.contains("Canali > Voce") == true && ultimi().last?.contains("senza?") == true, ultimi())
+        chat.invia("no", in: ai.id, store: store); _ = await calma(); await ms(60)
+        await MLXEngine.shared.imposta(risposta: #"{"reply":"Va bene, preparo i dati e il Mac impara da solo","action":{"name":"addestra"}}"#)
+        chat.invia("addestra", in: ai.id, store: store); _ = await calma(); await ms(80)
+        prova("addestra: dice che e' spento e non promette", ultimi().last == AddestramentoMac.spento && !ultimi().joined().contains("impara da solo") && !ultimi().joined().contains("modello nuovo"), ultimi())
+        await MLXEngine.shared.imposta()
     }
     // "poi pubblicalo domani alle 18": il video subito, l'ora solo proposta
     do {
@@ -484,6 +503,12 @@ await MainActor.run {
     chat.invia("pubblica", in: ai.id, store: store); await ms(80)
     prova("\"pubblica\" mentre aspetta: vale per questo video, non per quello di prima", store.caricati.count == saliti, testi(ai.id).suffix(2))
     chat.coda.map(\.id).forEach(chat.togli)
+    // l'app si chiude qui: quello che resta scritto e' il tasto segnato, e alla riapertura di quel lavoro non c'e' piu' niente
+    let vivi = chat.sospesi
+    chat.rimettiTasti(store); prova("aspetta ancora: Fallo resta spento", !chat.attivo(m4.tasti!.voci[1], ora(m4)))
+    chat.sospesi = []; chat.rimettiTasti(store)
+    prova("chiusa mentre aspettava che si raffreddi: Fallo torna attivo", ora(m4).tasti?.scelta == nil && chat.attivo(m4.tasti!.voci[1], ora(m4)) && (UserDefaults.standard.stringArray(forKey: ChatStore.tastiSospesi) ?? []).isEmpty, ora(m4).tasti as Any)
+    chat.sospesi = vivi
     store.scotta = false; _ = await finche { store.projects.first { $0.id == sc.id }?.status == .rendered && chat.sospesi.isEmpty }; await ms(200)
     prova("raffreddato: il video si gira e si chiede quando esce", store.projects.first { $0.id == sc.id }?.status == .rendered && chat.sospesi.isEmpty && chat.messages.di(ai.id).contains { $0.date >= m4.date && $0.text.hasPrefix("Pronto!") }, testi(ai.id).suffix(3))
     store.modifica(sc.id) { $0.status = .draft }; store.scotta = true

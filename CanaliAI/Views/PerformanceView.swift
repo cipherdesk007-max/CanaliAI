@@ -61,7 +61,7 @@ struct PerformanceView: View {
                     Button("Riprova i modelli grandi") { Livelli.riprovaGrandi() }
                 }
             } header: { Text("Modello") } footer: {
-                Text("In automatico uso il 4B: i video sono provati con lui. Se non c'è uso il 9B, se la memoria non basta il 2B. Se c'è molto da tradurre, quella parte la fa il 2B. I modelli grandi capiscono e scrivono meglio, ma sono più lenti e scaldano di più. Se l'app si chiude mentre ne usa uno, alla riapertura torna da sola al 2B.\n\nIl Mac sa addestrare solo il 2B: con un altro modello non addestra, e lo dice. Se vuoi che l'AI impari dai tuoi video, scegli 2B qui sopra.")
+                Text("In automatico uso il 4B: i video sono provati con lui. Se non c'è uso il 9B, se la memoria non basta il 2B. Se c'è molto da tradurre, quella parte la fa il 2B. I modelli grandi capiscono e scrivono meglio, ma sono più lenti e scaldano di più. Se l'app si chiude mentre ne usa uno, alla riapertura torna da sola al 2B.\n\nPer ora l'addestramento sul Mac è spento, con ogni modello: scegliere il 2B non serve a farlo imparare.")
             }
 
             AggiornaAISection()

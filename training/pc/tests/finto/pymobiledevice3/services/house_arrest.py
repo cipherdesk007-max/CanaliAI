@@ -31,7 +31,11 @@ class HouseArrestService:
             c = cavo(); CAVO.write_text(json.dumps(dict(c, tentativi=c.get("tentativi", 0) + 1)))
             raise AfcException("Failed to write to the file.", 18)
         h = len(self.aperti) + 1; self.aperti[h] = open(self._p(filename, False), "wb"); return h
-    async def fwrite(self, handle, data): self.aperti[handle].write(data); self.aperti[handle].flush(); consuma(len(data))
+    async def fwrite(self, handle, data):
+        if cavo().get("pieno") and self.aperti[handle].name.endswith("/.prova-cavo") and self.aperti[handle].tell() > 2_000_000:      # iPhone con pochi MB liberi
+            c = cavo(); CAVO.write_text(json.dumps(dict(c, tentativi=c.get("tentativi", 0) + 1)))
+            raise AfcException("Failed to write to the file.", 18)
+        self.aperti[handle].write(data); self.aperti[handle].flush(); consuma(len(data))
     async def fclose(self, handle): self.aperti.pop(handle).close()
     async def rename(self, source, target):
         t = self._p(target, False)

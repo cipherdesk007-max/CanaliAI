@@ -418,7 +418,7 @@ extension ChatStore {
             let ignote = lista.flatMap { $0.indicazioni.nonCapite ?? [] }
             if !ignote.isEmpty {
                 for i in lista.indices { lista[i].indicazioni.nonCapite = nil }
-                chiedi("Questo non so farlo o non l'ho capito: \(ignote.map { "\"\($0)\"" }.joined(separator: ", ")). Faccio lo stesso \(lista.map { "\"\($0.testo)\"" }.joined(separator: " e ")) senza?", .dettato(canale: id, lista))
+                chiedi("Questo non so farlo o non l'ho capito: \(ignote.map { "\"\($0)\"" }.joined(separator: ", ")).\(Self.doveVoce(ignote)) Faccio lo stesso \(lista.map { "\"\($0.testo)\"" }.joined(separator: " e ")) senza?", .dettato(canale: id, lista))
                 return
             }
             var t: [String] = [], nuove: [UUID] = []

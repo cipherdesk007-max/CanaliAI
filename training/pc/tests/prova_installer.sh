@@ -32,6 +32,8 @@ bash -c 'trap "" TERM; while :; do sleep 1; done' & DURO=$!      # bloccato: ign
 echo "== prima volta"; "$BASHVERO" "$W/scaricati/YT Manager AI/CanaliAI-PC.command" < /dev/null > "$W/out1" 2>&1; R=$?; sleep 1
 [ "$R" = 0 ] || cat "$W/out1"
 prova "finisce bene" '[ '$R' = 0 ]'
+prova "dice prima che la versione 4 riparte da zero" '[ "$(grep -n "ATTENZIONE: la versione 4 riparte da zero" "$W/out1" | cut -d: -f1)" -lt "$(grep -n "Avvio il programma" "$W/out1" | cut -d: -f1)" ]'
+prova "l app ha il numero del programma" 'grep -q "<string>$(sed -n "s/^VERSIONE = \"\(.*\)\"/\1/p" "$SRC/comune.py")</string>" "$HOME/Applications/CanaliAI PC.app/Contents/Info.plist"'
 prova "vecchi processi fermati" '! kill -0 $V1 2>/dev/null && ! kill -0 $V2 2>/dev/null && ! kill -0 $DURO 2>/dev/null'
 prova "gli altri programmi non si toccano" 'kill -0 $ALTRO 2>/dev/null'
 prova "programma copiato" '[ -f "$HOME/CanaliAI-PC/programma/pc/motore.py" ] && [ -f "$HOME/CanaliAI-PC/programma/pc/studio/innesto.py" ]'
@@ -55,12 +57,20 @@ prova "aspetta e finisce bene" '[ '$R' = 0 ] && [ "$(grep -c "Sto togliendo" "$W
 rm -f "$HOME/volte"; echo '{"numero": 1, "fatta": true}' > "$HOME/CanaliAI-PC/ripartenza.json"
 echo "" | PATH="$W/svelto:$PATH" "$BASHVERO" "$W/scaricati/YT Manager AI/CanaliAI-PC.command" > "$W/out6" 2>&1; R=$?
 prova "gia' ripartito: si ferma dopo un minuto e lo dice" '[ '$R' = 1 ] && [ "$(wc -l < "$HOME/volte")" = 30 ] && grep -q "non si è acceso" "$W/out6"'
+prova "gia' ripartito: non lo ridice" '! grep -q "riparte da zero" "$W/out6"'
 echo "== zip a meta"; cp -R "$W/scaricati/YT Manager AI" "$W/scaricati/rotto"; rm -rf "$W/scaricati/rotto/studio/innesto.py"
 echo "" | "$BASHVERO" "$W/scaricati/rotto/CanaliAI-PC.command" > "$W/out4" 2>&1; R=$?
 prova "lo dice e non rompe quello installato" '[ '$R' = 1 ] && grep -q "scompatta di nuovo" "$W/out4" && [ -f "$HOME/CanaliAI-PC/programma/pc/studio/innesto.py" ]'
 echo "== macOS troppo vecchio"; mkdir "$W/vecchio"; finto "$W/vecchio/sw_vers" 'echo 12.7.6'; : > "$DIARIO"
 echo "" | PATH="$W/vecchio:$PATH" "$BASHVERO" "$W/scaricati/YT Manager AI/CanaliAI-PC.command" > "$W/out7" 2>&1; R=$?
 prova "lo dice subito e non scarica niente" '[ '$R' = 1 ] && grep -q "serve macOS 13.3" "$W/out7" && ! grep -q "pip install" "$DIARIO" && [ -f "$HOME/CanaliAI-PC/programma/pc/motore.py" ]'
-echo "== disinstalla"; echo "" | "$BASHVERO" "$W/scaricati/YT Manager AI/Togli-CanaliAI-PC.command" > /dev/null 2>&1
+for V in 13.0 13.1 13.2 13.2.1; do finto "$W/vecchio/sw_vers" "echo $V"; : > "$DIARIO"
+  echo "" | PATH="$W/vecchio:$PATH" "$BASHVERO" "$W/scaricati/YT Manager AI/CanaliAI-PC.command" > "$W/out8" 2>&1; R=$?
+  prova "macOS $V: lo dice subito" '[ '$R' = 1 ] && grep -q "serve macOS 13.3" "$W/out8" && ! grep -q "pip install" "$DIARIO"'; done
+for V in 13.3 13.7.8 14 15.2 26.1; do finto "$W/vecchio/sw_vers" "echo $V"
+  PATH="$W/vecchio:$PATH" "$BASHVERO" "$W/scaricati/YT Manager AI/CanaliAI-PC.command" < /dev/null > "$W/out9" 2>&1; R=$?
+  prova "macOS $V: va bene" '[ '$R' = 0 ]'; done
+echo "== disinstalla"; echo "" | "$BASHVERO" "$W/scaricati/YT Manager AI/Togli-CanaliAI-PC.command" > "$W/out10" 2>&1
+prova "dice che resta anche Python" 'grep -q "Python del programma" "$W/out10" && [ -d "$HOME/CanaliAI-PC/env" ]'
 prova "tolto ma dati salvi" '[ ! -e "$HOME/CanaliAI-PC/programma" ] && [ ! -e "$HOME/Library/LaunchAgents/com.canaliai.usb.plist" ] && [ -f "$HOME/CanaliAI-PC/dati/canaliai-training.jsonl" ]'
 kill "$ALTRO"; rm -rf "$W"; exit $errori

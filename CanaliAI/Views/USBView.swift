@@ -45,7 +45,7 @@ private struct USBProgress: View {
     }
 }
 
-/// Addestramento col cavo: si tocca, si collega l'iPhone e il Mac fa tutto da solo.
+/// Il cavo col Mac e, quando l'addestramento e' acceso (AddestramentoMac), i tasti per chiederlo.
 struct USBSection: View {
     @ObservedObject private var usb = USBLink.shared
     @State private var chiediDaZero = false
@@ -70,14 +70,15 @@ struct USBSection: View {
                 Label(usb.collegato ? "Richiesta inviata: il Mac sta per iniziare." : "Richiesta pronta: collega l'iPhone al Mac col cavo e sbloccalo.",
                       systemImage: "hourglass").foregroundStyle(.orange)
                 Button("Annulla la richiesta", role: .destructive) { usb.annulla() }
-            } else {
+            } else if AddestramentoMac.acceso {
                 Button { usb.request(full: false) } label: { Label("Addestra col cavo", systemImage: "graduationcap") }
                     .disabled(usb.active)
                 Button { chiediDaZero = true } label: { Label("Riaddestra da zero", systemImage: "arrow.counterclockwise") }
                     .disabled(usb.active)
             }
         } header: { Text("Col cavo USB") } footer: {
-            Text("Sul Mac apri CanaliAI-PC una volta (la finestra si chiama YT Manager AI), poi basta il cavo: il Mac legge i video andati meglio e le risposte con il pollice in su, impara solo da quelli e rimette qui il risultato. Per cominciare gli servono almeno 30 esempi tuoi, e sa addestrare solo il modello 2B: se scrive un altro modello, o gli esempi sono pochi, qui sopra dice cosa manca. Mentre addestra puoi staccare il telefono; ricollegalo per ricevere il modello.")
+            Text(!AddestramentoMac.acceso ? "Sul Mac apri YT Manager AI, poi basta il cavo.\n\n" + AddestramentoMac.spento
+                 : "Sul Mac apri YT Manager AI, poi basta il cavo: il Mac legge i video andati meglio e le risposte con il pollice in su, impara solo da quelli e rimette qui il risultato. Per cominciare gli servono almeno 30 esempi tuoi, e sa addestrare solo il modello 2B: se scrive un altro modello, o gli esempi sono pochi, qui sopra dice cosa manca. Mentre addestra puoi staccare il telefono; ricollegalo per ricevere il modello.")
         }
         .confirmationDialog("Riaddestrare da zero?", isPresented: $chiediDaZero, titleVisibility: .visible) {
             Button("Riaddestra da zero") { usb.request(full: true) }

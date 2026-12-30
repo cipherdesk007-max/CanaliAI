@@ -157,7 +157,7 @@ struct ModelSection: View {
             }
             if let e = AdapterStore.errore { Label(e, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange) }
         } header: { Text("Intelligenza artificiale") } footer: {
-            Text("Gira tutta sull'iPhone. Il modello base si scarica una volta; quello che impara dai tuoi video è un file piccolo (30 MB) che il Mac aggiorna col cavo.")
+            Text("Gira tutta sull'iPhone. Il modello base si scarica una volta. Per ora l'addestramento sul Mac è spento.")
         }
         if case .importato(_)? = MLXEngine.scelta() { EmptyView() } else {
             Section {

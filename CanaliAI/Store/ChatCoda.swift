@@ -238,11 +238,12 @@ extension ChatStore {
     func lasciaCorrere() {
         guard let x = corrente, x.id == ContestoChat.messaggio, !fermando else { return }
         sospesi.append(x)
+        segnaSospesi()
         libera()
     }
 
     private func finito(_ id: UUID) {
-        if sospesi.contains(where: { $0.id == id }) { sospesi.removeAll { $0.id == id }; avanti(); return }
+        if sospesi.contains(where: { $0.id == id }) { sospesi.removeAll { $0.id == id }; segnaSospesi(); avanti(); return }
         guard corrente?.id == id else { return }   // abbandonato da ferma(): non tocca il lavoro nuovo
         libera()
     }

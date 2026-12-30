@@ -9,6 +9,7 @@ extension Indicazioni {
     /// Una parola come "evita" o "tono" e' una richiesta solo dove si puo' dare un ordine: all'inizio, dopo la punteggiatura, dopo "e/ma/con".
     /// Dentro "su come si evita la carie" e' l'argomento, e resta li'.
     static func leggi(_ messaggio: String) -> (Indicazioni, resto: String) {
+        let messaggio = RichiestaDetta.senzaCortesia(messaggio)
         let u = RichiestaDetta.senzaUscita(messaggio.replacingOccurrences(of: "\u{2019}", with: "'"))
         var i = Indicazioni(uscita: u.quando), t = u.resto, libere: [String] = [], t0 = t
         /// `salvo`: quello che si riconosce ma non e' una frase da dire ("chiudi con una domanda"): resta dov'e', e' una richiesta per chi scrive.

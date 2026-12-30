@@ -13,8 +13,8 @@ for P in $(nostri); do kill "$P" 2>/dev/null; done
 for N in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do [ -z "$(nostri)" ] && break; sleep 1; done
 rm -rf "$HOME/Applications/CanaliAI PC.app" "$HOME_DIR/programma"
 [ -L "$HOME/Desktop/CanaliAI PC.app" ] && rm -f "$HOME/Desktop/CanaliAI PC.app"
-echo "YT Manager AI per Mac è spento e tolto. In $HOME_DIR restano i tuoi esempi, le regole e i modelli."
-echo "Per cancellare per sempre anche quelli scrivi TUTTO, altrimenti premi Invio."
+echo "YT Manager AI per Mac è spento e tolto. In $HOME_DIR restano i tuoi esempi, le regole, i modelli e il Python del programma (la parte più pesante)."
+echo "Per cancellare per sempre anche questi scrivi TUTTO, altrimenti premi Invio."
 read -r -p "> " R
 [ "$R" = TUTTO ] && [ -d "$HOME_DIR" ] && rm -rf "$HOME_DIR" && echo "Cancellato tutto."
 echo "Finito: puoi chiudere questa finestra."

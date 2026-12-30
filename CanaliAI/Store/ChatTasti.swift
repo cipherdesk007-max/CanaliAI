@@ -110,6 +110,9 @@ extension ChatStore {
         messages.filter { m in m.uscita != nil || m.tasti.map { $0.scelta == nil && ![.scheda, .comando, .uscita].contains($0.tipo) && $0.voci.contains { attivo($0, m) } } == true }.count
     }
     nonisolated static let tastoInCorso = "tastoInCorso"
+    /// I tasti dei lavori che aspettano che il telefono si raffreddi: la chat intanto fa altro, e `tastoInCorso` e' di quello che fa adesso.
+    nonisolated static let tastiSospesi = "tastiSospesi"
+    func segnaSospesi() { UserDefaults.standard.set(sospesi.compactMap { $0.tasto?.uuidString }, forKey: Self.tastiSospesi) }
     /// All'apertura e dopo la pulizia: ogni domanda aperta ha i suoi tasti (quelle delle versioni di prima non li avevano), e quella che ha
     /// perso il suo messaggio si rifa'.
     func rimettiTasti(_ store: AppStore) {
@@ -118,6 +121,12 @@ extension ChatStore {
         if corrente == nil, let id = u.string(forKey: Self.tastoInCorso).flatMap(UUID.init) {
             u.removeObject(forKey: Self.tastoInCorso)
             if let i = messages.firstIndex(where: { $0.id == id }), vale(messages[i]) { messages[i].tasti?.scelta = nil; save() }
+        }
+        let vivi = Set(sospesi.compactMap { $0.tasto?.uuidString }), persi = Set(u.stringArray(forKey: Self.tastiSospesi) ?? []).subtracting(vivi)
+        if !persi.isEmpty {
+            segnaSospesi()
+            for i in messages.indices where persi.contains(messages[i].id.uuidString) && vale(messages[i]) { messages[i].tasti?.scelta = nil }
+            save()
         }
         func senza(_ id: UUID) -> Bool { messages.contains { $0.id == id && $0.tasti == nil && $0.lavoro == nil } }
         g.domande.solo(Set(messages.map(\.id)))

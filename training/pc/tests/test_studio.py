@@ -89,6 +89,19 @@ for _n in [n for n in dir(Base) if n.startswith("test_")]:
 
 
 class Strada(Telefono):
+    def test_iphone_pieno_misura(self):
+        """Pochi MB liberi: la prova di velocita' del cavo non riesce. Una volta sola, senza far cadere il collegamento e senza lasciare il file."""
+        self.cavo(collegato=True, pieno=True); self.parti()
+        self.aspetta(lambda: "velocita' del cavo non misurata" in self.testo_registro(), "misura saltata")
+        t = self.domanda("ancora vivo")
+        self.assertEqual(self.aspetta(self.consegnato(t), "testo consegnato")["testo"]["risposta"], "Risposta a: ancora vivo")
+        time.sleep(4)
+        r = self.testo_registro()
+        self.assertEqual((r.count("velocita' del cavo non misurata"), "problema col telefono" in r, (self.lm / ".prova-cavo").exists(), self.tentativi()), (1, False, False, 1))
+
+    def testo_registro(self): return "".join(f.read_text(errors="replace") for f in (self.home / "uscita.txt", self.home / "risultati/servizio.txt") if f.exists() and f.name == "servizio.txt")
+    def tentativi(self): return json.loads((self.disco.parent / "cavo.json").read_text()).get("tentativi", 0)
+
     def test_video_e_testo(self):
         self.cavo(collegato=True); self.parti()
         self.aspetta(lambda: (self.lm / "mac.json").exists(), "Mac presente")

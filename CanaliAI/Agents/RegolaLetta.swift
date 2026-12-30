@@ -141,6 +141,12 @@ struct RegolaLetta: Hashable {
     /// Le cose che nessun passo sa ancora fare, e dove si scelgono davvero. Si dicono: mai "di solito la segue".
     struct NonSo: Hashable { var cosa: String, dove: String }
     var nonSo: [NonSo] = []
+    /// Chiede solo quale voce usare: si sceglie nel canale, qui non cambierebbe niente.
+    static func soloVoce(_ s: String) -> Bool {
+        let r = leggi(s)
+        return r.vietata == nil && r.controlli.isEmpty && r.nonSo.map(\.cosa) == [voce] && ScriptParser.words(s).count <= 9 && ScriptParser.fold(s).range(of: #"[,;:.]\s*\w|\b(?:e|ma|poi)\b"#, options: .regularExpression) == nil
+    }
+    static let voce = "scegliere la voce"
     /// Le fa gia' l'app per ogni video.
     var gia: String? = nil
     /// "Video perfetti": non dice che cosa cambiare.
@@ -206,7 +212,7 @@ struct RegolaLetta: Hashable {
     /// Quello che nessun passo sa fare, quello che si fa gia', quello che non vuol dire niente di preciso.
     private static func limiti(_ t: String, _ r: inout RegolaLetta) {
         func c(_ m: String) -> Bool { t.range(of: m, options: .regularExpression) != nil }
-        if c(#"\bvoc[ei]\b[^.;,]{0,25}\b(?:uomo|donna|maschi\w*|femminil\w*|bambin\w*|ragazz\w*|robot|profond\w*|giovane|anzian\w*)\b"#) { r.nonSo.append(.init(cosa: "scegliere la voce", dove: "Si sceglie in Canali > Voce.")) }
+        if c(#"\bvoc[ei]\b[^.;,]{0,25}\b(?:uomo|donna|maschi\w*|femminil\w*|bambin\w*|ragazz\w*|robot|profond\w*|giovane|anzian\w*)\b"#) { r.nonSo.append(.init(cosa: voce, dove: "Si sceglie in Canali > Voce.")) }
         if c(#"\b(?:copertin|miniatur)\w*\b[^.;]{0,40}\b(?:facci|volt|viso|espression|sorpres|person|uomo|donna)\w*"#) { r.nonSo.append(.init(cosa: "la faccia in copertina", dove: "La copertina usa le figure del video: una tua foto la metti dalla scheda del video.")) }
         let g = #"(?:domenic|luned|marted|mercoled|gioved|venerd|sabat|weekend|fine settimana)"#
         if c(#"\b(?:lunghi|short|shorts|corti)\b[^.;,]{0,30}\bsolo\b[^.;,]{0,15}\b"# + g) || c(#"\bsolo\b[^.;,]{0,15}\b"# + g + #"\w*[^.;,]{0,20}\b(?:lunghi|short|shorts|corti)\b"#) { r.nonSo.append(.init(cosa: "un tipo di video in giorni diversi", dove: "In Canali scegli solo Short, solo lunghi o tutti e due.")) }

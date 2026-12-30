@@ -215,6 +215,16 @@ do {
                    ("fai uno short sulla pasta in 5 minuti", "Pasta in 5 minuti"), ("fai un video sul tono muscolare", "Tono muscolare"), ("fai uno short su chi non dice mai bugie", "Chi non dice mai bugie")] { let i = Indicazioni.leggi(s).0; prova("argomento intero: \(s)", i.argomento == a && i.vuote && i.nonCapite == nil, i) }
     for (s, v) in [("fai uno short sui gatti e non citare i cani", "i cani"), ("fai uno short sui gatti, niente politica", "politica"), ("fai uno short sui gatti senza parlare di cani", "cani"), ("fai uno short sui gatti e non dire mai la parola felino", "felino")] { let i = Indicazioni.leggi(s).0; prova("divieto: \(s)", i.argomento == "Gatti" && i.evita == [v], i) }
     prova("frase senza virgolette", Indicazioni.leggi("fai uno short sui gatti e chiudi con ciao amici").0.fine == "ciao amici")
+    // la cortesia in fondo non e' argomento; le parole di cui si parla o da dire restano
+    for (s, a) in [("fammi uno short sulla luna per favore", "Luna"), ("mi fai uno short sui vulcani grazie", "Vulcani"), ("fammi uno short su come nasce un arcobaleno grazie mille", "Come nasce un arcobaleno"), ("FAMMI UNO SHORT SULLA LUNA PER FAVORE, GRAZIE!!!", "LUNA"),
+                   ("fai uno short sulla luna di 30 secondi per favore", "Luna"), ("fai uno short sulla luna per favore di 30 secondi", "Luna"), ("Mi fai uno short sui vulcani per favore? Parti con una domanda", "Vulcani"), ("fai uno short sui vulcani per favore, fai vedere la lava", "Vulcani"),
+                   ("fai uno short su perché si dice grazie", "Perché si dice grazie"), ("fai uno short sulle Tre Grazie", "Tre Grazie"), ("fai uno short sulla parola grazie", "Parola grazie"), ("fai uno short sulla Madonna delle Grazie", "Madonna delle Grazie")] {
+        let i = Indicazioni.leggi(s).0, q = ChatBrain.quickIntent(s)?.topic
+        prova("cortesia: \(s)", i.argomento?.trimmingCharacters(in: CharacterSet(charactersIn: "?")) == a && (s.contains("30") ? i.secondi == 30 : q?.trimmingCharacters(in: CharacterSet(charactersIn: "?")) == a) && i.nonCapite == nil, (i, q as Any))
+    }
+    prova("cortesia: l'argomento del modello", Indicazioni.senzaOrdini("Luna per favore") == "Luna")
+    prova("cortesia: la frase da dire resta", Indicazioni.leggi("fai uno short sui gatti e chiudi con grazie mille").0.fine == "grazie mille")
+    prova("cortesia: l'ora detta resta pulita", { let i = Indicazioni.leggi("fai uno short sui gatti e poi pubblicalo grazie").0; return i.argomento == "Gatti" && i.uscita == "" }(), Indicazioni.leggi("fai uno short sui gatti e poi pubblicalo grazie").0)
     prova("richieste non capite: si dicono", Indicazioni.leggi("fai uno short sui gatti, metti la musica allegra").0.nonCapite == ["metti la musica allegra"])
     var p = VideoProject(channelId: UUID(), topic: "Come le api fanno il miele"); p.youtubeTitle = "Il miele e i pesticidi"
     p.description = "Come nasce il miele. I pesticidi uccidono le api. #miele"; p.tags = ["api", "pesticidi"]

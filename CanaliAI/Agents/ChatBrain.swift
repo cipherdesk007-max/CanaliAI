@@ -136,7 +136,7 @@ enum ChatBrain {
     /// Lavori che cominciano dopo la frase e durano: qui il modello non puo' sapere se sono riusciti. Quello che si puo' dire prima lo scrive il codice.
     private static let avvii = ["crea_short": "Va bene, preparo il video", "crea_lungo": "Va bene, preparo il video lungo", "crea_storia": "Va bene, preparo la storia", "pubblica": "Va bene, guardo il video da pubblicare", "copertina": "Va bene, preparo la copertina",
                                 "aggiorna_canale": "Va bene, preparo i testi del canale", "calendario": "Va bene, preparo il calendario", "proponi": "Va bene, cerco qualche idea", "nuovo_canale": "Va bene, preparo il canale", "nuovo_canale_ai": "Va bene, preparo il canale",
-                                "collega": "Va bene, comincio il collegamento", "addestra": "Va bene, preparo l'allenamento", "controlla_canale": "Va bene, controllo il canale", "naviga": "Va bene, comincio", "cerca": "Va bene, cerco"]
+                                "collega": "Va bene, comincio il collegamento", "addestra": "Va bene, guardo l'addestramento", "controlla_canale": "Va bene, controllo il canale", "naviga": "Va bene, comincio", "cerca": "Va bene, cerco"]
     /// "Ho creato lo short", "e' pronto", "puo' essere pubblicato".
     static func diceFatto(_ s: String) -> Bool {
         c(#"\b(?:ho|abbiamo|e'|e|sono|stat[oaie]) (?:gia' |gia |appena |ora |adesso |stat[oaie] )*(?:cre|fatt|prepar|pubblic|caric|complet|realizz|gener|scritt|mont|programm|aggiorn|finit|termin|pront|online|disponibil|colleg|trovat)\w*|\becco(?:lo|la|li|ti)?\b|\bfatto\b|\b(?:puo'?|puoi|possiamo|pronto per) (?:gia )?(?:essere pubblicat|pubblicar|caricar|guardar|vederl)\w*|\b(?:creat|pubblicat|caricat|completat|realizzat)[oaie]\b"#, piega(s))
@@ -145,7 +145,7 @@ enum ChatBrain {
     static func onesta(_ r: Reply, argomento: String? = nil) -> Reply {
         guard let a = r.action, let frase = avvii[a.name] else { return r }
         let crea = a.name.hasPrefix("crea_")
-        guard crea || diceFatto(r.reply) else { return r }
+        guard crea || diceFatto(r.reply) || a.name == "addestra" && !AddestramentoMac.acceso else { return r }      // spento: non si promette
         let s = frase + (crea && a.name != "crea_storia" ? argomento.map { ": \($0)" } ?? "" : "")
         var x = r; x.reply = s + (s.last.map { "?!.".contains($0) } == true ? "" : ".")
         return x

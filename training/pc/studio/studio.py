@@ -38,6 +38,7 @@ class Studio:
         self.m, self.blocco, self.testi = motore, threading.RLock(), Testi()
         self.scarichi = pezzi.Scarichi(finito=motore.sveglia.set)
         self.lavori, self.figlio, self.ultimo, self.chiusura, self._scena_no, self._testi_no = {}, None, 0.0, False, {}, 0.0
+        self._cavo_no = 0.0      # misura del cavo non riuscita: fino a quando non si riprova
         self._da_solo, self._riprova_scarico = ripartenza.da_scaricare(), 0.0
         for d in (LAVORI, SCENE):
             d.mkdir(parents=True, exist_ok=True)
@@ -556,8 +557,12 @@ class Studio:
             except (P.NonValido, OSError) as e:      # una cartella tolta dall'app mentre la leggevo (AfcException e' un OSError), disco del Mac pieno
                 log(f"atti: riprovo ({e})")
             self.fai_spazio()
-            if not CAVO.exists() and not self.aperti() and nuova["video"]["pronto"]:
-                await c.misura()
+            if not CAVO.exists() and not self.aperti() and nuova["video"]["pronto"] and time.time() > self._cavo_no:
+                try:
+                    await c.misura()
+                except AfcException as e:              # iPhone quasi pieno: la misura si salta, il collegamento resta
+                    self._cavo_no = time.time() + 600
+                    log(f"velocita' del cavo non misurata, riprovo tra 10 minuti (l'iPhone potrebbe essere pieno): {e}")
             await asyncio.sleep(1)
 
     async def _scene(self, c, nomi):
@@ -772,9 +777,18 @@ class Cavo:
     async def misura(self):
         """Quanto e' veloce la copia su questo cavo: scrive un file di prova e lo toglie. Poi si corregge con le consegne vere."""
         t0, h = time.time(), await self.t._fai(self.t.afc.fopen(self._p(".prova-cavo"), "w"))
-        for _ in range(PROVA_CAVO):
-            await self.t._fai(self.t.afc.fwrite(h, bytes(BLOCCO)))
-        await self.t._fai(self.t.afc.fclose(h))
+        from pymobiledevice3.exceptions import AfcException
+        try:
+            for _ in range(PROVA_CAVO):
+                await self.t._fai(self.t.afc.fwrite(h, bytes(BLOCCO)))
+            await self.t._fai(self.t.afc.fclose(h))
+        except AfcException:                           # pieno a meta': il pezzo scritto si toglie, se no lo spazio resta occupato
+            for togli in (lambda: self.t.afc.fclose(h), lambda: self.t.afc.rm(self._p(".prova-cavo"), force=True)):
+                try:
+                    await self.t._fai(togli())
+                except AfcException:
+                    pass
+            raise
         self.annota(PROVA_CAVO * BLOCCO, time.time() - t0)
         await self.t._fai(self.t.afc.rm(self._p(".prova-cavo"), force=True))
 

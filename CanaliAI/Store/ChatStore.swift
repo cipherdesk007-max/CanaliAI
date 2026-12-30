@@ -357,7 +357,7 @@ final class ChatStore: ObservableObject {
             if let no = ind.nonCapite, Permessi.ora.chiede != .poco, a.field != Self.senzaNonCapite {     // col segno: hai gia' detto si', non si richiede
                 // le stesse parole, anche se nel messaggio c'era un a capo in mezzo: se restassero, il "si'" rifarebbe la stessa domanda
                 let pulito = no.reduce(said) { s, x in ScriptParser.replace(x.split(whereSeparator: \.isWhitespace).map { NSRegularExpression.escapedPattern(for: String($0)) }.joined(separator: "\\s+").replacingOccurrences(of: "'", with: "['\u{2019}]"), in: s, with: "") }
-                chiedi("Questo non so farlo o non l'ho capito: \(no.map { "\"\($0)\"" }.joined(separator: ", ")). Faccio lo stesso il video senza?", .crea(ChatBrain.Action(name: a.name, channel: c.title, topic: ind.argomento ?? a.topic, field: Self.senzaNonCapite), detto: pulito))
+                chiedi("Questo non so farlo o non l'ho capito: \(no.map { "\"\($0)\"" }.joined(separator: ", ")).\(Self.doveVoce(no)) Faccio lo stesso il video senza?", .crea(ChatBrain.Action(name: a.name, channel: c.title, topic: ind.argomento ?? a.topic, field: Self.senzaNonCapite), detto: pulito))
                 return
             }
             PortaUtente.shared.inChat = nil
@@ -606,6 +606,7 @@ final class ChatStore: ObservableObject {
             store.update(Channel.aiPreset())
             post("Creato \"AI Spiegata\": Shorts + video lunghi in italiano, le idee le propongo io e le approvi tu (o dimmi \"fai tutto tu\"). Collegalo a YouTube da Canali quando vuoi.")
         case "addestra":
+            guard AddestramentoMac.acceso else { post(AddestramentoMac.spento); return }
             do {
                 _ = try store.exportTrainingData(quiet: true)
                 USBLink.shared.request(full: false)
@@ -614,6 +615,11 @@ final class ChatStore: ObservableObject {
         default:
             await azioneGestione(a, canale: channel(), said: said, store: store)
         }
+    }
+
+    /// "voce da uomo" dentro una richiesta: qui non si cambia, ma si dice dove.
+    static func doveVoce(_ ignote: [String]) -> String {
+        ignote.contains { ScriptParser.fold($0).range(of: #"\bvoc[ei]\b"#, options: .regularExpression) != nil } ? " La voce si sceglie in Canali > Voce." : ""
     }
 
     /// Esempi di training dalla chat: solo le risposte con 👍, senza quello che arriva da pagine web o dal programmatore.

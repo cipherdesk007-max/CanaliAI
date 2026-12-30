@@ -91,6 +91,7 @@ final class USBLink: ObservableObject {
     func start() {
         guard timer == nil else { return }
         AdapterStore.controlloAvvio()
+        if !AddestramentoMac.acceso, pendingId != nil { annulla() }      // chiesto con una versione di prima: il Mac direbbe di no
         try? FileManager.default.createDirectory(at: AdapterStore.dir, withIntermediateDirectories: true)
         let n = NotificationCenter.default
         n.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in

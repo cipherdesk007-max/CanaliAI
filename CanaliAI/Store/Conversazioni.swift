@@ -151,7 +151,9 @@ extension Array where Element == ChatMessage {
         map { m in
             guard m.attivita?.stato == .inCorso else { return m }
             var m = m
-            m.attivita?.chiudi(.fermata, nota: "l'app si e' chiusa durante questo lavoro")
+            // il copione di un video che non c'e' ancora: con la stessa domanda si riprende quello gia' salvato (AppStore+Giro)
+            let nuovo = m.attivita?.tipo == .copione && m.attivita?.progetto == nil
+            m.attivita?.chiudi(.fermata, nota: "l'app si e' chiusa durante questo lavoro" + (nuovo ? ". Se il video non c'e', scrivi di nuovo la stessa richiesta: riparto da quello che avevo salvato" : ""))
             return m
         }
     }

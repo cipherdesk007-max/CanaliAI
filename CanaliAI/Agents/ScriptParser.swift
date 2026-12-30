@@ -817,9 +817,20 @@ enum RichiestaDetta {
         return t.prefix(1).uppercased() + t.dropFirst()
     }
 
+    /// "uno short sulla luna per favore", "... grazie mille": chi chiede con gentilezza non cambia l'argomento. Resta quando se ne parla ("perche' si dice grazie", "le Tre Grazie") o quando va detta ("chiudi con grazie").
+    static func senzaCortesia(_ s: String) -> String {
+        guard let re = try? NSRegularExpression(pattern: #"(?i)(?:[\s,;:.!]+(?:per ?favore|per piacere|per cortesia|grazie(?: (?:mille|tante|infinite|in anticipo))?))+[\s.,;!]*(\?*)\s*$"#),
+              let m = re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)), let r = Range(m.range, in: s), let q = Range(m.range(at: 1), in: s) else { return s }
+        let prima = String(s[..<r.lowerBound]), t = piega(prima)
+        let parlaDiQuello = #"\b(?:dire|dir[ei]|dic\w+|detto|parol\w+|termin[ei]|espression\w+|formula|scriv\w+|signific\w+|chied\w+|rispond\w+|con|dicendo|tra|fra|e|o|di|del|dell[ae]|dei|a|al|all[ae]|nell[ae]|sull[ae]|su|il|la|le|un|una|i|tre|quest[ae]|molte|tante)\W*$|\b(?:chiudi|finisci|termina|concludi|apri|inizia|comincia)\s+(?:sempre\s+)?(?:con|dicendo)\b[^.?!\n]*$|\b(?:di'|la frase)\s[^.?!\n]*$"#
+        guard !ScriptParser.content(prima).isEmpty, t.range(of: parlaDiQuello, options: .regularExpression) == nil else { return s }
+        return prima + s[q]
+    }
+
     static func dividi(_ messaggio: String) -> Letta {
-        let messaggio = senzaUscita(messaggio).resto
-        let F = frasi(messaggio.replacingOccurrences(of: "\u{2019}", with: "'"))
+        let messaggio = senzaCortesia(senzaUscita(senzaCortesia(messaggio)).resto)
+        let F = frasi(messaggio.replacingOccurrences(of: "\u{2019}", with: "'")).map(senzaCortesia)
+        func stacca(_ f: String) -> (String, String?) { let (a, b) = Self.stacca(f); return (senzaCortesia(a), b) }
         guard let primo = F.first else { return .init(ordine: messaggio, argomento: nil, richieste: []) }
         let ordini = F.indices.filter { ordina(F[$0]) }, k = ordini.first { dentro(F[$0]) != nil } ?? ordini.first ?? F.indices.first { dentro(F[$0]) != nil && !istruzione(F[$0]) }
         // nessun ordine: un argomento scritto e basta, con le sue istruzioni
@@ -856,7 +867,7 @@ enum RichiestaDetta {
 
     /// Un argomento gia' scelto (dal modello, dal piano, da un messaggio salvato) senza le istruzioni che gli sono rimaste attaccate.
     static func soloArgomento(_ s: String) -> String {
-        let s = senzaUscita(s).resto
+        let s = senzaCortesia(senzaUscita(s).resto)
         let F = frasi(s), buone = F.filter { !istruzione($0) }
         guard let ultima = buone.last else { return s }
         let (a, b) = stacca(ultima)

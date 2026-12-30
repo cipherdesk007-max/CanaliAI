@@ -66,6 +66,14 @@ extension ChatStore {
         var q = canale
         if let n = Self.nominato(testo, store), n.id != canale?.id { q = n; if case .aggiungi(let l, nil) = k { k = .aggiungi(l.map { Self.senzaCanale($0, n) }, .canale) } }
 
+        // la voce non e' una regola dei video: niente domanda e niente riga che non cambia niente
+        let voce = "La voce non la cambio dalla chat: si sceglie in Canali > Voce. Non ho segnato nessuna regola."
+        switch k {
+        case .aggiungi(let l, _) where l.count == 1 && RegolaLetta.soloVoce(l[0]): return di(voce)
+        case .incerta(let r, _) where RegolaLetta.soloVoce(r): return di(voce)
+        default: break
+        }
+
         switch k {
         case .elenca: return di(elenco(q))
         case .aggiungi(let l, let d): return di(aggiungi(l, d, q), .fatta)

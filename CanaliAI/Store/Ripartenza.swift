@@ -276,7 +276,7 @@ struct Ripartenza {
 
     /// Preferenze che erano code, lavori a meta' o cose imparate. I caricamenti aperti li sistema Sottofondo, tenendo i video rimasti.
     static func chiaviVecchie(_ chiavi: [String]) -> [String] {
-        let code: Set<String> = ["macStudio.aperti", "lavoroDaPulire", "chatAperta", "tastoInCorso", "autopilota.aperto", "usbRequest", "studio.aspetto", "modelloInclusoSpento",
+        let code: Set<String> = ["macStudio.aperti", "lavoroDaPulire", "chatAperta", "tastoInCorso", "tastiSospesi", "autopilota.aperto", "usbRequest", "studio.aspetto", "modelloInclusoSpento",
                                  "testiApprovati", "chatLetture", "adattatoreErrore",
                                  "modelloBaseVoluto"]      // uno scaricamento messo in pausa: il modello che serve torna a scaricarsi da solo, col Wi-Fi
         return chiavi.filter { code.contains($0) || $0.hasPrefix("trending-") || $0.hasPrefix("monetizza-") }.sorted()

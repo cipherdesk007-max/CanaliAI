@@ -28,7 +28,16 @@ fail() {
 
 [ "$(uname -s)" = Darwin ] || fail "questo programma funziona solo su Mac"
 MACOS="$(sw_vers -productVersion 2>/dev/null)"      # sotto la 13 mancano le librerie già pronte: si dice subito, non dopo mezz'ora di scarichi
-[ "${MACOS%%.*}" -ge 13 ] 2>/dev/null || [ -z "$MACOS" ] || fail "serve macOS 13.3 o più nuovo, qui c'è $MACOS: aggiorna il Mac da Impostazioni di Sistema (o Preferenze), Aggiornamento Software"
+case "$MACOS" in 13.[0-2]|13.[0-2].*) VECCHIO=1 ;; *) VECCHIO=0 ;; esac      # il programma dei testi vuole la 13.3
+{ [ "${MACOS%%.*}" -ge 13 ] 2>/dev/null && [ "$VECCHIO" = 0 ]; } || [ -z "$MACOS" ] || fail "serve macOS 13.3 o più nuovo, qui c'è $MACOS: aggiorna il Mac da Impostazioni di Sistema (o Preferenze), Aggiornamento Software"
+
+# La ripartenza da zero la fa il programma appena si apre: si dice adesso, quando c'è ancora tempo per fermarsi.
+if ! grep -q '"fatta": true' "$HOME_DIR/ripartenza.json" 2>/dev/null \
+   && { [ -d "$HOME_DIR/dati" ] || [ -d "$HOME_DIR/modelli" ] || [ -d "$HOME_DIR/studio" ]; }; then
+  echo "ATTENZIONE: la versione 4 riparte da zero, una volta sola. Appena si apre toglie da sola lavori, video, esempi e modelli vecchi."
+  echo "Restano il collegamento con l'iPhone, le impostazioni e le regole scritte da te."
+  echo "Se vuoi tenere le cose vecchie chiudi adesso questa finestra e fai una copia della cartella $HOME_DIR."
+fi
 
 # ---- 1. Python + PyTorch (una volta sola). Il PyTorch di pip per Mac Intel è fermo alla 2.2: Qwen3.5 vuole >= 2.6,
 #         che per Mac Intel c'è solo su conda-forge.
@@ -103,6 +112,7 @@ rm -f "$PLIST"                                                    # fino alla 4.
 
 # ---- 4. l'app. Il programma vive quanto la sua finestra: chiusa quella si ferma tutto.
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+NUMERO="$(sed -n 's/^VERSIONE = "\([0-9.]*\)".*/\1/p' comune.py)"
 cat > "$APP/Contents/Info.plist" <<PL
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -113,7 +123,7 @@ cat > "$APP/Contents/Info.plist" <<PL
   <key>CFBundleExecutable</key><string>CanaliAI-PC</string>
   <key>CFBundleIconFile</key><string>icona</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>2.0</string>
+  <key>CFBundleShortVersionString</key><string>$NUMERO</string>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>LSAppNapIsDisabled</key><true/>

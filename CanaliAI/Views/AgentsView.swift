@@ -33,7 +33,7 @@ struct AgentsView: View {
                         Label("Aggiorna statistiche dei video", systemImage: "chart.bar")
                     }
                 } header: { Text("Imparare dai risultati") } footer: {
-                    Text("Lo Stratega usa le visualizzazioni per proporre argomenti simili ai video migliori. Gli stessi risultati diventano esempi per il modello quando colleghi il Mac.")
+                    Text("Lo Stratega usa le visualizzazioni per proporre argomenti simili ai video migliori.")
                 }
                 SottofondoSection()
 
@@ -109,7 +109,7 @@ struct SettingsView: View {
                 }
                 Section {
                     NavigationLink { MacView() } label: { Label("Aiuto dal Mac", systemImage: "desktopcomputer") }
-                } footer: { Text("Facoltativo, col cavo: video e testi più veloci, coda a telefono bloccato, addestramento.") }
+                } footer: { Text("Facoltativo, col cavo: video e testi più veloci, coda a telefono bloccato.") }
                 PerformanceLink()
                 ProvaFinestrellaLink()
                 Section {
@@ -147,7 +147,7 @@ struct IntelligenzaView: View {
     }
 }
 
-/// Tutto quello che riguarda il Mac: chi fa i video, la coda e l'addestramento col cavo.
+/// Tutto quello che riguarda il Mac: chi fa i video, la coda e il cavo.
 struct MacView: View {
     var body: some View {
         Form {
